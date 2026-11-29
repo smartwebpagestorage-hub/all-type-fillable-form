@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application for Property Registration & Mutation (बैनामा निबंधन एवं दाखिल-खारिज आवेदन पत्र) | सरकारी फॉर्म सेवा</title>
+  <meta name="description" content="उप-निबंधक (Sub-Registrar) व तहसीलदार को भूमि/फ्लैट बैनामा निबंधन एवं दाखिल-खारिज (Mutation) हेतु आधिकारिक आवेदन पत्र ऑनलाइन भरें और प्रिंट लें।">
+  <meta name="keywords" content="sub registrar registry application letter, dakhil kharij application format hindi, sale deed registration application, namantaran aavedan patra">
+  <link rel="canonical" href="https://sarkari-forms-seva-555.web.app/property/registry-application-letter.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../html2pdf.bundle.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e2e8f0;
+      color: #000000;
+      line-height: 1.45;
+      padding-top: 56px;
+      padding-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Fixed Application Toolbar */
+    .app-toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52px;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      gap: 10px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-nav-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+
+    .btn-nav-home:hover {
+      background: #334155;
+      color: #38bdf8;
+    }
+
+    .toolbar-badge {
+      background: #059669;
+      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .toolbar-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .toolbar-title span {
+      font-size: 10.5px;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-tool-sample { background: #3b82f6; color: #ffffff; }
+    .btn-tool-sample:hover { background: #2563eb; }
+    .btn-tool-clear { background: #475569; color: #ffffff; }
+    .btn-tool-clear:hover { background: #334155; }
+    .btn-tool-pdf { background: #dc2626; color: #ffffff; }
+    .btn-tool-pdf:hover { background: #b91c1c; }
+    .btn-tool-print { background: #16a34a; color: #ffffff; font-weight: 700; }
+    .btn-tool-print:hover { background: #15803d; }
+
+    /* Printable Page Sheet */
+    .page-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      margin: 15px auto;
+      padding: 14mm 16mm;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      border: 1px solid #cbd5e1;
+      position: relative;
+      box-sizing: border-box;
+      color: #000;
+    }
+
+    .doc-header-box {
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .doc-header-box h1 {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .doc-header-box h2 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 3px;
+    }
+
+    .to-section {
+      font-size: 11px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .subject-line {
+      font-size: 11px;
+      font-weight: 800;
+      background: #f1f5f9;
+      border-left: 3px solid #000;
+      padding: 5px 8px;
+      margin-bottom: 12px;
+    }
+
+    .doc-body {
+      font-size: 11px;
+      line-height: 1.7;
+      text-align: justify;
+    }
+
+    .table-details {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 10.5px;
+    }
+
+    .table-details th, .table-details td {
+      border: 1px solid #000;
+      padding: 5px 8px;
+    }
+
+    .table-details th {
+      background: #f8fafc;
+      font-weight: 700;
+      width: 32%;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      border: none;
+      border-bottom: 1px solid #000;
+      padding: 1px 4px;
+      font-weight: 700;
+      font-size: 11px;
+      outline: none;
+      background: transparent;
+      color: #000;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      background: #fef9c3;
+    }
+
+    .enclosures-box {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      background: #f8fafc;
+      margin-top: 14px;
+      font-size: 10.5px;
+    }
+
+    .enclosures-box strong {
+      display: block;
+      margin-bottom: 4px;
+      text-decoration: underline;
+    }
+
+    .sign-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 25px;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sign-box {
+      text-align: right;
+      min-width: 180px;
+    }
+
+    .sign-line {
+      border-top: 1px solid #000;
+      margin-top: 40px;
+      padding-top: 4px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .app-toolbar, .no-print {
+        display: none !important;
+      }
+
+      .page-sheet {
+        margin: 0;
+        padding: 10mm 12mm;
+        border: none;
+        box-shadow: none;
+        width: 100%;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Fixed Application Toolbar -->
+  <header class="app-toolbar no-print">
+    <div class="toolbar-left">
+      <a href="../index.html" class="btn-nav-home">← मुख्य पोर्टल</a>
+      <span class="toolbar-badge">🏛️ REGISTRY APPLICATION</span>
+      <div class="toolbar-title">
+        Application for Property Registration & Mutation
+        <span>बैनामा निबंधन एवं दाखिल-खारिज आवेदन पत्र</span>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn-tool btn-tool-sample" onclick="fillSampleData()">⚡ सैंपल डाटा भरें</button>
+      <button type="button" class="btn-tool btn-tool-clear" onclick="clearForm()">🧹 खाली करें</button>
+      <button type="button" class="btn-tool btn-tool-pdf" onclick="exportPDF()">📥 PDF डाउनलोड</button>
+      <button type="button" class="btn-tool btn-tool-print" onclick="window.print()">🖨️ प्रिंट करें</button>
+    </div>
+  </header>
+
+  <!-- Document Sheet -->
+  <main class="page-sheet" id="printableRegistryApp">
+
+    <div class="doc-header-box">
+      <h1>भूमि / फ्लैट बैनामा निबंधन एवं दाखिल-खारिज हेतु आवेदन पत्र</h1>
+      <h2>APPLICATION FOR REGISTRATION OF SALE DEED & MUTATION OF PROPERTY</h2>
+    </div>
+
+    <div class="to-section">
+      सेवा में,<br>
+      <strong>श्रीमान उप-निबंधक (Sub-Registrar) / तहसीलदार महोदय,</strong><br>
+      उप-पंजीयक कार्यालय: <input type="text" id="officeName" value="तहसील कार्यालय, फरीदाबाद" style="width: 250px;"><br>
+      जिला व राज्य: <input type="text" id="districtState" value="फरीदाबाद, हरियाणा" style="width: 220px;">
+    </div>
+
+    <div class="subject-line">
+      विषय: अचल संपत्ति (प्लॉट / फ्लैट / भूमि) के विक्रय पत्र (Sale Deed) के निबंधन एवं राजस्व रिकॉर्ड में दाखिल-खारिज (Mutation) बाबत।
+    </div>
+
+    <div class="doc-body">
+      महोदय,<br>
+      सविनय निवेदन है कि प्रार्थी/क्रेता ने नीचे वर्णित अचल संपत्ति को उसके विधिक स्वामी (विक्रेता) से उचित प्रतिफल राशि देकर क्रय किया है। पक्षकारों द्वारा उक्त संपत्ति का विक्रय पत्र (बैनामा) नियमानुसार ई-स्टाम्प पेपर पर तैयार कर लिया गया है तथा आवश्यक पंजीकरण शुल्क जमा कर दिया गया है।
+
+      <!-- Property Details -->
+      <table class="table-details">
+        <tr>
+          <th>आवेदक / क्रेता का नाम व पता</th>
+          <td>
+            <input type="text" id="appBuyer" value="पंकज शर्मा सुपुत्र श्री राधे मोहन शर्मा, निवासी फ्लैट 404, रॉयल हाइट्स, सेक्टर 82, फरीदाबाद (मो. 9871122334)" style="width: 100%;">
+          </td>
+        </tr>
+        <tr>
+          <th>विक्रेता का नाम व पता</th>
+          <td>
+            <input type="text" id="appSeller" value="सुरेंद्र कुमार गुप्ता सुपुत्र स्व. मदन लाल गुप्ता, निवासी म.नं. 215, सेक्टर 14, फरीदाबाद (मो. 9810012345)" style="width: 100%;">
+          </td>
+        </tr>
+        <tr>
+          <th>संपत्ति का विवरण (Property Details)</th>
+          <td>
+            <input type="text" id="appProp" value="आवासीय प्लॉट सं. 84, ब्लॉक-C, ग्रीन फील्ड्स कॉलोनी, फरीदाबाद" style="width: 100%;">
+          </td>
+        </tr>
+        <tr>
+          <th>खसरा / खाता सं. व क्षेत्रफल</th>
+          <td>
+            खसरा सं.: <input type="text" id="appKhasra" value="42//15/2" style="width: 120px;">, 
+            रकबा/क्षेत्रफल: <input type="text" id="appArea" value="160 वर्ग गज (133.78 वर्ग मीटर)" style="width: 220px;">
+          </td>
+        </tr>
+        <tr>
+          <th>कुल विक्रय मूल्य (Sale Consideration)</th>
+          <td>
+            ₹ <input type="text" id="appVal" value="56,00,000/-" style="width: 100px;"> 
+            (शब्दों में: रुपये <input type="text" id="appValWords" value="छप्पन लाख मात्र" style="width: 250px;">)
+          </td>
+        </tr>
+        <tr>
+          <th>ई-स्टाम्प प्रमाणपत्र सं. व शुल्क विवरण</th>
+          <td>
+            स्टाम्प सं.: <input type="text" id="appStampNo" value="IN-HR1234567890123U" style="width: 180px;">, 
+            स्टाम्प शुल्क: ₹ <input type="text" id="appStampAmt" value="3,92,000/- (7%)" style="width: 130px;">
+          </td>
+        </tr>
+        <tr>
+          <th>पंजीकरण शुल्क (Registration Fee)</th>
+          <td>
+            रसीद / चालान सं.: <input type="text" id="appRegChallan" value="GRN-884512903" style="width: 150px;">, 
+            शुल्क राशि: ₹ <input type="text" id="appRegFee" value="50,000/-" style="width: 100px;">
+          </td>
+        </tr>
+      </table>
+
+      <p style="margin-top: 10px;">
+        दोनों पक्षकार (क्रेता व विक्रेता) अपने पहचान पत्रों एवं दो स्वतंत्र गवाहों सहित आपके समक्ष उपस्थित हैं। 
+      </p>
+
+      <p style="margin-top: 8px;">
+        <strong>प्रार्थना:</strong><br>
+        अतः श्रीमान जी से विनम्र प्रार्थना है कि प्रस्तुत विक्रय पत्र (Sale Deed) को स्वीकार कर उसका विधिवत निबंधन (Registration) करने की कृपा करें तथा निबंधन उपरांत राजस्व अभिलेखों / म्यूटेशन रजिस्टर में प्रार्थी (क्रेता) के नाम नामांतरण (दाखिल-खारिज) दर्ज करने हेतु संबंधित हलका पटवारी/राजस्व अधिकारी को आदेशित करने की कृपा करें।
+      </p>
+
+      <!-- Enclosures -->
+      <div class="enclosures-box">
+        <strong>संलग्नक (List of Enclosures):</strong>
+        1. मूल विक्रय पत्र (Original Sale Deed on e-Stamp Paper)<br>
+        2. क्रेता एवं विक्रेता के आधार कार्ड व पैन कार्ड की स्व-प्रमाणित प्रतियां<br>
+        3. पंजीकरण शुल्क व सेवा शुल्क जमा चालान रसीद<br>
+        4. दो गवाहों के पहचान पत्र (आधार कार्ड) की प्रतियां<br>
+        5. संपत्ति की पूर्व विलेख / फर्द जमाबंदी / नो-ड्यूज अनापत्ति प्रमाणपत्र
+      </div>
+
+      <!-- Signatures -->
+      <div class="sign-row">
+        <div>
+          दिनांक: <input type="text" id="appDate" value="11/10/2026" style="width: 90px; text-align: center;"><br>
+          स्थान: <input type="text" id="appPlace" value="फरीदाबाद (हरियाणा)" style="width: 150px;">
+        </div>
+        <div class="sign-box">
+          <div class="sign-line">
+            <strong>भवदीय / प्रार्थी (क्रेता के हस्ताक्षर)</strong><br>
+            नाम: श्री पंकज शर्मा<br>
+            मो. नं.: 9871122334
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function fillSampleData() {
+      document.getElementById('officeName').value = "तहसील कार्यालय, फरीदाबाद";
+      document.getElementById('districtState').value = "फरीदाबाद, हरियाणा";
+      document.getElementById('appBuyer').value = "पंकज शर्मा सुपुत्र श्री राधे मोहन शर्मा, निवासी फ्लैट 404, रॉयल हाइट्स, सेक्टर 82, फरीदाबाद (मो. 9871122334)";
+      document.getElementById('appSeller').value = "सुरेंद्र कुमार गुप्ता सुपुत्र स्व. मदन लाल गुप्ता, निवासी म.नं. 215, सेक्टर 14, फरीदाबाद (मो. 9810012345)";
+      document.getElementById('appProp').value = "आवासीय प्लॉट सं. 84, ब्लॉक-C, ग्रीन फील्ड्स कॉलोनी, फरीदाबाद";
+      document.getElementById('appKhasra').value = "42//15/2";
+      document.getElementById('appArea').value = "160 वर्ग गज (133.78 वर्ग मीटर)";
+      document.getElementById('appVal').value = "56,00,000/-";
+      document.getElementById('appValWords').value = "छप्पन लाख मात्र";
+      document.getElementById('appStampNo').value = "IN-HR1234567890123U";
+      document.getElementById('appStampAmt').value = "3,92,000/- (7%)";
+      document.getElementById('appRegChallan').value = "GRN-884512903";
+      document.getElementById('appRegFee').value = "50,00,000/-";
+      document.getElementById('appDate').value = "11/10/2026";
+      document.getElementById('appPlace').value = "फरीदाबाद (हरियाणा)";
+    }
+
+    function clearForm() {
+      if (!confirm('क्या आप फॉर्म के सभी फील्ड खाली करना चाहते हैं?')) return;
+      document.querySelectorAll('input').forEach(i => i.value = '');
+    }
+
+    function exportPDF() {
+      const el = document.getElementById('printableRegistryApp');
+      const opt = {
+        margin: [6, 6, 6, 6],
+        filename: 'Application_Property_Registry_Mutation.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(el).save();
+    }
+  </script>
+  <script src="../user-details.js"></script>
+</body>
+</html>

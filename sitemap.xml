@@ -17,43 +17,43 @@
 
   <!-- 2. EPFO Member & Employee Forms (सदस्य व कर्मचारी प्रपत्र) -->
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-form-10d.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-member/epfo-form-10d.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-form-31-advance.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-member/epfo-form-31-advance.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-composite-claim-aadhar.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-member/epfo-composite-claim-aadhar.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-death-claim.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-member/epfo-death-claim.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-joint-declaration.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-member/epfo-joint-declaration.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/onroll-family-form.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-member/onroll-family-form.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-non-remarriage-declaration.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-member/epfo-non-remarriage-declaration.html</loc>
     <lastmod>2026-09-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -61,43 +61,49 @@
 
   <!-- 3. Employer & Establishment Forms (नियोक्ता / कंपनी प्रपत्र) -->
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-form-5a.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-employer/epfo-form-5a.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-form13-signature-verification.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-employer/epfo-form13-signature-verification.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-high-value-claim-verification.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-staff/epfo-high-value-claim-verification.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-rejoining-letter-and-noting.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-employer/epfo-high-value-employer-reply.html</loc>
+    <lastmod>2026-10-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-employer/epfo-rejoining-letter-and-noting.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-eps-to-pf-merger.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-employer/epfo-eps-to-pf-merger.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-clarification-incorrect-ncp-days.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-employer/epfo-clarification-incorrect-ncp-days.html</loc>
     <lastmod>2026-09-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-clarification-reason-of-exit.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-employer/epfo-clarification-reason-of-exit.html</loc>
     <lastmod>2026-09-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
@@ -105,49 +111,49 @@
 
   <!-- 4. EPFO Office Use & Staff Forms (कार्यालयीन स्टाफ प्रपत्र) -->
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-joint-declaration-eo-verification.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-staff/epfo-joint-declaration-eo-verification.html</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.96</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-death-case-verification-after-3-years.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-staff/epfo-death-case-verification-after-3-years.html</loc>
     <lastmod>2026-09-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-revised-annexure-k.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-staff/epfo-revised-annexure-k.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-letterhead-noting.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-staff/epfo-letterhead-noting.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-leave-and-joining.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/govt-staff/epfo-leave-and-joining.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-guest-house-booking.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-staff/epfo-guest-house-booking.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/stationery-requisition.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/govt-staff/stationery-requisition.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/stationery-requirement-form.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-staff/stationery-requirement-form.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
@@ -155,19 +161,19 @@
 
   <!-- 5. Central Government Forms (केंद्रीय सरकार प्रपत्र) -->
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/gar14a-ta-bill.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/govt-staff/gar14a-ta-bill.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/children-education-allowance.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/govt-staff/children-education-allowance.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/tour-programme.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/govt-staff/tour-programme.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -175,19 +181,19 @@
 
   <!-- 5. National Statutory, Tax, Aadhaar & Transport Forms -->
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/uidai-aadhaar-certificate.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/uidai/uidai-aadhaar-certificate.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.98</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/income-tax-form-15g.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/income-tax/income-tax-form-15g.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.98</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/rto-form-29-30.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/rto/rto-form-29-30.html</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.98</priority>
@@ -228,39 +234,115 @@
 
   <!-- 7. High-Demand Citizen & Staff Forms (Recently Added) -->
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/income-tax-form-15h.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/income-tax/income-tax-form-15h.html</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/income-tax-form-12bb.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/income-tax/income-tax-form-12bb.html</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/rto-form-35.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/rto/rto-form-35.html</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/central-govt-ltc-bill.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/govt-staff/central-govt-ltc-bill.html</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-form-10c.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-member/epfo-form-10c.html</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://sarkari-forms-seva-555.web.app/epfo-form-11.html</loc>
+    <loc>https://sarkari-forms-seva-555.web.app/epfo-member/epfo-form-11.html</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
+  </url>
+
+  <!-- 8. Property & Real Estate Forms (संपत्ति, किराया व रजिस्ट्री) -->
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/property/rent-agreement.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/property/tenant-police-verification.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/property/agreement-to-sell-property.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/property/rent-receipt.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/property/property-possession-letter.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/property/registry-application-letter.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+
+  <!-- 9. Vehicle Buy & Sell / RTO Forms (वाहन क्रय-विक्रय व आरटीओ) -->
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/vehicle/vehicle-sale-agreement.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/vehicle/vehicle-delivery-receipt.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/vehicle/vehicle-sale-affidavit.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/vehicle/insurance-transfer-letter.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/vehicle/rto-form-28-noc.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://sarkari-forms-seva-555.web.app/vehicle/vehicle-duplicate-rc-form-26.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
   </url>
 </urlset>

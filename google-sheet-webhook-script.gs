@@ -36,7 +36,7 @@ function doPost(e) {
         "Full Name (नाम)",
         "Mobile (मोबाइल)",
         "Email (ईमेल)",
-        "Password (पासवर्ड)",
+        "Auth Status",
         "Establishment / Office / Dept",
         "Estt Code / Employee ID",
         "Designation (पदनाम)",
@@ -72,7 +72,7 @@ function doPost(e) {
       data.name || "",
       "'" + (data.mobile || ""), // apostrophe ensures mobile is saved as text without truncation
       data.email || "",
-      data.password || "",
+      "[REDACTED]", // Never store plaintext passwords in Google Sheets
       orgName,
       orgCode,
       designation,

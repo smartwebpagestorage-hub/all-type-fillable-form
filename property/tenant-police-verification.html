@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tenant Police Verification Form (किरायेदार पुलिस सत्यापन प्रपत्र) | सरकारी फॉर्म सेवा</title>
+  <meta name="description" content="किरायेदार पुलिस सत्यापन प्रपत्र (Tenant Police Verification Form) ऑनलाइन भरें और प्रिंट लें। सभी राज्यों के पुलिस थानों में किरायेदार सूचना दर्ज कराने हेतु मानक फॉर्मेट।">
+  <meta name="keywords" content="tenant police verification form hindi english, kirayedar police verification form, delhi up haryana police tenant verification, police verification for rent pdf">
+  <link rel="canonical" href="https://sarkari-forms-seva-555.web.app/property/tenant-police-verification.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../html2pdf.bundle.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e2e8f0;
+      color: #000000;
+      line-height: 1.35;
+      padding-top: 56px;
+      padding-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Fixed Application Toolbar */
+    .app-toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52px;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      gap: 10px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-nav-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+
+    .btn-nav-home:hover {
+      background: #334155;
+      color: #38bdf8;
+    }
+
+    .toolbar-badge {
+      background: #dc2626;
+      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .toolbar-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .toolbar-title span {
+      font-size: 10.5px;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-tool-sample { background: #3b82f6; color: #ffffff; }
+    .btn-tool-sample:hover { background: #2563eb; }
+    .btn-tool-clear { background: #475569; color: #ffffff; }
+    .btn-tool-clear:hover { background: #334155; }
+    .btn-tool-pdf { background: #dc2626; color: #ffffff; }
+    .btn-tool-pdf:hover { background: #b91c1c; }
+    .btn-tool-print { background: #16a34a; color: #ffffff; font-weight: 700; }
+    .btn-tool-print:hover { background: #15803d; }
+
+    /* Printable Page Sheet */
+    .page-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      margin: 15px auto;
+      padding: 10mm 13mm;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      border: 1px solid #cbd5e1;
+      position: relative;
+      box-sizing: border-box;
+      color: #000;
+    }
+
+    .header-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #000;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .header-text {
+      text-align: center;
+      flex: 1;
+    }
+
+    .header-text h1 {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .header-text h2 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 2px;
+    }
+
+    .header-text p {
+      font-size: 10px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .photo-box {
+      width: 80px;
+      height: 95px;
+      border: 1.5px dashed #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px;
+      background: #f8fafc;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      background: #f1f5f9;
+      border: 1px solid #000;
+      padding: 3px 8px;
+      margin-top: 10px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .fields-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+    }
+
+    .fields-table th, .fields-table td {
+      border: 1px solid #000;
+      padding: 4px 6px;
+      vertical-align: middle;
+    }
+
+    .fields-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      width: 28%;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      border: none;
+      border-bottom: 1px solid #64748b;
+      padding: 1px 4px;
+      font-weight: 700;
+      font-size: 10.5px;
+      outline: none;
+      background: transparent;
+      color: #000;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      background: #fef9c3;
+      border-bottom-color: #000;
+    }
+
+    .family-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 4px;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .family-table th, .family-table td {
+      border: 1px solid #000;
+      padding: 3px 4px;
+    }
+
+    .family-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .declaration-box {
+      font-size: 9.5px;
+      line-height: 1.45;
+      text-align: justify;
+      margin-top: 8px;
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      background: #fafafa;
+    }
+
+    .sign-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding: 0 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .sign-box {
+      text-align: center;
+      min-width: 160px;
+    }
+
+    .sign-line {
+      border-top: 1px solid #000;
+      margin-top: 32px;
+      padding-top: 3px;
+    }
+
+    .police-receipt-box {
+      border: 2px solid #000;
+      padding: 8px 10px;
+      margin-top: 14px;
+      font-size: 10px;
+      background: #fff;
+      page-break-inside: avoid;
+    }
+
+    .receipt-title {
+      text-align: center;
+      font-weight: 900;
+      font-size: 11px;
+      text-decoration: underline;
+      margin-bottom: 4px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .app-toolbar, .no-print {
+        display: none !important;
+      }
+
+      .page-sheet {
+        margin: 0;
+        padding: 8mm 10mm;
+        border: none;
+        box-shadow: none;
+        width: 100%;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Fixed Application Toolbar -->
+  <header class="app-toolbar no-print">
+    <div class="toolbar-left">
+      <a href="../index.html" class="btn-nav-home">← मुख्य पोर्टल</a>
+      <span class="toolbar-badge">👮 POLICE VERIFICATION</span>
+      <div class="toolbar-title">
+        Tenant Police Verification Form
+        <span>किरायेदार पुलिस सत्यापन प्रपत्र</span>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn-tool btn-tool-sample" onclick="fillSampleData()">⚡ सैंपल डाटा भरें</button>
+      <button type="button" class="btn-tool btn-tool-clear" onclick="clearForm()">🧹 खाली करें</button>
+      <button type="button" class="btn-tool btn-tool-pdf" onclick="exportPDF()">📥 PDF डाउनलोड</button>
+      <button type="button" class="btn-tool btn-tool-print" onclick="window.print()">🖨️ प्रिंट करें</button>
+    </div>
+  </header>
+
+  <!-- Document Sheet -->
+  <main class="page-sheet" id="printablePoliceVerification">
+    
+    <!-- Top Header -->
+    <div class="header-banner">
+      <div class="photo-box">
+        फोटो मकान मालिक<br>(Landlord Photo)
+      </div>
+      <div class="header-text">
+        <h1>किरायेदार पुलिस सत्यापन प्रपत्र</h1>
+        <h2>TENANT POLICE VERIFICATION FORM</h2>
+        <p>(स्थानीय पुलिस स्टेशन में अनिवार्य जमा कराने हेतु / As Per State Police Advisory)</p>
+        <div style="margin-top: 4px; font-size: 11px; font-weight: 700;">
+          सेवा में, थाना प्रभारी (SHO), पुलिस स्टेशन: <input type="text" id="policeStation" value="सेक्टर 16 (सेंट्रल), फरीदाबाद" style="width: 220px; text-align: center;">
+        </div>
+      </div>
+      <div class="photo-box">
+        फोटो किरायेदार<br>(Tenant Photo)
+      </div>
+    </div>
+
+    <!-- 1. Landlord Details -->
+    <div class="section-title">भाग 1: मकान मालिक / परिसर स्वामी का विवरण (LANDLORD DETAILS)</div>
+    <table class="fields-table">
+      <tr>
+        <th>मकान मालिक का नाम (Full Name)</th>
+        <td><input type="text" id="llName" value="राजेश शर्मा (Rajesh Sharma)"></td>
+        <th style="width: 20%;">पिता/पति का नाम</th>
+        <td style="width: 32%;"><input type="text" id="llFather" value="स्व. राम प्रसाद शर्मा"></td>
+      </tr>
+      <tr>
+        <th>किराए पर दिए गए मकान का पता</th>
+        <td colspan="3"><input type="text" id="rentedAddress" value="मकान नं. 452, द्वितीय तल, सेक्टर 15, फरीदाबाद (हरियाणा) - 121007"></td>
+      </tr>
+      <tr>
+        <th>मकान मालिक का स्थाई पता</th>
+        <td><input type="text" id="llPermanentAddr" value="समान (वही पता)"></td>
+        <th>मोबाइल नंबर / ई-मेल</th>
+        <td><input type="text" id="llContact" value="9876543210 / rajesh.sharma@gmail.com"></td>
+      </tr>
+      <tr>
+        <th>पहचान पत्र प्रकार व संख्या</th>
+        <td><input type="text" id="llIdProof" value="आधार कार्ड सं.: XXXX-XXXX-4589"></td>
+        <th>व्यवसाय / पेशा</th>
+        <td><input type="text" id="llOccupation" value="व्यापार / सेवानिवृत्त"></td>
+      </tr>
+    </table>
+
+    <!-- 2. Tenant Personal Details -->
+    <div class="section-title">भाग 2: किरायेदार का व्यक्तिगत विवरण (TENANT PERSONAL DETAILS)</div>
+    <table class="fields-table">
+      <tr>
+        <th>किरायेदार का पूरा नाम</th>
+        <td><input type="text" id="tName" value="विकास वर्मा (Vikas Verma)"></td>
+        <th style="width: 20%;">पिता/पति का नाम</th>
+        <td style="width: 32%;"><input type="text" id="tFather" value="दिनेश कुमार वर्मा"></td>
+      </tr>
+      <tr>
+        <th>जन्म तिथि / आयु / लिंग</th>
+        <td><input type="text" id="tDobAge" value="14/08/1994 (32 वर्ष) / पुरुष"></td>
+        <th>मोबाइल नं. / WhatsApp</th>
+        <td><input type="text" id="tMobile" value="8765432109 / 9811223344"></td>
+      </tr>
+      <tr>
+        <th>स्थाई मूल पता (Permanent Native Address)</th>
+        <td colspan="3"><input type="text" id="tPermAddr" value="ग्राम व पोस्ट- बिलासपुर, थाना- बिलासपुर, जिला- रामपुर, उत्तर प्रदेश - 244921"></td>
+      </tr>
+      <tr>
+        <th>पहचान प्रमाण (Aadhaar / Voter ID)</th>
+        <td><input type="text" id="tAadhaar" value="आधार सं.: XXXX-XXXX-7812 / पैन: BNRPV5678K"></td>
+        <th>वाहन रजिस्ट्रेशन संख्या (यदि हो)</th>
+        <td><input type="text" id="tVehicleNo" value="UP-22-AX-8910 (हीरो स्प्लेंडर)"></td>
+      </tr>
+    </table>
+
+    <!-- 3. Tenant Employment Details -->
+    <div class="section-title">भाग 3: किरायेदार के कार्यस्थल / नौकरी का विवरण (EMPLOYMENT / OFFICE DETAILS)</div>
+    <table class="fields-table">
+      <tr>
+        <th>पेशा / पदनाम (Designation)</th>
+        <td><input type="text" id="tDesignation" value="सीनियर सॉफ्टवेयर इंजीनियर (Sr. Software Engineer)"></td>
+        <th style="width: 20%;">कंपनी / ऑफिस का नाम</th>
+        <td style="width: 32%;"><input type="text" id="tCompany" value="इन्फोटेक सॉल्यूशंस प्राइवेट लिमिटेड"></td>
+      </tr>
+      <tr>
+        <th>ऑफिस का पूरा पता</th>
+        <td><input type="text" id="tOfficeAddr" value="प्लॉट 18, इन्फोसिटी, सेक्टर 34, गुरुग्राम (हरियाणा)"></td>
+        <th>ऑफिस फोन / एचआर संपर्क</th>
+        <td><input type="text" id="tOfficeContact" value="0124-4589000 / hr@infotechin.com"></td>
+      </tr>
+    </table>
+
+    <!-- 4. Family Members Residing -->
+    <div class="section-title">भाग 4: साथ में रहने वाले परिवारजनों का विवरण (FAMILY MEMBERS RESIDING)</div>
+    <table class="family-table">
+      <thead>
+        <tr>
+          <th style="width: 8%;">क्र.सं.</th>
+          <th style="width: 32%;">नाम (Full Name)</th>
+          <th style="width: 20%;">संबंध (Relation)</th>
+          <th style="width: 15%;">आयु/लिंग</th>
+          <th style="width: 25%;">आधार / पहचान संख्या</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><input type="text" id="fam1Name" value="श्रीमती पूजा वर्मा"></td>
+          <td><input type="text" id="fam1Rel" value="पत्नी (Wife)"></td>
+          <td><input type="text" id="fam1Age" value="29 वर्ष / F"></td>
+          <td><input type="text" id="fam1Id" value="XXXX-XXXX-6532"></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><input type="text" id="fam2Name" value="आरव वर्मा"></td>
+          <td><input type="text" id="fam2Rel" value="पुत्र (Son)"></td>
+          <td><input type="text" id="fam2Age" value="4 वर्ष / M"></td>
+          <td><input type="text" id="fam2Id" value="जन्म प्रमाण पत्र संलग्न"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 5. Two Local References -->
+    <div class="section-title">भाग 5: दो स्थानीय परिचित/गवाहों का विवरण (TWO LOCAL REFERENCES / GUARANTORS)</div>
+    <table class="fields-table">
+      <tr>
+        <th style="width: 15%;">संदर्भ 1: नाम व पता</th>
+        <td style="width: 45%;"><input type="text" id="ref1Details" value="सुरेश कुमार, म.नं. 102, सेक्टर 21C, फरीदाबाद"></td>
+        <th style="width: 15%;">मो. नं. व संबंध</th>
+        <td style="width: 25%;"><input type="text" id="ref1Contact" value="9811223344 (सहकर्मी/मित्र)"></td>
+      </tr>
+      <tr>
+        <th>संदर्भ 2: नाम व पता</th>
+        <td><input type="text" id="ref2Details" value="मोहित शर्मा, म.नं. 88, सेक्टर 16, फरीदाबाद"></td>
+        <th>मो. नं. व संबंध</th>
+        <td><input type="text" id="ref2Contact" value="9955443322 (पारिवारिक परिचित)"></td>
+      </tr>
+    </table>
+
+    <!-- Declarations -->
+    <div class="declaration-box">
+      <strong>घोषणा (DECLARATION):</strong><br>
+      1. मैं (किरायेदार) प्रमाणित करता हूँ कि मेरे द्वारा दी गई उपरोक्त सभी जानकारियां पूर्णतः सत्य व सही हैं। मेरे विरुद्ध किसी भी न्यायालय अथवा पुलिस थाने में कोई आपराधिक अभियोग दर्ज नहीं है।<br>
+      2. मैं (मकान मालिक) प्रमाणित करता हूँ कि मैंने किरायेदार का पहचान पत्र एवं मूल दस्तावेज जांच लिए हैं तथा इसकी सूचना निकटतम पुलिस थाने में सत्यापन हेतु प्रस्तुत कर रहा हूँ।
+    </div>
+
+    <!-- Signatures -->
+    <div class="sign-row">
+      <div class="sign-box">
+        <div class="sign-line">
+          हस्ताक्षर किरायेदार (Signature of Tenant)<br>
+          दिनांक: <input type="text" id="tSignDate" value="11/10/2026" style="width: 80px; text-align: center;">
+        </div>
+      </div>
+      <div class="sign-box">
+        <div class="sign-line">
+          हस्ताक्षर मकान मालिक (Signature of Landlord)<br>
+          दिनांक: <input type="text" id="llSignDate" value="11/10/2026" style="width: 80px; text-align: center;">
+        </div>
+      </div>
+    </div>
+
+    <!-- Police Station Receipt Slip -->
+    <div class="police-receipt-box">
+      <div class="receipt-title">पुलिस थाना पावती रसीद (POLICE STATION ACKNOWLEDGMENT RECEIPT)</div>
+      <p style="margin-top: 4px;">
+        किरायेदार श्री <input type="text" id="rcptTenant" value="विकास वर्मा" style="width: 140px;">, 
+        मकान मालिक श्री <input type="text" id="rcptLandlord" value="राजेश शर्मा" style="width: 140px;">, 
+        पता: <input type="text" id="rcptAddress" value="मकान नं. 452, सेक्टर 15, फरीदाबाद" style="width: 260px;"> 
+        का किरायेदार सत्यापन प्रपत्र आज दिनांक <input type="text" id="rcptDate" value="11/10/2026" style="width: 85px;"> 
+        को डायरी/डीडी सं. (DD No.) <input type="text" id="rcptDdNo" value="54-B" style="width: 60px;"> 
+        पर प्राप्त किया गया।
+      </p>
+      <div style="display: flex; justify-content: space-between; margin-top: 15px; font-weight: 700;">
+        <div>थाना मुहर (Police Station Stamp)</div>
+        <div>प्राप्तकर्ता पुलिस अधिकारी के हस्ताक्षर व पदनाम</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function fillSampleData() {
+      document.getElementById('policeStation').value = "सेक्टर 16 (सेंट्रल), फरीदाबाद";
+      document.getElementById('llName').value = "राजेश शर्मा (Rajesh Sharma)";
+      document.getElementById('llFather').value = "स्व. राम प्रसाद शर्मा";
+      document.getElementById('rentedAddress').value = "मकान नं. 452, द्वितीय तल, सेक्टर 15, फरीदाबाद (हरियाणा) - 121007";
+      document.getElementById('llPermanentAddr').value = "समान (वही पता)";
+      document.getElementById('llContact').value = "9876543210 / rajesh.sharma@gmail.com";
+      document.getElementById('llIdProof').value = "आधार कार्ड सं.: XXXX-XXXX-4589";
+      document.getElementById('llOccupation').value = "व्यापार / सेवानिवृत्त";
+      document.getElementById('tName').value = "विकास वर्मा (Vikas Verma)";
+      document.getElementById('tFather').value = "दिनेश कुमार वर्मा";
+      document.getElementById('tDobAge').value = "14/08/1994 (32 वर्ष) / पुरुष";
+      document.getElementById('tMobile').value = "8765432109 / 9811223344";
+      document.getElementById('tPermAddr').value = "ग्राम व पोस्ट- बिलासपुर, थाना- बिलासपुर, जिला- रामपुर, उत्तर प्रदेश - 244921";
+      document.getElementById('tAadhaar').value = "आधार सं.: XXXX-XXXX-7812 / पैन: BNRPV5678K";
+      document.getElementById('tVehicleNo').value = "UP-22-AX-8910 (हीरो स्प्लेंडर)";
+      document.getElementById('tDesignation').value = "सीनियर सॉफ्टवेयर इंजीनियर (Sr. Software Engineer)";
+      document.getElementById('tCompany').value = "इन्फोटेक सॉल्यूशंस प्राइवेट लिमिटेड";
+      document.getElementById('tOfficeAddr').value = "प्लॉट 18, इन्फोसिटी, सेक्टर 34, गुरुग्राम (हरियाणा)";
+      document.getElementById('tOfficeContact').value = "0124-4589000 / hr@infotechin.com";
+      document.getElementById('fam1Name').value = "श्रीमती पूजा वर्मा";
+      document.getElementById('fam1Rel').value = "पत्नी (Wife)";
+      document.getElementById('fam1Age').value = "29 वर्ष / F";
+      document.getElementById('fam1Id').value = "XXXX-XXXX-6532";
+      document.getElementById('fam2Name').value = "आरव वर्मा";
+      document.getElementById('fam2Rel').value = "पुत्र (Son)";
+      document.getElementById('fam2Age').value = "4 वर्ष / M";
+      document.getElementById('fam2Id').value = "जन्म प्रमाण पत्र संलग्न";
+      document.getElementById('ref1Details').value = "सुरेश कुमार, म.नं. 102, सेक्टर 21C, फरीदाबाद";
+      document.getElementById('ref1Contact').value = "9811223344 (सहकर्मी/मित्र)";
+      document.getElementById('ref2Details').value = "मोहित शर्मा, म.नं. 88, सेक्टर 16, फरीदाबाद";
+      document.getElementById('ref2Contact').value = "9955443322 (पारिवारिक परिचित)";
+      document.getElementById('rcptTenant').value = "विकास वर्मा";
+      document.getElementById('rcptLandlord').value = "राजेश शर्मा";
+      document.getElementById('rcptAddress').value = "मकान नं. 452, सेक्टर 15, फरीदाबाद";
+      document.getElementById('rcptDate').value = "11/10/2026";
+      document.getElementById('rcptDdNo').value = "54-B";
+    }
+
+    function clearForm() {
+      if (!confirm('क्या आप फॉर्म के सभी फील्ड खाली करना चाहते हैं?')) return;
+      document.querySelectorAll('input').forEach(i => i.value = '');
+    }
+
+    function exportPDF() {
+      const el = document.getElementById('printablePoliceVerification');
+      const opt = {
+        margin: [5, 5, 5, 5],
+        filename: 'Tenant_Police_Verification_Form.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(el).save();
+    }
+  </script>
+  <script src="../user-details.js"></script>
+</body>
+</html>

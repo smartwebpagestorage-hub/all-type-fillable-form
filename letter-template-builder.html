@@ -7,6 +7,12 @@
 <meta name="description" content="Admin tool to create, save and reuse official letters, noting sheets with smart blanks and named fields.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Firebase Compatibility SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore-compat.js"></script>
+  <!-- User Details Hub -->
+  
 <style>
 :root{
   --bg:#0a0f1e;--panel:#0f172a;--card:#1e293b;--card2:#162032;
@@ -117,6 +123,12 @@ body{background:var(--bg);font-family:'Inter','Noto Sans Devanagari',sans-serif;
 .lh-sub{font-size:12.5px;font-weight:700;margin:5px 0;display:flex;align-items:baseline;gap:5px}
 /* Noting */
 .notingb{border:2px solid #15803d;border-radius:3px;padding:8px 11px;background:#f0fdf4;margin-top:4px}
+/* Document Themes */
+.notingb.noting-theme{border:2px solid #15803d;background:#f0fdf4;border-radius:4px;padding:10px 14px;margin-top:6px}
+.notingb.note-theme{border:2px solid #6366f1;background:#f5f3ff;border-radius:4px;padding:10px 14px;margin-top:6px}
+.notingb.order-theme{border:2px solid #1a3c6e;background:#eff6ff;border-radius:4px;padding:10px 14px;margin-top:6px}
+.notingb.letter-theme,.notingb.blank-theme{border:none!important;background:transparent!important;padding:4px 0!important;margin-top:6px}
+
 .nothdr{text-align:center;font-size:12.5px;font-weight:800;color:#15803d;border-bottom:1.5px solid #15803d;padding-bottom:4px;margin-bottom:7px;font-family:'Noto Sans Devanagari',sans-serif}
 /* Doc editor */
 #docEditor{outline:none;min-height:260px;font-size:13.5px;line-height:1.9;color:#000;font-family:'Noto Sans Devanagari','Times New Roman',serif;word-break:break-word}
@@ -188,7 +200,7 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
   .field-span{border:none;background:transparent;color:#000;font-family:'Noto Sans Devanagari',serif;font-weight:400}
   .field-span:not(.filled){color:transparent!important;-webkit-text-fill-color:transparent!important;border-bottom:1px dotted #555!important;min-width:60px!important}
   input::placeholder,textarea::placeholder,[contenteditable]::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important}
-  .notingb{background:#fff}
+  .notingb{background:#fff} .notingb.noting-theme{border:2px solid #15803d!important;background:transparent!important} .notingb.note-theme{border:2px solid #4338ca!important;background:transparent!important} .notingb.order-theme{border:2px solid #1a3c6e!important;background:transparent!important} .notingb.letter-theme,.notingb.blank-theme{border:none!important;background:transparent!important}
   .logo-size-ctrl,.logo-remove{display:none!important}
 }
 ::-webkit-scrollbar{width:4px;height:4px}
@@ -213,20 +225,32 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
     <button class="pgb act" id="btnA4">A4</button>
     <button class="pgb" id="btnLegal">Legal</button>
   </div>
-  <select id="docType" class="rtsel" style="height:28px;">
-    <option value="noting" selected>📗 Noting</option>
-    <option value="letter">📄 Letter</option>
-    <option value="order">📋 Office Order</option>
-    <option value="blank">🗒️ Blank</option>
+  <select id="docType" class="rtsel" style="height:28px;font-weight:700;padding:2px 6px;" title="दस्तावेज़ प्रारूप चुनें (Choose Document Format)">
+    <option value="noting" selected>📗 नोटिंग शीट (Noting Sheet)</option>
+    <option value="office-note">📝 कार्यालयीन नोट (Office Note)</option>
+    <option value="letter">📄 आधिकारिक पत्र (Official Letter)</option>
+    <option value="order">📋 कार्यालय आदेश (Office Order)</option>
+    <option value="blank">🗒️ रिक्त प्रारूप (Blank Canvas)</option>
   </select>
+  <button class="tbb sec" id="btnApplyDocTpl" title="चुने गए प्रारूप का मानक खाका लोड करें" style="font-size:11px;white-space:nowrap;">📋 डिफ़ॉल्ट खाका</button>
   <div class="tsep"></div>
   <button class="tbb sec" id="btnNew">➕ New</button>
   <button class="tbb sec" id="btnLoad">📂 Templates</button>
   <button class="tbb pri" id="btnSave">💾 Save</button>
+  <button class="tbb sec" id="btnExportJson" title="टेम्पलेट JSON बैकअप डाउनलोड करें">📤 Export</button>
+  <button class="tbb sec" id="btnImportJson" title="JSON फाइल से टेम्पलेट इम्पोर्ट करें">📥 Import</button>
+  <input type="file" id="inpImportJson" accept=".json" style="display:none;">
   <div class="tsp"></div>
   <button class="tbb war" id="btnSample">⚡ Sample</button>
   <button class="tbb suc" id="btnPrint">🖨️ Print</button>
+  
+  <div id="builderAuthWrap" style="display:flex;align-items:center;gap:5px;">
+    <span id="builderRoleBadge" style="display:none;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;padding:4px 8px;border-radius:5px;font-size:10.5px;font-weight:800;letter-spacing:.3px;">👑 एडमिन मोड</span>
+    <button id="btnBuilderLogin" class="tbb sec" style="font-size:11px;" title="एडमिन लॉगिन करें">👑 एडमिन लॉगिन</button>
+    <button id="btnBuilderLogout" class="tbb sec" style="display:none;font-size:11px;color:#f87171;" title="लॉगआउट">🚪 लॉगआउट</button>
+  </div>
   <a href="admin-users.html" class="tbb sec" style="text-decoration:none;">🏠 Admin</a>
+  <a href="index.html" class="tbb sec" style="text-decoration:none;">🌐 मुख्य पोर्टल</a>
 </header>
 
 <!-- MAIN BODY -->
@@ -258,8 +282,20 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
     <span>💾 Templates</span>
     <span id="tplCnt" style="font-size:9px;background:var(--pri);color:#fff;padding:1px 6px;border-radius:10px;">0</span>
   </div>
-  <div class="tlist" id="tplList">
-    <div class="tempty" id="tplEmpty">📭 No templates yet.<br><span style="font-size:9px">Save your first template!</span></div>
+  <div style="display:flex;gap:4px;padding:4px 9px;">
+    <button id="tabTplPublic" class="tbb sec act" style="flex:1;font-size:10px;padding:4px;text-align:center;">🌐 सार्वजनिक</button>
+    <button id="tabTplPrivate" class="tbb sec" style="flex:1;font-size:10px;padding:4px;text-align:center;">🔒 निजी ड्राफ्ट</button>
+  </div>
+  <div class="tlist" id="tplListPublic" style="display:block;">
+    <div class="tempty" id="tplPublicEmpty">📭 कोई सार्वजनिक टेम्पलेट नहीं</div>
+  </div>
+  <div class="tlist" id="tplListPrivate" style="display:none;">
+    <div class="tempty" id="tplPrivateEmpty">📭 कोई निजी ड्राफ्ट नहीं</div>
+  </div>
+  <div style="display:flex;gap:4px;padding:6px 9px;">
+    <button id="btnExportDrafts" class="tbb sec" style="flex:1;font-size:9.5px;padding:4px 5px;" title="बैकअप डाउनलोड करें">📥 बैकअप</button>
+    <button id="btnImportDrafts" class="tbb sec" style="flex:1;font-size:9.5px;padding:4px 5px;" title="बैकअप रिस्टोर करें">📤 रिस्टोर</button>
+    <input type="file" id="inpImportDrafts" accept=".json" style="display:none;">
   </div>
 </aside>
 
@@ -429,15 +465,89 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
 </div>
 <!-- Save -->
 <div class="mbd" id="mSave">
-  <div class="mbox">
-    <div class="mtit">💾 Save Template</div>
-    <label class="mlbl" for="mSvNm">Template Name *</label>
-    <input class="minp" type="text" id="mSvNm" placeholder="e.g. Rejoining Letter, Leave Noting...">
-    <label class="mlbl" for="mSvCat">Category</label>
-    <select class="msel" id="mSvCat"><option value="noting" selected>📗 Noting</option><option value="letter">📄 Letter</option><option value="order">📋 Office Order</option><option value="other">📁 Other</option></select>
-    <label class="mlbl" for="mSvDesc">Description</label>
-    <input class="minp" type="text" id="mSvDesc" placeholder="Short description...">
-    <div class="macts"><button class="mbtn can" id="mSvCan">Cancel</button><button class="mbtn ok" id="mSvOk">💾 Save</button></div>
+  <div class="mbox wide">
+    <div class="mtit">💾 Save Template / सुरक्षित करें</div>
+    <label class="mlbl" for="mSvNm">Template Name (नाम) *</label>
+    <input class="minp" type="text" id="mSvNm" placeholder="उदा. Rejoining Letter, Leave Noting, Office Order...">
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+      <div>
+        <label class="mlbl" for="mSvCat">Category (प्रारूप श्रेणी)</label>
+        <select class="msel" id="mSvCat">
+          <option value="noting" selected>📗 नोटिंग शीट (Noting)</option>
+          <option value="office-note">📝 कार्यालयीन नोट (Office Note)</option>
+          <option value="letter">📄 आधिकारिक पत्र (Official Letter)</option>
+          <option value="order">📋 कार्यालय आदेश (Office Order)</option>
+          <option value="blank">🗒️ रिक्त प्रारूप (Blank)</option>
+          <option value="other">📁 अन्य (Other)</option>
+        </select>
+      </div>
+      <div>
+        <label class="mlbl" for="mSvPageSz">Page Size (पेज आकार)</label>
+        <select class="msel" id="mSvPageSz">
+          <option value="a4" selected>A4 (210 × 297 mm)</option>
+          <option value="legal">Legal (216 × 356 mm)</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="mlbl" for="mSvDesc">Description (संक्षिप्त विवरण)</label>
+    <input class="minp" type="text" id="mSvDesc" placeholder="टेम्पलेट का उपयोग या विषय...">
+
+    <!-- Scope selection -->
+    <label class="mlbl" style="margin-top:5px;">Save Location (कहाँ सुरक्षित करें)</label>
+    <div style="display:flex;gap:10px;margin-bottom:12px;">
+      <label id="lblScopePrivate" style="flex:1;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid var(--pri);border-radius:8px;cursor:pointer;background:var(--card2);">
+        <input type="radio" name="saveScope" id="radScopePrivate" value="private" checked style="accent-color:var(--pri);">
+        <div>
+          <div style="font-weight:700;font-size:12px;color:var(--tp);">🔒 निजी ड्राफ्ट (Private)</div>
+          <div style="font-size:10px;color:var(--tm);">केवल आपके इस डिवाइस में सुरक्षित</div>
+        </div>
+      </label>
+      <label id="lblScopePublic" style="flex:1;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;background:var(--card2);">
+        <input type="radio" name="saveScope" id="radScopePublic" value="public" style="accent-color:#10b981;">
+        <div>
+          <div style="font-weight:700;font-size:12px;color:var(--tp);">🌐 सार्वजनिक पब्लिश (Admin)</div>
+          <div style="font-size:10px;color:var(--tm);">पोर्टल पर सभी उपयोगकर्ताओं हेतु लाइव</div>
+        </div>
+      </label>
+    </div>
+
+    <!-- Public fields block -->
+    <div id="publicFieldsBlock" style="display:none;background:var(--card2);border:1px dashed #10b981;border-radius:8px;padding:10px;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:8px;">🌐 सार्वजनिक पोर्टल पब्लिशिंग विकल्प (Admin Only)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+        <div>
+          <label class="mlbl" for="mSvDept">Department Tab</label>
+          <select class="msel" id="mSvDept">
+            <option value="epfo-staff" selected>🏛️ EPFO स्टाफ (epfo-staff)</option>
+            <option value="epfo-member">👨‍💼 EPFO सदस्य (epfo-member)</option>
+            <option value="epfo-employer">🏢 EPFO नियोक्ता (epfo-employer)</option>
+            <option value="govt">🇮🇳 सरकारी कर्मचारी (govt)</option>
+            <option value="uidai">🆔 UIDAI आधार (uidai)</option>
+            <option value="incometax">💰 आयकर (incometax)</option>
+            <option value="rto">🚗 RTO परिवहन (rto)</option>
+            <option value="property">🏠 संपत्ति / किराया (property)</option>
+            <option value="vehicle">🚙 वाहन क्रय-विक्रय (vehicle)</option>
+            <option value="general">📁 सामान्य पत्र (general)</option>
+          </select>
+        </div>
+        <div>
+          <label class="mlbl" for="mSvRole">Target User Role</label>
+          <select class="msel" id="mSvRole">
+            <option value="all" selected>All Users (सभी)</option>
+            <option value="admin">Admin Only</option>
+            <option value="staff">Staff Only</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="mlbl" for="mSvIcon">Card Icon (इमोजी)</label>
+        <input class="minp" type="text" id="mSvIcon" value="📄" style="width:70px;margin-bottom:0;">
+      </div>
+    </div>
+
+    <div class="macts"><button class="mbtn can" id="mSvCan">रद्द करें (Cancel)</button><button class="mbtn ok" id="mSvOk">💾 सुरक्षित करें (Save)</button></div>
   </div>
 </div>
 <!-- Table -->
@@ -457,6 +567,22 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
     <div class="mtit">📂 Load Template</div>
     <div id="mLoadList" style="max-height:290px;overflow-y:auto;margin-bottom:9px;"></div>
     <div class="macts"><button class="mbtn can" id="mLdClo">Close</button></div>
+  </div>
+</div>
+
+<!-- Admin Login Modal -->
+<div class="mbd" id="mAdminLogin">
+  <div class="mbox">
+    <div class="mtit">👑 एडमिन प्रमाणीकरण (Admin Login)</div>
+    <div id="admLoginErr" style="display:none;padding:8px 10px;background:#ef444422;border:1px solid #ef4444;color:#fca5a5;font-size:11.5px;border-radius:6px;margin-bottom:10px;"></div>
+    <label class="mlbl" for="admLoginEmail">Admin Email</label>
+    <input class="minp" type="email" id="admLoginEmail" value="smart.webpage.storage@gmail.com">
+    <label class="mlbl" for="admLoginPass">Admin Password</label>
+    <input class="minp" type="password" id="admLoginPass" placeholder="पासवर्ड दर्ज करें...">
+    <div class="macts">
+      <button class="mbtn can" id="admLoginCan">रद्द करें</button>
+      <button class="mbtn ok" id="admLoginSubmit">लॉगिन करें</button>
+    </div>
   </div>
 </div>
 
@@ -561,46 +687,210 @@ function setupLogo(side){
   });
 }
 
+/* ── STARTER TEMPLATES & FORMAT BUILDERS ── */
+const STARTER_TEMPLATES = {
+  'noting': `
+<p style="text-align:center;font-weight:700;margin-bottom:12px;"><u>विषय: <span class="field-span" data-field="Noting Subject">🏷️ Noting Subject</span></u></p>
+<p>1. उपरोक्त विषय के संदर्भ में विचारार्थ प्रस्तुत है कि <span class="blank-span" style="width:160px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> द्वारा प्राप्त आवेदन पत्र दिनांक <span class="field-span" data-field="Receipt Date">🏷️ Receipt Date</span> का अवलोकन किया गया।</p>
+<p>&nbsp;</p>
+<p>2. मामले के परीक्षण उपरांत ज्ञात हुआ है कि संबंधित कर्मचारी/आवेदक श्री/श्रीमती <span class="field-span" data-field="Applicant Name">🏷️ Applicant Name</span>, पदनाम <span class="field-span" data-field="Applicant Designation">🏷️ Designation</span> द्वारा सभी आवश्यक दस्तावेज एवं साक्ष्य प्रस्तुत कर दिए गए हैं।</p>
+<p>&nbsp;</p>
+<p>3. कार्यालय नियमों एवं उपलब्ध रिकॉर्ड के अनुसार उपरोक्त प्रकरण अग्रिम आवश्यक कार्यवाही एवं सक्षम अधिकारी के प्रशासनिक अनुमोदनार्थ सादर प्रस्तुत है।</p>
+<p>&nbsp;</p>
+<div class="sig-block" style="text-align:right;margin-top:28px;">
+  <span class="field-span" data-field="Initiator Name">🏷️ Niraj Kumar</span><br>
+  <span class="field-span" data-field="Initiator Designation">🏷️ Section Supervisor</span><br>
+  दिनांक: <span class="field-span" data-field="Noting Date">🏷️ Date</span>
+</div>
+<p>&nbsp;</p>
+<p style="font-weight:700;margin-top:20px;"><u>सहायक भविष्य निधि आयुक्त / सक्षम प्राधिकारी:</u></p>
+<p><span class="blank-span" style="width:260px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></p>`,
+
+  'office-note': `
+<p style="text-align:center;font-weight:700;font-size:15px;margin-bottom:14px;"><u>कार्यालयीन टिप्पणी / OFFICE NOTE</u></p>
+<p><strong>प्रकरण सं.:</strong> <span class="field-span" data-field="Case Ref No">🏷️ EPFO/RO/FBD/NOTE/2026/___</span></p>
+<p><strong>विषय:</strong> <span class="field-span" data-field="Note Subject">🏷️ Note Subject</span></p>
+<p>&nbsp;</p>
+<p>1. संदर्भित विषय के संबंध में ध्यातव्य है कि <span class="blank-span" style="width:220px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> से प्राप्त प्रस्ताव दिनांक <span class="field-span" data-field="Proposal Date">🏷️ Proposal Date</span> के क्रम में कार्यालयीन समीक्षा की गई।</p>
+<p>&nbsp;</p>
+<p>2. तथ्यों के सूक्ष्म परीक्षण के आधार पर यह पाया गया कि कर्मचारी/हितग्राही श्री/श्रीमती <span class="field-span" data-field="Beneficiary Name">🏷️ Beneficiary Name</span> के अनुरोध पर नियमानुसार अग्रिम कार्यवाही करना प्रशासनिक हित में उचित है।</p>
+<p>&nbsp;</p>
+<p>3. सक्षम प्राधिकारी से अनुरोध है कि कृपया उक्त प्रस्ताव पर अपना अनुमोदन/मार्गदर्शन प्रदान करने की कृपा करें।</p>
+<p>&nbsp;</p>
+<div class="sig-block" style="text-align:right;margin-top:24px;">
+  (हस्ताक्षर)<br>
+  <span class="field-span" data-field="Officer Name">🏷️ Niraj Kumar</span><br>
+  <span class="field-span" data-field="Officer Designation">🏷️ Section Supervisor</span>
+</div>`,
+
+  'letter': `
+<p>सेवा में / To,<br>
+श्री/श्रीमती <span class="field-span" data-field="Recipient Name">🏷️ Recipient Name</span>,<br>
+<span class="field-span" data-field="Recipient Designation">🏷️ Designation</span>,<br>
+<span class="field-span" data-field="Office / Address">🏷️ Office / Address</span></p>
+<p>&nbsp;</p>
+<p><strong>विषय:</strong> <span class="field-span" data-field="Letter Subject">🏷️ Letter Subject</span> के संबंध में।</p>
+<p>&nbsp;</p>
+<p>महोदय / महोदया,</p>
+<p style="text-indent:36px;">उपरोक्त विषय के संदर्भ में सूचित किया जाता है कि <span class="blank-span" style="width:220px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> के संबंध में आपके पत्रांक दिनांक <span class="field-span" data-field="Application Date">🏷️ Application Date</span> पर विचारोपरांत सक्षम प्राधिकारी द्वारा निम्नानुसार निर्णय लिया गया है:</p>
+<p>&nbsp;</p>
+<p style="text-indent:36px;"><span class="blank-span" style="width:320px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
+<p>&nbsp;</p>
+<p>अतः अनुरोध है कि तदनुसार त्वरित कार्यवाही करने का कष्ट करें।</p>
+<p>&nbsp;</p>
+<div class="sig-block" style="text-align:right;margin-top:28px;">
+  भवदीय / Yours faithfully,<br><br>
+  (हस्ताक्षर)<br>
+  <span class="field-span" data-field="Signatory Name">🏷️ Niraj Kumar</span><br>
+  <span class="field-span" data-field="Signatory Post">🏷️ Section Supervisor</span><br>
+  <span class="field-span" data-field="Office Name">🏷️ कर्मचारी भविष्य निधि संगठन, फरीदाबाद</span>
+</div>`,
+
+  'order': `
+<div style="text-align:center;font-weight:700;margin-bottom:14px;">
+  <span style="font-size:16px;">कार्यालय आदेश सं.: <span class="field-span" data-field="Order Number">🏷️ EPFO/RO/FBD/ESTT/2026/____</span></span><br>
+  <span>दिनांक: <span class="field-span" data-field="Order Date">🏷️ Order Date</span></span>
+</div>
+<p>&nbsp;</p>
+<p style="text-align:center;font-weight:700;font-size:16px;letter-spacing:1px;"><u>आ दे श / ORDER</u></p>
+<p>&nbsp;</p>
+<p style="text-indent:36px;">सक्षम प्राधिकारी के अनुमोदनोपरांत यह आदेश दिया जाता है कि श्री/श्रीमती <span class="field-span" data-field="Employee Name">🏷️ Employee Name</span>, पदनाम <span class="field-span" data-field="Employee Designation">🏷️ Designation</span> को तत्काल प्रभाव से <span class="blank-span" style="width:200px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> अनुभाग/कार्यालय में पदस्थापित/कार्यभार ग्रहण करने का निर्देश दिया जाता है।</p>
+<p>&nbsp;</p>
+<p style="text-indent:36px;">उक्त कर्मचारी को निर्देशित किया जाता है कि वे अपने वर्तमान दायित्वों का विधिवत प्रभार सौंपकर नवीन पदस्थापन पर अविलंब कार्यभार ग्रहण करना सुनिश्चित करें।</p>
+<p>&nbsp;</p>
+<p style="text-indent:36px;">यह आदेश सक्षम प्राधिकारी के अनुमोदन से तत्काल प्रभाव से लागू होगा।</p>
+<p>&nbsp;</p>
+<div class="sig-block" style="text-align:right;margin-top:28px;">
+  (हस्ताक्षर एवं मुहर)<br>
+  <span class="field-span" data-field="Issuing Authority Name">🏷️ Authority Name</span><br>
+  <span class="field-span" data-field="Issuing Authority Post">🏷️ Regional P.F. Commissioner</span>
+</div>
+<p>&nbsp;</p>
+<p><strong>प्रतिलिपि सूचनार्थ एवं आवश्यक कार्यवाही हेतु प्रेषित:</strong></p>
+<ol style="margin-left:24px;line-height:1.9;">
+  <li>संबंधित कर्मचारी: श्री/श्रीमती <span class="field-span" data-field="Employee Name">🏷️ Employee Name</span></li>
+  <li>लेखा/प्रशासन अनुभाग, क्षेत्रीय कार्यालय</li>
+  <li>निजी नस्ती / गार्ड फाइल</li>
+</ol>`,
+
+  'blank': `<p><br></p>`
+};
+
+function getDocTypeName(t) {
+  const names = {
+    'noting': 'नोटिंग शीट (Noting Sheet)',
+    'office-note': 'कार्यालयीन नोट (Office Note)',
+    'letter': 'आधिकारिक पत्र (Official Letter)',
+    'order': 'कार्यालय आदेश (Office Order)',
+    'blank': 'रिक्त प्रारूप (Blank Canvas)'
+  };
+  return names[t] || t;
+}
+
+function loadStarterTemplate(type) {
+  const content = STARTER_TEMPLATES[type] || '<p><br></p>';
+  editor.innerHTML = content.trim();
+  if (type === 'letter') {
+    if ($('lhSub')) $('lhSub').style.display = 'flex';
+    if ($('lhSubTxt')) $('lhSubTxt').textContent = 'सेवा सत्यापन एवं रिकॉर्ड अद्यतन विषयक';
+  } else if (type === 'office-note') {
+    if ($('lhSub')) $('lhSub').style.display = 'flex';
+    if ($('lhSubTxt')) $('lhSubTxt').textContent = 'प्रशासनिक अनुमोदन एवं स्वीकृति विषयक';
+  } else if (type === 'order') {
+    if ($('lhSub')) $('lhSub').style.display = 'flex';
+    if ($('lhSubTxt')) $('lhSubTxt').textContent = 'स्थानांतरण एवं नवीन पदस्थापन आदेश';
+  }
+  updateDocLayout();
+  updateStatus();
+  if (mode === 'fill') syncFillPanel();
+}
+
+function setDocType(t, askToLoadStarter = false) {
+  if ($('docType') && $('docType').value !== t) {
+    $('docType').value = t;
+  }
+  updateDocLayout();
+  updateStatus();
+
+  const isEditorEmpty = !editor.innerText.trim() || editor.innerHTML.trim() === '<p><br></p>' || editor.innerHTML.trim() === '';
+  if (isEditorEmpty) {
+    loadStarterTemplate(t);
+  } else if (askToLoadStarter) {
+    if (confirm('क्या आप "' + getDocTypeName(t) + '" का डिफ़ॉल्ट सरकारी खाका/टेम्पलेट लोड करना चाहते हैं?')) {
+      loadStarterTemplate(t);
+    }
+  }
+}
+
 /* ── DOC LAYOUT ── */
 function updateDocLayout(){
-  const t=$('docType').value;
-  notingWrap.style.background=''; notingWrap.style.borderColor='';
-  notingHdr.style.color='#15803d'; notingHdr.style.borderBottomColor='#15803d';
-  if(t==='noting'){
-    notingWrap.className='notingb'; notingHdr.style.display='block';
-    docLH.style.display=''; lhMeta.style.display='flex'; lhSub.style.display='none';
-    notingHdr.textContent='नोटिंग शीट / NOTING SHEET';
-  } else if(t==='letter'){
-    notingWrap.className=''; notingHdr.style.display='none';
-    docLH.style.display=''; lhMeta.style.display='flex'; lhSub.style.display='flex';
-  } else if(t==='order'){
-    notingWrap.className='notingb'; notingHdr.style.display='block';
-    notingWrap.style.borderColor='#1a3c6e'; notingWrap.style.background='#eff6ff';
-    notingHdr.style.color='#1a3c6e'; notingHdr.style.borderBottomColor='#1a3c6e';
-    docLH.style.display=''; lhMeta.style.display='flex'; lhSub.style.display='flex';
-    notingHdr.textContent='कार्यालय आदेश / OFFICE ORDER';
+  const t = ($('docType') ? $('docType').value : 'noting') || 'noting';
+  notingWrap.style.background = '';
+  notingWrap.style.borderColor = '';
+
+  if (t === 'noting') {
+    notingWrap.className = 'notingb noting-theme';
+    notingHdr.style.display = 'block';
+    notingHdr.style.color = '#15803d';
+    notingHdr.style.borderBottomColor = '#15803d';
+    notingHdr.textContent = 'नोटिंग शीट / NOTING SHEET';
+    docLH.style.display = '';
+    lhMeta.style.display = 'flex';
+    lhSub.style.display = 'none';
+  } else if (t === 'office-note') {
+    notingWrap.className = 'notingb note-theme';
+    notingWrap.style.borderColor = '#6366f1';
+    notingWrap.style.background = '#f5f3ff';
+    notingHdr.style.display = 'block';
+    notingHdr.style.color = '#4338ca';
+    notingHdr.style.borderBottomColor = '#6366f1';
+    notingHdr.textContent = 'कार्यालयीन नोट / OFFICE NOTE';
+    docLH.style.display = '';
+    lhMeta.style.display = 'flex';
+    lhSub.style.display = 'flex';
+  } else if (t === 'letter') {
+    notingWrap.className = 'letter-theme';
+    notingHdr.style.display = 'none';
+    docLH.style.display = '';
+    lhMeta.style.display = 'flex';
+    lhSub.style.display = 'flex';
+  } else if (t === 'order') {
+    notingWrap.className = 'notingb order-theme';
+    notingWrap.style.borderColor = '#1a3c6e';
+    notingWrap.style.background = '#eff6ff';
+    notingHdr.style.display = 'block';
+    notingHdr.style.color = '#1a3c6e';
+    notingHdr.style.borderBottomColor = '#1a3c6e';
+    notingHdr.textContent = 'कार्यालय आदेश / OFFICE ORDER';
+    docLH.style.display = '';
+    lhMeta.style.display = 'flex';
+    lhSub.style.display = 'flex';
   } else {
-    notingWrap.className=''; notingHdr.style.display='none';
-    docLH.style.display='none'; lhMeta.style.display='none'; lhSub.style.display='none';
+    // blank
+    notingWrap.className = 'blank-theme';
+    notingHdr.style.display = 'none';
+    docLH.style.display = 'none';
+    lhMeta.style.display = 'none';
+    lhSub.style.display = 'none';
   }
 }
 
 /* ── PAGE SIZE ── */
 function setPage(sz){
   pgSz=sz; pSheet.className='psheet '+sz;
-  $('btnA4').classList.toggle('act',sz==='a4');
-  $('btnLegal').classList.toggle('act',sz==='legal');
+  if($('btnA4')) $('btnA4').classList.toggle('act',sz==='a4');
+  if($('btnLegal')) $('btnLegal').classList.toggle('act',sz==='legal');
 }
 
 /* ── MODE ── */
 function setMode(m){
   mode=m; const isE=m==='edit';
-  $('modeEdit').classList.toggle('act',isE);
-  $('modeFill').classList.toggle('act',!isE);
+  if($('modeEdit')) $('modeEdit').classList.toggle('act',isE);
+  if($('modeFill')) $('modeFill').classList.toggle('act',!isE);
   document.body.classList.toggle('fill-mode',!isE);
   editor.contentEditable=isE?'true':'false';
-  fpanel.classList.toggle('vis',!isE);
-  $('sbMode').textContent=isE?'✏️ Edit Mode':'📝 Fill Mode';
+  if(fpanel) fpanel.classList.toggle('vis',!isE);
+  if($('sbMode')) $('sbMode').textContent=isE?'✏️ Edit Mode':'📝 Fill Mode';
   if(!isE){
     syncFillPanel();
     editor.querySelectorAll('.blank-span').forEach(s=>{s.contentEditable='true';s.style.color='#000';});
@@ -613,8 +903,9 @@ function setMode(m){
 /* ── FILL PANEL ── */
 function syncFillPanel(){
   const body=$('fpBody');
+  if(!body) return;
   const flds=[...new Set([...editor.querySelectorAll('.field-span')].map(s=>s.getAttribute('data-field')))].filter(Boolean);
-  $('fpCnt').textContent=flds.length+' fields';
+  if($('fpCnt')) $('fpCnt').textContent=flds.length+' fields';
   if(!flds.length){
     body.innerHTML='<div style="text-align:center;padding:14px;color:var(--tm);font-size:11px;">📭 No named fields.<br><span style="font-size:9px">In Edit mode, insert Named Fields.</span></div>';
     updateFillProg(); return;
@@ -637,301 +928,899 @@ function syncFillPanel(){
   updateFillProg();
 }
 function updateFillProg(){
-  const inps=[...$('fpBody').querySelectorAll('.ffinp')];
-  if(!inps.length){$('fpFill').style.width='0%';$('fpPct').textContent='0%';return;}
+  const fpBody = $('fpBody');
+  if(!fpBody) return;
+  const inps=[...fpBody.querySelectorAll('.ffinp')];
+  if(!inps.length){if($('fpFill')) $('fpFill').style.width='0%';if($('fpPct')) $('fpPct').textContent='0%';return;}
   const f=inps.filter(i=>i.value.trim()).length;
   const p=Math.round(f/inps.length*100);
-  $('fpFill').style.width=p+'%';$('fpPct').textContent=p+'%';
+  if($('fpFill')) $('fpFill').style.width=p+'%';
+  if($('fpPct')) $('fpPct').textContent=p+'%';
 }
 
 /* ── STATUS BAR ── */
 function updateStatus(){
   const txt=editor.innerText||'';
   const w=txt.trim()?txt.trim().split(/\s+/).length:0;
-  $('sbW').textContent='Words:'+w;
-  $('sbC').textContent='Chars:'+txt.length;
-  $('sbBl').textContent='🟡Blanks:'+editor.querySelectorAll('.blank-span').length;
-  $('sbFl').textContent='🟢Fields:'+editor.querySelectorAll('.field-span').length;
-  $('sbFs').textContent='Font:'+curFontSz+'px';
-  $('tplCnt').textContent=getTpls().length;
+  if($('sbW')) $('sbW').textContent='Words:'+w;
+  if($('sbC')) $('sbC').textContent='Chars:'+txt.length;
+  if($('sbBl')) $('sbBl').textContent='🟡Blanks:'+editor.querySelectorAll('.blank-span').length;
+  if($('sbFl')) $('sbFl').textContent='🟢Fields:'+editor.querySelectorAll('.field-span').length;
+  if($('sbFs')) $('sbFs').textContent='Font:'+curFontSz+'px';
+  if($('tplCnt')) $('tplCnt').textContent=getTpls().length;
   const tpl=curId?getTpls().find(t=>t.id===curId):null;
-  $('sbTpl').textContent=tpl?'💾 '+tpl.name:'';
+  if($('sbTpl')) $('sbTpl').textContent=tpl?'💾 '+(tpl.title||tpl.name):'';
 }
 
-/* ── TEMPLATES ── */
-function getTpls(){try{return JSON.parse(localStorage.getItem(SK))||[];}catch(e){return[];}}
-function saveTpls(a){localStorage.setItem(SK,JSON.stringify(a));}
-function saveCurTpl(name,cat,desc){
-  const arr=getTpls(); const id=curId||('tpl_'+Date.now());
-  const idx=arr.findIndex(t=>t.id===id);
-  const tpl={id,name,cat,desc,
-    dt:$('docType').value, pgSz,
-    offHi:$('lhHi').textContent, offEn:$('lhEn').textContent,
-    addr:$('lhAddr').textContent, ref:$('lhRef').textContent,
-    sub:$('lhSubTxt')?$('lhSubTxt').textContent:'',
-    html:editor.innerHTML,
-    leftLogo:logos.left.dataUrl, leftLogoSz:logos.left.sz,
-    rightLogo:logos.right.dataUrl, rightLogoSz:logos.right.sz,
-    at:new Date().toISOString()
-  };
-  if(idx>=0)arr[idx]=tpl;else arr.unshift(tpl);
-  saveTpls(arr); curId=id; renderTplList(); updateStatus();
+/* ── TEMPLATES & ADMIN PUBLISHING HUB ── */
+let activeTplTab = 'public';
+let curLoadedScope = 'private';
+
+const DEPT_INFO = {
+  'epfo-member': { name: 'EPFO सदस्य', icon: '👨‍💼', color: '#0284c7' },
+  'epfo-employer': { name: 'EPFO नियोक्ता', icon: '🏢', color: '#d97706' },
+  'epfo-staff': { name: 'EPFO स्टाफ', icon: '🏛️', color: '#059669' },
+  'govt': { name: 'सरकारी कर्मचारी', icon: '🇮🇳', color: '#7c3aed' },
+  'uidai': { name: 'UIDAI आधार', icon: '🆔', color: '#ea580c' },
+  'incometax': { name: 'आयकर (IT)', icon: '💰', color: '#059669' },
+  'rto': { name: 'RTO परिवहन', icon: '🚗', color: '#d97706' },
+  'property': { name: 'संपत्ति / किराया', icon: '🏠', color: '#0284c7' },
+  'vehicle': { name: 'वाहन क्रय-विक्रय', icon: '🚙', color: '#ea580c' },
+  'general': { name: 'सामान्य पत्र', icon: '📁', color: '#6366f1' }
+};
+
+function isUserAdmin() {
+  if (typeof UserDetailsHub === 'undefined') return false;
+  const u = UserDetailsHub.getActiveUser();
+  if (!u) return false;
+  return u.userType === 'admin' || (u.email || '').toLowerCase() === 'smart.webpage.storage@gmail.com';
 }
-function loadTpl(id){
-  const t=getTpls().find(x=>x.id===id); if(!t) return;
-  curId=id; $('docType').value=t.dt||'noting'; updateDocLayout(); setPage(t.pgSz||'a4');
-  if(t.offHi)$('lhHi').textContent=t.offHi;
-  if(t.offEn)$('lhEn').textContent=t.offEn;
-  if(t.addr)$('lhAddr').textContent=t.addr;
-  if(t.ref)$('lhRef').textContent=t.ref;
-  if(t.sub&&$('lhSubTxt'))$('lhSubTxt').textContent=t.sub;
-  editor.innerHTML=t.html||'';
+
+function updateAuthUI() {
+  const badge = $('builderRoleBadge');
+  const btnLogin = $('btnBuilderLogin');
+  const btnLogout = $('btnBuilderLogout');
+  const isAdmin = isUserAdmin();
+
+  if (isAdmin) {
+    if (badge) badge.style.display = 'inline-flex';
+    if (btnLogout) btnLogout.style.display = 'inline-flex';
+    if (btnLogin) btnLogin.style.display = 'none';
+  } else {
+    if (badge) badge.style.display = 'none';
+    if (btnLogout) btnLogout.style.display = 'none';
+    if (btnLogin) btnLogin.style.display = 'inline-flex';
+  }
+}
+
+function getPrivateTpls() {
+  try { return JSON.parse(localStorage.getItem(SK)) || []; } catch(e) { return []; }
+}
+function savePrivateTpls(a) {
+  localStorage.setItem(SK, JSON.stringify(a));
+}
+
+function getPublicTpls() {
+  if (typeof UserDetailsHub !== 'undefined' && typeof UserDetailsHub.getAllCustomLetters === 'function') {
+    return UserDetailsHub.getAllCustomLetters();
+  }
+  return [];
+}
+
+function getTpls() {
+  const priv = getPrivateTpls();
+  const pub = getPublicTpls();
+  return [...pub, ...priv];
+}
+
+async function saveCurTpl(name, cat, desc, saveScope, targetDept, targetRole, targetIcon, targetPageSz) {
+  const dt = $('docType') ? $('docType').value : 'letter';
+  const effectivePgSz = targetPageSz || pgSz;
+
+  if (saveScope === 'public') {
+    if (!isUserAdmin()) {
+      toast('⚠️ सार्वजनिक पब्लिश केवल एडमिन कर सकते हैं', 'err');
+      openM('mAdminLogin');
+      return;
+    }
+
+    const pubId = curId && curId.startsWith('tpl_') ? curId : ('tpl_' + Date.now());
+    const activeUser = UserDetailsHub.getActiveUser();
+
+    const pubData = {
+      id: pubId,
+      title: name,
+      name: name,
+      department: targetDept || 'epfo-staff',
+      docMode: dt,
+      cat: cat,
+      description: desc,
+      desc: desc,
+      icon: targetIcon || (CI[cat] || '📄'),
+      role: targetRole || 'all',
+      pgSz: effectivePgSz,
+      dt: dt,
+      offHi: $('lhHi') ? $('lhHi').textContent : '',
+      offEn: $('lhEn') ? $('lhEn').textContent : '',
+      addr: $('lhAddr') ? $('lhAddr').textContent : '',
+      ref: $('lhRef') ? $('lhRef').textContent : '',
+      sub: $('lhSubTxt') ? $('lhSubTxt').textContent : '',
+      subject: $('lhSubTxt') ? $('lhSubTxt').textContent : '',
+      html: editor.innerHTML,
+      leftLogo: logos.left.dataUrl, leftLogoSz: logos.left.sz,
+      rightLogo: logos.right.dataUrl, rightLogoSz: logos.right.sz,
+      isPublic: true,
+      builderTemplate: true,
+      author: activeUser ? activeUser.name : 'Admin',
+      authorEmail: activeUser ? activeUser.email : 'smart.webpage.storage@gmail.com',
+      createdAt: new Date().toLocaleString('hi-IN'),
+      updatedAt: new Date().toLocaleString('hi-IN'),
+      at: new Date().toISOString()
+    };
+
+    const res = await UserDetailsHub.saveCustomLetter(pubData);
+    if (res && res.success) {
+      curId = pubId;
+      curLoadedScope = 'public';
+      activeTplTab = 'public';
+      renderTplList();
+      updateStatus();
+      const deptName = DEPT_INFO[targetDept]?.name || targetDept;
+      toast('🌐 पब्लिश सफल! मुख्य पोर्टल के "' + deptName + '" टैब में लाइव हो गया है।', 'ok');
+    } else {
+      toast('❌ पब्लिश करने में त्रुटि आई', 'err');
+    }
+  } else {
+    // Save as Private Local Draft
+    const arr = getPrivateTpls();
+    const id = curId || ('tpl_priv_' + Date.now());
+    const idx = arr.findIndex(t => t.id === id);
+
+    const tpl = {
+      id, name, cat, desc,
+      dt: dt, pgSz: effectivePgSz,
+      offHi: $('lhHi') ? $('lhHi').textContent : '',
+      offEn: $('lhEn') ? $('lhEn').textContent : '',
+      addr: $('lhAddr') ? $('lhAddr').textContent : '',
+      ref: $('lhRef') ? $('lhRef').textContent : '',
+      sub: $('lhSubTxt') ? $('lhSubTxt').textContent : '',
+      html: editor.innerHTML,
+      leftLogo: logos.left.dataUrl, leftLogoSz: logos.left.sz,
+      rightLogo: logos.right.dataUrl, rightLogoSz: logos.right.sz,
+      isPublic: false,
+      at: new Date().toISOString()
+    };
+
+    if (idx >= 0) arr[idx] = tpl; else arr.unshift(tpl);
+    savePrivateTpls(arr);
+    curId = id;
+    curLoadedScope = 'private';
+    activeTplTab = 'private';
+    renderTplList();
+    updateStatus();
+    toast('🔒 निजी ड्राफ्ट सुरक्षित (केवल आपके डिवाइस के लिए)', 'ok');
+  }
+}
+
+function loadTpl(id, forceScope = null) {
+  let t = null;
+  let isPublic = false;
+
+  if (forceScope === 'public') {
+    t = getPublicTpls().find(x => x.id === id);
+    isPublic = true;
+  } else if (forceScope === 'private') {
+    t = getPrivateTpls().find(x => x.id === id);
+    isPublic = false;
+  } else {
+    t = getPublicTpls().find(x => x.id === id);
+    if (t) {
+      isPublic = true;
+    } else {
+      t = getPrivateTpls().find(x => x.id === id);
+      isPublic = false;
+    }
+  }
+
+  if (!t) return false;
+
+  curId = id;
+  curLoadedScope = isPublic ? 'public' : 'private';
+
+  const docTypeVal = t.dt || t.docMode || 'noting';
+  if ($('docType')) $('docType').value = docTypeVal;
+  updateDocLayout();
+  setPage(t.pgSz || 'a4');
+
+  if (t.offHi && $('lhHi')) $('lhHi').textContent = t.offHi;
+  if (t.offEn && $('lhEn')) $('lhEn').textContent = t.offEn;
+  if (t.addr && $('lhAddr')) $('lhAddr').textContent = t.addr;
+  if (t.ref && $('lhRef')) $('lhRef').textContent = t.ref;
+  if ((t.sub || t.subject) && $('lhSubTxt')) $('lhSubTxt').textContent = t.sub || t.subject;
+
+  editor.innerHTML = t.html || '';
+
   // Restore logos
-  if(t.leftLogo){
-    const img=$('leftLogoImg'),ph=$('leftLogoPH'),sz=t.leftLogoSz||56;
-    logos.left.dataUrl=t.leftLogo; logos.left.sz=sz;
-    img.src=t.leftLogo; img.style.width=sz+'px'; img.style.height=sz+'px';
-    img.style.display='block'; ph.style.display='none';
-    $('leftLogoRem').style.display='flex'; $('leftLogoSz').value=sz; $('leftLogoSzV').textContent=sz+'px';
+  if (t.leftLogo) {
+    const img = $('leftLogoImg'), ph = $('leftLogoPH'), sz = t.leftLogoSz || 56;
+    logos.left.dataUrl = t.leftLogo; logos.left.sz = sz;
+    if (img && ph) {
+      img.src = t.leftLogo; img.style.width = sz + 'px'; img.style.height = sz + 'px';
+      img.style.display = 'block'; ph.style.display = 'none';
+    }
+    if ($('leftLogoRem')) $('leftLogoRem').style.display = 'flex';
+    if ($('leftLogoSz')) $('leftLogoSz').value = sz;
+    if ($('leftLogoSzV')) $('leftLogoSzV').textContent = sz + 'px';
+  } else {
+    if ($('leftLogoRem')) $('leftLogoRem').click();
   }
-  if(t.rightLogo){
-    const img=$('rightLogoImg'),ph=$('rightLogoPH'),sz=t.rightLogoSz||56;
-    logos.right.dataUrl=t.rightLogo; logos.right.sz=sz;
-    img.src=t.rightLogo; img.style.width=sz+'px'; img.style.height=sz+'px';
-    img.style.display='block'; ph.style.display='none';
-    $('rightLogoRem').style.display='flex'; $('rightLogoSz').value=sz; $('rightLogoSzV').textContent=sz+'px';
+
+  if (t.rightLogo) {
+    const img = $('rightLogoImg'), ph = $('rightLogoPH'), sz = t.rightLogoSz || 56;
+    logos.right.dataUrl = t.rightLogo; logos.right.sz = sz;
+    if (img && ph) {
+      img.src = t.rightLogo; img.style.width = sz + 'px'; img.style.height = sz + 'px';
+      img.style.display = 'block'; ph.style.display = 'none';
+    }
+    if ($('rightLogoRem')) $('rightLogoRem').style.display = 'flex';
+    if ($('rightLogoSz')) $('rightLogoSz').value = sz;
+    if ($('rightLogoSzV')) $('rightLogoSzV').textContent = sz + 'px';
+  } else {
+    if ($('rightLogoRem')) $('rightLogoRem').click();
   }
-  setMode('edit'); updateStatus(); toast('📂 Loaded: '+t.name,'ok');
+
+  updateStatus();
+  if (mode === 'fill') syncFillPanel();
+  toast('📂 Loaded: ' + (t.name || t.title), 'ok');
+  return true;
 }
-function delTpl(id){
-  if(!confirm('Delete this template?')) return;
-  saveTpls(getTpls().filter(t=>t.id!==id));
-  if(curId===id) curId=null; renderTplList(); updateStatus(); toast('🗑️ Deleted');
+
+async function delTpl(id, isPublic = false) {
+  if (isPublic) {
+    if (!isUserAdmin()) {
+      toast('⚠️ केवल एडमिन सार्वजनिक टेम्पलेट हटा सकते हैं', 'err');
+      return;
+    }
+    if (!confirm('क्या आप इस सार्वजनिक टेम्पलेट को हमेशा के लिए हटाना चाहते हैं? यह मुख्य पोर्टल से भी हट जाएगा।')) return;
+    await UserDetailsHub.deleteCustomLetter(id);
+    if (curId === id) curId = null;
+    renderTplList();
+    updateStatus();
+    toast('🗑️ सार्वजनिक टेम्पलेट हटा दिया गया');
+  } else {
+    if (!confirm('क्या आप इस निजी ड्राफ्ट को हटाना चाहते हैं?')) return;
+    savePrivateTpls(getPrivateTpls().filter(t => t.id !== id));
+    if (curId === id) curId = null;
+    renderTplList();
+    updateStatus();
+    toast('🗑️ निजी ड्राफ्ट हटा दिया गया');
+  }
 }
-const CI={noting:'📗',letter:'📄',order:'📋',other:'📁'};
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function renderTplList(){
-  const list=$('tplList'), empty=$('tplEmpty'), tpls=getTpls();
-  $('tplCnt').textContent=tpls.length;
-  if(!tpls.length){if(empty)empty.style.display='block';return;}
-  if(empty)empty.style.display='none';
-  list.innerHTML=tpls.map(t=>`
-    <div class="titem${t.id===curId?' act':''}" data-id="${t.id}">
-      <span class="tico">${CI[t.cat]||'📁'}</span>
-      <div class="tibod"><div class="titl">${esc(t.name)}</div><div class="timt">${t.cat} · ${new Date(t.at).toLocaleDateString()}</div></div>
-      <div class="tiacts">
-        <button class="tiact ed" data-id="${t.id}" title="Load">✏️</button>
-        <button class="tiact dl" data-id="${t.id}" title="Delete">🗑️</button>
-      </div>
-    </div>
-  `).join('');
-  list.querySelectorAll('.titem').forEach(el=>{
-    el.addEventListener('click',e=>{if(e.target.classList.contains('tiact'))return;loadTpl(el.dataset.id);list.querySelectorAll('.titem').forEach(i=>i.classList.remove('act'));el.classList.add('act');});
+
+const CI = { noting: '📗', 'office-note': '📝', letter: '📄', order: '📋', blank: '🗒️', other: '📁' };
+function esc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderTplList() {
+  const pubList = $('tplListPublic');
+  const privList = $('tplListPrivate');
+  const pubEmpty = $('tplPublicEmpty');
+  const privEmpty = $('tplPrivateEmpty');
+  const isAdmin = isUserAdmin();
+
+  // 1. Render Public List
+  const publicTpls = getPublicTpls();
+  if (pubList) {
+    if (!publicTpls.length) {
+      if (pubEmpty) pubEmpty.style.display = 'block';
+      pubList.querySelectorAll('.titem').forEach(el => el.remove());
+    } else {
+      if (pubEmpty) pubEmpty.style.display = 'none';
+      pubList.innerHTML = publicTpls.map(t => {
+        const dInfo = DEPT_INFO[t.department] || { name: t.department || 'सामान्य', icon: '📁', color: '#6366f1' };
+        const icon = t.icon || CI[t.docMode || t.cat] || dInfo.icon;
+        const delBtn = isAdmin ? '<button class="tiact dl" data-id="' + t.id + '" data-scope="public" title="सार्वजनिक प्रारूप हटाएं">🗑️</button>' : '';
+        return `
+          <div class="titem${t.id === curId && curLoadedScope === 'public' ? ' act' : ''}" data-id="${t.id}" data-scope="public">
+            <span class="tico">${icon}</span>
+            <div class="tibod">
+              <div class="titl">${esc(t.title || t.name)}</div>
+              <div class="timt" style="display:flex;align-items:center;gap:4px;">
+                <span style="color:${dInfo.color};font-weight:700;">${dInfo.name}</span> · <span>${t.docMode || t.cat || 'letter'}</span>
+              </div>
+            </div>
+            <div class="tiacts">
+              <button class="tiact ed" data-id="${t.id}" data-scope="public" title="खोलें व भरें">✏️</button>
+              ${delBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // 2. Render Private List
+  const privateTpls = getPrivateTpls();
+  if (privList) {
+    if (!privateTpls.length) {
+      if (privEmpty) privEmpty.style.display = 'block';
+      privList.querySelectorAll('.titem').forEach(el => el.remove());
+    } else {
+      if (privEmpty) privEmpty.style.display = 'none';
+      privList.innerHTML = privateTpls.map(t => `
+        <div class="titem${t.id === curId && curLoadedScope === 'private' ? ' act' : ''}" data-id="${t.id}" data-scope="private">
+          <span class="tico">${CI[t.cat] || '📁'}</span>
+          <div class="tibod">
+            <div class="titl">${esc(t.name)}</div>
+            <div class="timt"><span style="color:#38bdf8;font-weight:700;">निजी ड्राफ्ट</span> · ${t.cat} · ${new Date(t.at).toLocaleDateString()}</div>
+          </div>
+          <div class="tiacts">
+            <button class="tiact ed" data-id="${t.id}" data-scope="private" title="एडिट करें">✏️</button>
+            <button class="tiact dl" data-id="${t.id}" data-scope="private" title="हटाएं">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Bind clicks
+  [pubList, privList].forEach(list => {
+    if (!list) return;
+    list.querySelectorAll('.titem').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.classList.contains('tiact')) return;
+        loadTpl(el.dataset.id, el.dataset.scope);
+        document.querySelectorAll('.titem').forEach(i => i.classList.remove('act'));
+        el.classList.add('act');
+      });
+    });
+    list.querySelectorAll('.tiact.ed').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      loadTpl(b.dataset.id, b.dataset.scope);
+    }));
+    list.querySelectorAll('.tiact.dl').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      delTpl(b.dataset.id, b.dataset.scope === 'public');
+    }));
   });
-  list.querySelectorAll('.tiact.ed').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();loadTpl(b.dataset.id);}));
-  list.querySelectorAll('.tiact.dl').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();delTpl(b.dataset.id);}));
 }
-function renderLoadModal(){
-  const list=$('mLoadList'), tpls=getTpls();
-  if(!tpls.length){list.innerHTML='<div style="text-align:center;padding:14px;color:var(--tm);font-size:11px;">No templates saved yet.</div>';return;}
-  list.innerHTML=tpls.map(t=>`
-    <div class="litem">
-      <span style="font-size:19px;">${CI[t.cat]||'📁'}</span>
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:12px;font-weight:700;color:var(--tp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.name)}</div>
-        <div style="font-size:9.5px;color:var(--tm);">${t.cat} · ${esc(t.desc||'')} · ${new Date(t.at).toLocaleDateString()}</div>
+
+function switchTemplateTab(tab) {
+  activeTplTab = tab;
+  const tabPub = $('tabTplPublic');
+  const tabPriv = $('tabTplPrivate');
+  const listPub = $('tplListPublic');
+  const listPriv = $('tplListPrivate');
+
+  if (tab === 'public') {
+    if (tabPub) tabPub.classList.add('act');
+    if (tabPriv) tabPriv.classList.remove('act');
+    if (listPub) listPub.style.display = 'block';
+    if (listPriv) listPriv.style.display = 'none';
+  } else {
+    if (tabPriv) tabPriv.classList.add('act');
+    if (tabPub) tabPub.classList.remove('act');
+    if (listPriv) listPriv.style.display = 'block';
+    if (listPub) listPub.style.display = 'none';
+  }
+}
+
+// Backup Export & Import
+function exportPrivateDrafts() {
+  const drafts = getPrivateTpls();
+  if (!drafts.length) {
+    toast('⚠️ डाउनलोड करने हेतु कोई ड्राफ्ट उपलब्ध नहीं है', 'err');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(drafts, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'my_letters_drafts_' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('📥 ड्राफ्ट बैकअप डाउनलोड हो गया!', 'ok');
+}
+
+function importPrivateDrafts(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error('Invalid JSON format');
+      const current = getPrivateTpls();
+      data.forEach(item => {
+        if (!current.some(c => c.id === item.id)) {
+          current.unshift(item);
+        }
+      });
+      savePrivateTpls(current);
+      renderTplList();
+      switchTemplateTab('private');
+      toast('📤 ' + data.length + ' ड्राफ्ट्स सफलतापूर्वक लोड हो गए!', 'ok');
+    } catch (err) {
+      toast('❌ अमान्य JSON फ़ाइल', 'err');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function renderLoadModal() {
+  const list = $('mLoadList');
+  if (!list) return;
+  const pub = getPublicTpls();
+  const priv = getPrivateTpls();
+  const total = [...pub.map(x => ({ ...x, isPub: true })), ...priv.map(x => ({ ...x, isPub: false }))];
+
+  if (!total.length) {
+    list.innerHTML = '<div style="text-align:center;padding:16px;color:var(--tm);font-size:11px;">कोई टेम्पलेट सुरक्षित नहीं है।</div>';
+    return;
+  }
+
+  list.innerHTML = total.map(t => {
+    const badge = t.isPub ? '<span style="background:#10b98122;color:#10b981;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700;">🌐 सार्वजनिक</span>' : '<span style="background:#38bdf822;color:#38bdf8;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700;">🔒 निजी ड्राफ्ट</span>';
+    return `
+      <div class="litem" style="display:flex;align-items:center;gap:8px;padding:7px;border-bottom:1px solid var(--border);">
+        <span style="font-size:18px;">${t.icon || CI[t.docMode || t.cat] || '📁'}</span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;font-weight:700;color:var(--tp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.title || t.name)}</div>
+          <div style="font-size:9.5px;color:var(--tm);">${badge} · ${t.docMode || t.cat || ''} · ${esc(t.description || t.desc || '')}</div>
+        </div>
+        <button style="padding:4px 10px;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;border:none;border-radius:5px;font-weight:700;font-size:11px;cursor:pointer;" data-id="${t.id}" data-scope="${t.isPub ? 'public' : 'private'}" class="lbtn">Load</button>
       </div>
-      <button style="padding:4px 10px;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;border:none;border-radius:5px;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;" data-id="${t.id}" class="lbtn">Load</button>
-    </div>
-  `).join('');
-  list.querySelectorAll('.lbtn').forEach(b=>b.addEventListener('click',()=>{loadTpl(b.dataset.id);closeM('mLoad');}));
+    `;
+  }).join('');
+
+  list.querySelectorAll('.lbtn').forEach(b => b.addEventListener('click', () => {
+    loadTpl(b.dataset.id, b.dataset.scope);
+    closeM('mLoad');
+  }));
 }
 
 /* ── SAMPLE DATA ── */
-function fillSample(){
-  editor.innerHTML=`
-<p>सेवा में,</p>
-<p>श्री <span class="field-span" data-field="Employee Name">🏷️ Employee Name</span>,<br>
-<span class="field-span" data-field="Designation">🏷️ Designation</span>,<br>
-<span class="field-span" data-field="Office">🏷️ Office Name</span></p>
-<p>&nbsp;</p>
-<p><strong>विषय:</strong> <span class="blank-span" style="width:190px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> के संबंध में।</p>
-<p>&nbsp;</p>
-<p>उपरोक्त विषय के संदर्भ में यह सूचित किया जाता है कि श्री <span class="blank-span" style="width:130px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-का <span class="blank-span" style="width:80px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;</span> दिनांक&nbsp;<span class="blank-span" style="width:75px;color:transparent;">&nbsp;&nbsp;&nbsp;</span>
-से <span class="blank-span" style="width:75px;color:transparent;">&nbsp;&nbsp;&nbsp;</span> तक स्वीकृत किया जाता है।</p>
-<p>&nbsp;</p>
-<p>कार्यालयाध्यक्ष के अनुमोदन से जारी।</p>
-<div class="sig-block">
-(हस्ताक्षर / Signature)<br>
-<span class="field-span" data-field="Signatory Name">🏷️ Signatory Name</span><br>
-<span class="field-span" data-field="Signatory Designation">🏷️ Designation</span><br>
-दिनांक: <span class="field-span" data-field="Date">🏷️ Date</span>
-</div>`;
-  updateStatus(); toast('⚡ Sample loaded','ok');
+function fillSample() {
+  const curType = ($('docType') ? $('docType').value : 'letter') || 'letter';
+  loadStarterTemplate(curType);
+  if ($('lhHi')) $('lhHi').textContent = 'कर्मचारी भविष्य निधि संगठन';
+  if ($('lhEn')) $('lhEn').textContent = "EMPLOYEES' PROVIDENT FUND ORGANISATION";
+  if ($('lhAddr')) $('lhAddr').textContent = 'क्षेत्रीय कार्यालय, फरीदाबाद (हरियाणा) | दूरभाष: 0129-2422000';
+  if ($('lhRef')) $('lhRef').textContent = 'EPFO/RO/FBD/2026/' + Math.floor(1000 + Math.random() * 9000);
+  if ($('lhDate')) $('lhDate').textContent = new Date().toLocaleDateString('hi-IN');
+  updateDocLayout();
+  updateStatus();
+  toast('⚡ ' + getDocTypeName(curType) + ' का सैंपल लोड हुआ', 'ok');
 }
 
-/* ── MODALS ── */
-function openM(id){$(id).classList.add('open');const f=$(id).querySelector('input,select');if(f)setTimeout(()=>f.focus(),80);}
-function closeM(id){$(id).classList.remove('open');}
-function closeAll(){document.querySelectorAll('.mbd').forEach(m=>m.classList.remove('open'));}
+/* ── INIT & EVENT LISTENERS ── */
+function init() {
+  // Setup logo zones
+  setupLogo('left');
+  setupLogo('right');
 
-/* ── INIT ── */
-function init(){
-  // Set today date
-  $('lhDate').textContent=new Date().toLocaleDateString('hi-IN',{day:'2-digit',month:'2-digit',year:'numeric'});
-  editor.innerHTML='<p>यहाँ टाइप करें / Start typing here...</p>';
+  // Continuous selection tracking on editor
+  editor.addEventListener('mouseup', saveSel);
+  editor.addEventListener('keyup', saveSel);
+  editor.addEventListener('focus', saveSel);
+  editor.addEventListener('input', () => { saveSel(); updateStatus(); });
+  document.addEventListener('selectionchange', () => {
+    const s = window.getSelection();
+    if (s && s.rangeCount > 0 && editor.contains(s.anchorNode)) {
+      savedSel = s.getRangeAt(0).cloneRange();
+    }
+  });
 
-  // Editor events
-  editor.addEventListener('mouseup',saveSel);
-  editor.addEventListener('keyup',saveSel);
-  editor.addEventListener('focus',saveSel);
-  editor.addEventListener('input',()=>{updateStatus();if(mode==='fill')updateFillProg();});
+  // Prevent toolbar and sidebar buttons from stealing editor selection on mousedown
+  document.querySelectorAll('.rb, .inb, .pgb, .mdb').forEach(b => {
+    b.addEventListener('mousedown', e => {
+      e.preventDefault();
+    });
+  });
 
-  // Logos
-  setupLogo('left'); setupLogo('right');
+  // Toolbar events
+  if ($('btnSB')) $('btnSB').onclick = () => sb.classList.toggle('col');
+  if ($('modeEdit')) $('modeEdit').onclick = () => setMode('edit');
+  if ($('modeFill')) $('modeFill').onclick = () => setMode('fill');
+  if ($('btnA4')) $('btnA4').onclick = () => setPage('a4');
+  if ($('btnLegal')) $('btnLegal').onclick = () => setPage('legal');
 
-  // Rich toolbar
-  const ex=(cmd,v)=>{editor.focus();document.execCommand(cmd,false,v);updateStatus();};
-  $('rtB').onclick=()=>ex('bold');
-  $('rtI').onclick=()=>ex('italic');
-  $('rtU').onclick=()=>ex('underline');
-  $('rtS').onclick=()=>ex('strikeThrough');
-  $('rtAL').onclick=()=>ex('justifyLeft');
-  $('rtAC').onclick=()=>ex('justifyCenter');
-  $('rtAR').onclick=()=>ex('justifyRight');
-  $('rtAJ').onclick=()=>ex('justifyFull');
-  $('rtIM').onclick=()=>ex('indent');
-  $('rtIL').onclick=()=>ex('outdent');
-  $('rtUL').onclick=()=>ex('insertUnorderedList');
-  $('rtOL').onclick=()=>ex('insertOrderedList');
-  $('rtUndo').onclick=()=>ex('undo');
-  $('rtRedo').onclick=()=>ex('redo');
-  $('rtClr').onclick=()=>ex('removeFormat');
-  $('fontFam').onchange=e=>ex('fontName',e.target.value);
-  $('fontSzSel').onchange=e=>{
-    curFontSz=parseInt(e.target.value)||13;
-    restSel();
-    ex('fontSize','7');
-    editor.querySelectorAll('font[size="7"]').forEach(f=>{f.removeAttribute('size');f.style.fontSize=curFontSz+'px';});
-    $('sbFs').textContent='Font:'+curFontSz+'px';
+  // Document Type Selector & Template Loader
+  if ($('docType')) {
+    $('docType').onchange = () => {
+      const chosen = $('docType').value;
+      const isEditorEmpty = !editor.innerText.trim() || editor.innerHTML.trim() === '<p><br></p>' || editor.innerHTML.trim() === '';
+      if (isEditorEmpty) {
+        setDocType(chosen, false);
+        toast('📄 ' + getDocTypeName(chosen) + ' प्रारूप लागू किया गया', 'ok');
+      } else {
+        const replaceWithStarter = confirm('आपने "' + getDocTypeName(chosen) + '" चुना है।\n\n• [OK] दबाएं: इस प्रारूप का मानक सरकारी खाका (Starter Template) लोड करने के लिए।\n• [Cancel] दबाएं: केवल लेआउट व हेडर बदलने के लिए (मौजूदा टेक्स्ट सुरक्षित रहेगा)।');
+        if (replaceWithStarter) {
+          setDocType(chosen, false);
+          loadStarterTemplate(chosen);
+          toast('📋 ' + getDocTypeName(chosen) + ' खाका लोड हुआ', 'ok');
+        } else {
+          updateDocLayout();
+          updateStatus();
+          toast('🎨 प्रारूप ' + getDocTypeName(chosen) + ' में बदला गया', 'ok');
+        }
+      }
+    };
+  }
+
+  if ($('btnApplyDocTpl')) {
+    $('btnApplyDocTpl').onclick = () => {
+      const curType = $('docType') ? $('docType').value : 'letter';
+      if (confirm('क्या आप "' + getDocTypeName(curType) + '" का मानक प्रारूप (Default Template) लोड करना चाहते हैं?\n(मौजूदा टेक्स्ट बदल जाएगा)')) {
+        loadStarterTemplate(curType);
+        toast('📋 ' + getDocTypeName(curType) + ' का खाका लोड हुआ', 'ok');
+      }
+    };
+  }
+
+  if ($('btnNew')) {
+    $('btnNew').onclick = () => {
+      const curType = $('docType') ? $('docType').value : 'letter';
+      if (!confirm('नया रिक्त दस्तावेज़ शुरू करें? (' + getDocTypeName(curType) + ')')) return;
+      curId = null;
+      curLoadedScope = 'private';
+      loadStarterTemplate(curType);
+      setMode('edit');
+      updateStatus();
+      toast('📄 नया ' + getDocTypeName(curType) + ' शुरू किया गया', 'ok');
+    };
+  }
+
+  if ($('btnLoad')) $('btnLoad').onclick = () => { renderLoadModal(); openM('mLoad'); };
+
+  // Save Modal Open
+  if ($('btnSave')) {
+    $('btnSave').onclick = () => {
+      const tpl = curId ? (getPublicTpls().find(x => x.id === curId) || getPrivateTpls().find(x => x.id === curId)) : null;
+      if (tpl) {
+        if ($('mSvNm')) $('mSvNm').value = tpl.title || tpl.name || '';
+        if ($('mSvCat')) $('mSvCat').value = tpl.docMode || tpl.cat || 'letter';
+        if ($('mSvDesc')) $('mSvDesc').value = tpl.description || tpl.desc || '';
+        if ($('mSvPageSz')) $('mSvPageSz').value = tpl.pgSz || pgSz;
+        if (tpl.department && $('mSvDept')) $('mSvDept').value = tpl.department;
+        if (tpl.icon && $('mSvIcon')) $('mSvIcon').value = tpl.icon;
+        if (tpl.role && $('mSvRole')) $('mSvRole').value = tpl.role;
+
+        if (curLoadedScope === 'public' || tpl.isPublic) {
+          if ($('radScopePublic')) $('radScopePublic').checked = true;
+          if ($('publicFieldsBlock')) $('publicFieldsBlock').style.display = 'block';
+        } else {
+          if ($('radScopePrivate')) $('radScopePrivate').checked = true;
+          if ($('publicFieldsBlock')) $('publicFieldsBlock').style.display = 'none';
+        }
+      } else {
+        if ($('mSvNm')) $('mSvNm').value = '';
+        if ($('mSvDesc')) $('mSvDesc').value = '';
+        if ($('mSvPageSz')) $('mSvPageSz').value = pgSz;
+        if ($('mSvCat')) $('mSvCat').value = $('docType') ? $('docType').value : 'letter';
+        if (isUserAdmin()) {
+          if ($('radScopePublic')) $('radScopePublic').checked = true;
+          if ($('publicFieldsBlock')) $('publicFieldsBlock').style.display = 'block';
+        } else {
+          if ($('radScopePrivate')) $('radScopePrivate').checked = true;
+          if ($('publicFieldsBlock')) $('publicFieldsBlock').style.display = 'none';
+        }
+      }
+      openM('mSave');
+    };
+  }
+
+  if ($('btnSample')) $('btnSample').onclick = fillSample;
+  if ($('btnPrint')) $('btnPrint').onclick = () => window.print();
+
+  // Export Private Templates & Current Draft as JSON
+  if ($('btnExportJson')) {
+    $('btnExportJson').onclick = () => {
+      const payload = {
+        app: 'SarkariFormsSeva-LetterBuilder',
+        exportedAt: new Date().toISOString(),
+        currentDoc: {
+          docType: $('docType') ? $('docType').value : 'noting',
+          pgSz: pgSz,
+          html: editor ? editor.innerHTML : ''
+        },
+        templates: getPrivateTpls()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sfs-letter-templates-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      if (typeof toast === 'function') toast('📤 टेम्पलेट JSON सफलतापूर्वक एक्सपोर्ट किया गया!');
+    };
+  }
+
+  // Import Templates from JSON
+  if ($('btnImportJson') && $('inpImportJson')) {
+    $('btnImportJson').onclick = () => $('inpImportJson').click();
+    $('inpImportJson').onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.templates) ? parsed.templates : []);
+          if (incoming.length > 0) {
+            const existing = getPrivateTpls();
+            const existingIds = new Set(existing.map(x => x.id));
+            let added = 0;
+            incoming.forEach(t => {
+              if (t && (t.name || t.title) && t.html) {
+                if (!t.id || existingIds.has(t.id)) {
+                  t.id = 'tpl_imp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                }
+                existing.push(t);
+                added++;
+              }
+            });
+            savePrivateTpls(existing);
+            if (typeof toast === 'function') toast(`📥 ${added} टेम्पलेट सफलतापूर्वक इम्पोर्ट किए गए!`);
+          } else if (parsed && parsed.currentDoc && parsed.currentDoc.html && editor) {
+            editor.innerHTML = parsed.currentDoc.html;
+            if (typeof updateStatus === 'function') updateStatus();
+            if (typeof toast === 'function') toast('📥 दस्तावेज़ सफलतापूर्वक लोड किया गया!');
+          } else {
+            alert('अमान्य JSON टेम्पलेट फाइल।');
+          }
+        } catch (err) {
+          alert('JSON पढ़ने में त्रुटि: ' + err.message);
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    };
+  }
+
+  // Scope radio toggle in Save modal
+  if ($('radScopePrivate')) {
+    $('radScopePrivate').onchange = () => {
+      if ($('publicFieldsBlock')) $('publicFieldsBlock').style.display = 'none';
+      if ($('lblScopePrivate')) $('lblScopePrivate').style.borderColor = 'var(--pri)';
+      if ($('lblScopePublic')) $('lblScopePublic').style.borderColor = 'var(--border)';
+    };
+  }
+
+  if ($('radScopePublic')) {
+    $('radScopePublic').onchange = () => {
+      if (!isUserAdmin()) {
+        toast('⚠️ सार्वजनिक पब्लिश केवल एडमिन कर सकते हैं', 'err');
+        openM('mAdminLogin');
+        $('radScopePrivate').checked = true;
+        return;
+      }
+      if ($('publicFieldsBlock')) $('publicFieldsBlock').style.display = 'block';
+      if ($('lblScopePublic')) $('lblScopePublic').style.borderColor = '#10b981';
+      if ($('lblScopePrivate')) $('lblScopePrivate').style.borderColor = 'var(--border)';
+    };
+  }
+
+  // Save Modal confirm
+  if ($('mSvCan')) $('mSvCan').onclick = () => closeM('mSave');
+  if ($('mSvOk')) {
+    $('mSvOk').onclick = async () => {
+      const name = $('mSvNm') ? $('mSvNm').value.trim() : '';
+      if (!name) { toast('कृपया टेम्पलेट का नाम दर्ज करें', 'err'); return; }
+      const cat = $('mSvCat') ? $('mSvCat').value : 'letter';
+      const desc = $('mSvDesc') ? $('mSvDesc').value.trim() : '';
+      const saveScope = ($('radScopePublic') && $('radScopePublic').checked) ? 'public' : 'private';
+      const dept = $('mSvDept') ? $('mSvDept').value : 'epfo-staff';
+      const role = $('mSvRole') ? $('mSvRole').value : 'all';
+      const icon = $('mSvIcon') ? $('mSvIcon').value : '📄';
+      const pageSz = $('mSvPageSz') ? $('mSvPageSz').value : 'a4';
+
+      closeM('mSave');
+      await saveCurTpl(name, cat, desc, saveScope, dept, role, icon, pageSz);
+    };
+  }
+  if ($('mSvNm')) $('mSvNm').onkeydown = e => { if (e.key === 'Enter') $('mSvOk').click(); };
+
+  // Template Tab Switchers
+  if ($('tabTplPublic')) $('tabTplPublic').onclick = () => switchTemplateTab('public');
+  if ($('tabTplPrivate')) $('tabTplPrivate').onclick = () => switchTemplateTab('private');
+
+  // Export / Import
+  if ($('btnExportDrafts')) $('btnExportDrafts').onclick = exportPrivateDrafts;
+  if ($('btnImportDrafts')) $('btnImportDrafts').onclick = () => $('inpImportDrafts').click();
+  if ($('inpImportDrafts')) $('inpImportDrafts').onchange = (e) => importPrivateDrafts(e.target.files[0]);
+
+  // Admin Login in Builder
+  if ($('btnBuilderLogin')) $('btnBuilderLogin').onclick = () => {
+    if ($('admLoginErr')) $('admLoginErr').style.display = 'none';
+    openM('mAdminLogin');
   };
-  $('lineSp').onchange=e=>{editor.style.lineHeight=e.target.value;};
-  $('txtColor').oninput=e=>ex('foreColor',e.target.value);
-  $('hlColor').oninput=e=>ex('hiliteColor',e.target.value);
-  // A+ A-
-  $('rtAP').onclick=()=>changeFontSize(1);
-  $('rtAM').onclick=()=>changeFontSize(-1);
-
-  // Sidebar
-  $('btnSB').onclick=()=>sb.classList.toggle('col');
-  // Mode
-  $('modeEdit').onclick=()=>setMode('edit');
-  $('modeFill').onclick=()=>setMode('fill');
-  // Page size
-  $('btnA4').onclick=()=>setPage('a4');
-  $('btnLegal').onclick=()=>setPage('legal');
-  // Doc type
-  $('docType').onchange=updateDocLayout;
-  // New
-  $('btnNew').onclick=()=>{
-    if(confirm('Start new document? (Current will be cleared)')) {
-      editor.innerHTML='<p>नया दस्तावेज़ / New Document</p>';
-      curId=null; curFontSz=13;
-      // Clear logos
-      ['left','right'].forEach(s=>{
-        logos[s].dataUrl=null;
-        $(s+'LogoImg').src=''; $(s+'LogoImg').style.display='none';
-        $(s+'LogoPH').style.display='flex'; $(s+'LogoRem').style.display='none';
-      });
-      updateStatus(); toast('📄 New document','ok');
+  if ($('btnBuilderLogout')) $('btnBuilderLogout').onclick = () => {
+    if (typeof UserDetailsHub !== 'undefined') UserDetailsHub.logoutUser();
+    updateAuthUI();
+    renderTplList();
+    toast('लॉगआउट संपन्न');
+  };
+  if ($('admLoginCan')) $('admLoginCan').onclick = () => closeM('mAdminLogin');
+  if ($('admLoginSubmit')) $('admLoginSubmit').onclick = () => {
+    const email = $('admLoginEmail') ? $('admLoginEmail').value.trim() : '';
+    const pass = $('admLoginPass') ? $('admLoginPass').value.trim() : '';
+    const errBox = $('admLoginErr');
+    if (!pass) {
+      if (errBox) { errBox.textContent = 'कृपया पासवर्ड दर्ज करें'; errBox.style.display = 'block'; }
+      return;
+    }
+    const res = UserDetailsHub.loginUser({ email, password: pass });
+    if (res && res.success) {
+      toast('👑 एडमिन प्रमाणीकरण सफल!', 'ok');
+      closeM('mAdminLogin');
+      updateAuthUI();
+      renderTplList();
+    } else {
+      if (errBox) { errBox.textContent = res.message || 'अमान्य एडमिन क्रेडेंशियल'; errBox.style.display = 'block'; }
     }
   };
-  $('btnPrint').onclick=()=>window.print();
-  $('btnSample').onclick=fillSample;
-  $('btnSave').onclick=()=>openM('mSave');
-  $('btnLoad').onclick=()=>{renderLoadModal();openM('mLoad');};
-  // Blank width slider
-  $('bwSlider').oninput=()=>$('bwVal').textContent=$('bwSlider').value;
-  // Insert: blank
-  $('iBlank').onclick=()=>{
-    const w=parseInt($('bwSlider').value)||8, px=w*11;
-    const s=document.createElement('span'); s.className='blank-span';
-    s.style.width=px+'px'; s.style.color='transparent';
-    s.innerHTML='&nbsp;'.repeat(Math.max(1,Math.round(px/6)));
-    insNode(s); toast('✅ Blank inserted','ok');
+
+  // Formatting actions
+  if ($('fontFam')) $('fontFam').onchange = () => { restSel(); document.execCommand('fontName', false, $('fontFam').value); };
+  if ($('fontSzSel')) $('fontSzSel').onchange = () => {
+    curFontSz = parseInt($('fontSzSel').value);
+    changeFontSize(0);
   };
-  // Insert: named field
-  $('iField').onclick=()=>{saveSel();openM('mField');};
-  // Insert: line break
-  $('iBR').onclick=()=>{insNode(document.createElement('br'));toast('↵ Line break','ok');};
-  // Insert: extra line
-  $('iLine').onclick=()=>{const p=document.createElement('p');p.innerHTML='&nbsp;';insNode(p);toast('⇩ Extra line','ok');};
-  // Insert: today date
-  $('iDate').onclick=()=>{insHTML('<span style="font-weight:700;">'+new Date().toLocaleDateString('hi-IN',{day:'2-digit',month:'2-digit',year:'numeric'})+'</span>');toast('📅 Date inserted','ok');};
-  // Insert: date field
-  $('iDateF').onclick=()=>{
-    const s=document.createElement('span'); s.className='field-span'; s.setAttribute('data-field','Date'); s.textContent='📆 Date';
-    insNode(s); if(mode==='fill')syncFillPanel(); toast('📆 Date field','ok');
-  };
-  // Insert: signature
-  $('iSig').onclick=()=>{
-    insHTML(`<div class="sig-block"><br>(हस्ताक्षर / Signature)<br>
+  if ($('rtAP')) $('rtAP').onclick = () => changeFontSize(1);
+  if ($('rtAM')) $('rtAM').onclick = () => changeFontSize(-1);
+  if ($('rtB')) $('rtB').onclick = () => { restSel(); document.execCommand('bold'); };
+  if ($('rtI')) $('rtI').onclick = () => { restSel(); document.execCommand('italic'); };
+  if ($('rtU')) $('rtU').onclick = () => { restSel(); document.execCommand('underline'); };
+  if ($('rtS')) $('rtS').onclick = () => { restSel(); document.execCommand('strikeThrough'); };
+  if ($('rtAL')) $('rtAL').onclick = () => { restSel(); document.execCommand('justifyLeft'); };
+  if ($('rtAC')) $('rtAC').onclick = () => { restSel(); document.execCommand('justifyCenter'); };
+  if ($('rtAR')) $('rtAR').onclick = () => { restSel(); document.execCommand('justifyRight'); };
+  if ($('rtAJ')) $('rtAJ').onclick = () => { restSel(); document.execCommand('justifyFull'); };
+  if ($('rtIM')) $('rtIM').onclick = () => { restSel(); document.execCommand('indent'); };
+  if ($('rtIL')) $('rtIL').onclick = () => { restSel(); document.execCommand('outdent'); };
+  if ($('rtUL')) $('rtUL').onclick = () => { restSel(); document.execCommand('insertUnorderedList'); };
+  if ($('rtOL')) $('rtOL').onclick = () => { restSel(); document.execCommand('insertOrderedList'); };
+  if ($('rtUndo')) $('rtUndo').onclick = () => { restSel(); document.execCommand('undo'); };
+  if ($('rtRedo')) $('rtRedo').onclick = () => { restSel(); document.execCommand('redo'); };
+  if ($('rtClr')) $('rtClr').onclick = () => { restSel(); document.execCommand('removeFormat'); };
+  if ($('lineSp')) $('lineSp').onchange = () => { editor.style.lineHeight = $('lineSp').value; };
+  if ($('txtColor')) $('txtColor').oninput = () => { restSel(); document.execCommand('foreColor', false, $('txtColor').value); };
+  if ($('hlColor')) $('hlColor').oninput = () => { restSel(); document.execCommand('hiliteColor', false, $('hlColor').value); };
+
+  // Insert buttons
+  if ($('bwSlider')) $('bwSlider').oninput = () => { if ($('bwVal')) $('bwVal').textContent = $('bwSlider').value; };
+  if ($('iBlank')) {
+    $('iBlank').onclick = () => {
+      const count = parseInt($('bwSlider').value) || 8;
+      const w = count * 14;
+      const s = document.createElement('span'); s.className = 'blank-span';
+      s.style.width = w + 'px'; s.style.color = 'transparent';
+      s.textContent = ' '.repeat(count * 2);
+      insNode(s); toast('＿＿ Blank (' + w + 'px)', 'ok');
+    };
+  }
+  if ($('iField')) $('iField').onclick = () => { saveSel(); openM('mField'); };
+  if ($('iBR')) $('iBR').onclick = () => { insHTML('<br>'); toast('↵ Line break', 'ok'); };
+  if ($('iLine')) $('iLine').onclick = () => { insHTML('<p>&nbsp;</p>'); toast('⇩⇩ Extra line', 'ok'); };
+  if ($('iDate')) {
+    $('iDate').onclick = () => {
+      const d = new Date().toLocaleDateString('hi-IN');
+      insHTML('<span>' + d + '</span>'); toast('📅 ' + d, 'ok');
+    };
+  }
+  if ($('iDateF')) {
+    $('iDateF').onclick = () => {
+      const s = document.createElement('span'); s.className = 'field-span';
+      s.setAttribute('data-field', 'दिनांक / Date'); s.textContent = '📆 Date';
+      insNode(s); if (mode === 'fill') syncFillPanel(); toast('📆 Date field', 'ok');
+    };
+  }
+  if ($('iSig')) {
+    $('iSig').onclick = () => {
+      insHTML(`<div class="sig-block" style="text-align:right;margin-top:28px;"><br>(हस्ताक्षर / Signature)<br>
 <span class="field-span" data-field="Signatory Name">🏷️ Name</span><br>
 <span class="field-span" data-field="Designation">🏷️ Designation</span><br>
 <span class="field-span" data-field="Office">🏷️ Office</span></div>`);
-    if(mode==='fill')syncFillPanel(); toast('✍️ Signature block','ok');
-  };
-  // Insert: table
-  $('iTable').onclick=()=>{saveSel();openM('mTable');};
+      if (mode === 'fill') syncFillPanel(); toast('✍️ Signature block', 'ok');
+    };
+  }
+  if ($('iTable')) $('iTable').onclick = () => { saveSel(); openM('mTable'); };
 
-  // Modal events
-  document.querySelectorAll('.mbd').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeAll();}));
-  $('mFldCan').onclick=()=>closeM('mField');
-  $('mFldOk').onclick=()=>{
-    const n=$('mFldNm').value.trim(); if(!n){toast('Enter field name','err');return;}
-    const s=document.createElement('span'); s.className='field-span'; s.setAttribute('data-field',n); s.textContent='🏷️ '+n;
-    insNode(s); if(mode==='fill')syncFillPanel(); $('mFldNm').value=''; closeM('mField'); toast('✅ Field "'+n+'"','ok');
-  };
-  $('mFldNm').onkeydown=e=>{if(e.key==='Enter')$('mFldOk').click();};
-  $('mSvCan').onclick=()=>closeM('mSave');
-  $('mSvOk').onclick=()=>{
-    const n=$('mSvNm').value.trim(); if(!n){toast('Enter template name','err');return;}
-    saveCurTpl(n,$('mSvCat').value,$('mSvDesc').value.trim()); closeM('mSave'); toast('💾 Saved: '+n,'ok');
-  };
-  $('mSvNm').onkeydown=e=>{if(e.key==='Enter')$('mSvOk').click();};
-  $('mTblCan').onclick=()=>closeM('mTable');
-  $('mTblOk').onclick=()=>{
-    const r=parseInt($('tRows').value)||3, c=parseInt($('tCols').value)||3;
-    let h='<table style="width:100%;border-collapse:collapse;margin:7px 0;">';
-    for(let i=0;i<r;i++){
-      h+='<tr>';
-      for(let j=0;j<c;j++){
-        const tg=i===0?'th':'td';
-        const st=`border:1px solid #94a3b8;padding:5px 7px;${i===0?'background:#f1f5f9;font-weight:700;':''}`;
-        h+=`<${tg} style="${st}">${i===0?'Header '+(j+1):'&nbsp;'}</${tg}>`;
+  // Modals & keys
+  document.querySelectorAll('.mbd').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeAll(); }));
+  if ($('mFldCan')) $('mFldCan').onclick = () => closeM('mField');
+  if ($('mFldOk')) {
+    $('mFldOk').onclick = () => {
+      const n = $('mFldNm') ? $('mFldNm').value.trim() : '';
+      if (!n) { toast('Enter field name', 'err'); return; }
+      const s = document.createElement('span'); s.className = 'field-span'; s.setAttribute('data-field', n); s.textContent = '🏷️ ' + n;
+      insNode(s); if (mode === 'fill') syncFillPanel();
+      if ($('mFldNm')) $('mFldNm').value = '';
+      closeM('mField'); toast('✅ Field "' + n + '"', 'ok');
+    };
+  }
+  if ($('mFldNm')) $('mFldNm').onkeydown = e => { if (e.key === 'Enter') $('mFldOk').click(); };
+
+  if ($('mTblCan')) $('mTblCan').onclick = () => closeM('mTable');
+  if ($('mTblOk')) {
+    $('mTblOk').onclick = () => {
+      const r = parseInt($('tRows').value) || 3, c = parseInt($('tCols').value) || 3;
+      let h = '<table style="width:100%;border-collapse:collapse;margin:7px 0;">';
+      for (let i = 0; i < r; i++) {
+        h += '<tr>';
+        for (let j = 0; j < c; j++) {
+          const tg = i === 0 ? 'th' : 'td';
+          const st = `border:1px solid #94a3b8;padding:5px 7px;${i === 0 ? 'background:#f1f5f9;font-weight:700;' : ''}`;
+          h += `<${tg} style="${st}">${i === 0 ? 'Header ' + (j + 1) : '&nbsp;'}</${tg}>`;
+        }
+        h += '</tr>';
       }
-      h+='</tr>';
-    }
-    h+='</table>';
-    insHTML(h); closeM('mTable'); toast('⊞ '+r+'×'+c+' table','ok');
-  };
-  $('mLdClo').onclick=()=>closeM('mLoad');
+      h += '</table>';
+      insHTML(h); closeM('mTable'); toast('⊞ ' + r + '×' + c + ' table', 'ok');
+    };
+  }
+  if ($('mLdClo')) $('mLdClo').onclick = () => closeM('mLoad');
 
   // Keyboard shortcuts
-  document.addEventListener('keydown',e=>{
-    if(e.ctrlKey&&e.key==='p'){e.preventDefault();window.print();}
-    if(e.ctrlKey&&e.key==='s'){e.preventDefault();openM('mSave');}
-    if(e.ctrlKey&&e.key==='='){e.preventDefault();changeFontSize(1);}
-    if(e.ctrlKey&&e.key==='-'){e.preventDefault();changeFontSize(-1);}
-    if(e.key==='Escape')closeAll();
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'p') { e.preventDefault(); window.print(); }
+    if (e.ctrlKey && e.key === 's') { e.preventDefault(); if ($('btnSave')) $('btnSave').click(); }
+    if (e.ctrlKey && e.key === '=') { e.preventDefault(); changeFontSize(1); }
+    if (e.ctrlKey && e.key === '-') { e.preventDefault(); changeFontSize(-1); }
+    if (e.key === 'Escape') closeAll();
   });
 
-  renderTplList(); updateStatus(); updateDocLayout();
+  // Check URL parameters for direct template loading
+  const urlParams = new URLSearchParams(window.location.search);
+  const qTplId = urlParams.get('tpl_id') || urlParams.get('id');
+  const qMode = urlParams.get('mode');
+  const qPrint = urlParams.get('print') === '1';
+
+  updateAuthUI();
+  renderTplList();
+  updateDocLayout();
+  updateStatus();
+
+  // If editor is empty on launch, load initial starter for docType
+  if (!editor.innerText.trim() && !qTplId) {
+    loadStarterTemplate($('docType') ? $('docType').value : 'noting');
+  }
+
+  // Load from URL if specified
+  if (qTplId) {
+    const loaded = loadTpl(qTplId);
+    if (loaded && qMode === 'fill') {
+      setMode('fill');
+    }
+    if (loaded && qPrint) {
+      setTimeout(() => window.print(), 750);
+    }
+  }
+
+  // Fetch from Firestore in background and update list
+  if (typeof UserDetailsHub !== 'undefined' && typeof UserDetailsHub.fetchCustomLettersFromFirestore === 'function') {
+    UserDetailsHub.fetchCustomLettersFromFirestore().then(() => {
+      renderTplList();
+      if (qTplId && !curId) {
+        if (loadTpl(qTplId)) {
+          if (qMode === 'fill') setMode('fill');
+          if (qPrint) setTimeout(() => window.print(), 750);
+        }
+      }
+    });
+  }
+
+  window.addEventListener('portalCustomLettersChanged', () => renderTplList());
 }
+
 document.addEventListener('DOMContentLoaded',init);
 })();
 </script>
   <script src="user-details.js"></script>
+  <script src="letter-print-adjuster.js" defer></script>
 </body>
 </html>

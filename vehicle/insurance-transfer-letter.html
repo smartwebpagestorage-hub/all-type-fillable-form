@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application for Motor Insurance Policy Transfer (वाहन बीमा पॉलिसी अंतरण आवेदन पत्र) | सरकारी फॉर्म सेवा</title>
+  <meta name="description" content="वाहन बिक्री के बाद बीमा पॉलिसी नए मालिक के नाम ट्रांसफर कराने हेतु आधिकारिक आवेदन पत्र (Insurance Transfer Letter u/s 157 MV Act) ऑनलाइन भरें और प्रिंट लें।">
+  <meta name="keywords" content="vehicle insurance transfer letter format, car insurance transfer application to branch manager, bike insurance name change letter, motor policy transfer form">
+  <link rel="canonical" href="https://sarkari-forms-seva-555.web.app/vehicle/insurance-transfer-letter.html">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../html2pdf.bundle.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e2e8f0;
+      color: #000000;
+      line-height: 1.45;
+      padding-top: 56px;
+      padding-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Fixed Application Toolbar */
+    .app-toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52px;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      gap: 10px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-nav-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+
+    .btn-nav-home:hover {
+      background: #334155;
+      color: #38bdf8;
+    }
+
+    .toolbar-badge {
+      background: #2563eb;
+      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .toolbar-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .toolbar-title span {
+      font-size: 10.5px;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-tool-sample { background: #3b82f6; color: #ffffff; }
+    .btn-tool-sample:hover { background: #2563eb; }
+    .btn-tool-clear { background: #475569; color: #ffffff; }
+    .btn-tool-clear:hover { background: #334155; }
+    .btn-tool-pdf { background: #dc2626; color: #ffffff; }
+    .btn-tool-pdf:hover { background: #b91c1c; }
+    .btn-tool-print { background: #16a34a; color: #ffffff; font-weight: 700; }
+    .btn-tool-print:hover { background: #15803d; }
+
+    /* Printable Page Sheet */
+    .page-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      margin: 15px auto;
+      padding: 14mm 16mm;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      border: 1px solid #cbd5e1;
+      position: relative;
+      box-sizing: border-box;
+      color: #000;
+    }
+
+    .doc-header-box {
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .doc-header-box h1 {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .doc-header-box h2 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 3px;
+    }
+
+    .to-section {
+      font-size: 11px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .subject-line {
+      font-size: 11px;
+      font-weight: 800;
+      background: #f1f5f9;
+      border-left: 3px solid #000;
+      padding: 5px 8px;
+      margin-bottom: 12px;
+    }
+
+    .doc-body {
+      font-size: 11px;
+      line-height: 1.7;
+      text-align: justify;
+    }
+
+    .table-details {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 10.5px;
+    }
+
+    .table-details th, .table-details td {
+      border: 1px solid #000;
+      padding: 5px 8px;
+    }
+
+    .table-details th {
+      background: #f8fafc;
+      font-weight: 700;
+      width: 32%;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      border: none;
+      border-bottom: 1px solid #000;
+      padding: 1px 4px;
+      font-weight: 700;
+      font-size: 11px;
+      outline: none;
+      background: transparent;
+      color: #000;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      background: #fef9c3;
+    }
+
+    .enclosures-box {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      background: #f8fafc;
+      margin-top: 14px;
+      font-size: 10.5px;
+    }
+
+    .enclosures-box strong {
+      display: block;
+      margin-bottom: 4px;
+      text-decoration: underline;
+    }
+
+    .sign-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 25px;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sign-box {
+      text-align: center;
+      min-width: 180px;
+    }
+
+    .sign-line {
+      border-top: 1px solid #000;
+      margin-top: 38px;
+      padding-top: 4px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .app-toolbar, .no-print {
+        display: none !important;
+      }
+
+      .page-sheet {
+        margin: 0;
+        padding: 10mm 12mm;
+        border: none;
+        box-shadow: none;
+        width: 100%;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Fixed Application Toolbar -->
+  <header class="app-toolbar no-print">
+    <div class="toolbar-left">
+      <a href="../index.html" class="btn-nav-home">← मुख्य पोर्टल</a>
+      <span class="toolbar-badge">🛡️ INSURANCE TRANSFER</span>
+      <div class="toolbar-title">
+        Application for Motor Insurance Policy Transfer
+        <span>वाहन बीमा पॉलिसी अंतरण आवेदन पत्र (Sec 157 MV Act)</span>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn-tool btn-tool-sample" onclick="fillSampleData()">⚡ सैंपल डाटा भरें</button>
+      <button type="button" class="btn-tool btn-tool-clear" onclick="clearForm()">🧹 खाली करें</button>
+      <button type="button" class="btn-tool btn-tool-pdf" onclick="exportPDF()">📥 PDF डाउनलोड</button>
+      <button type="button" class="btn-tool btn-tool-print" onclick="window.print()">🖨️ प्रिंट करें</button>
+    </div>
+  </header>
+
+  <!-- Document Sheet -->
+  <main class="page-sheet" id="printableInsuranceTransfer">
+
+    <div class="doc-header-box">
+      <h1>वाहन बीमा पॉलिसी क्रेता के नाम अंतरण आवेदन पत्र</h1>
+      <h2>APPLICATION FOR TRANSFER OF MOTOR INSURANCE POLICY</h2>
+      <div style="font-size: 10px; font-weight: 700; color: #475569; margin-top: 2px;">
+        (Under Section 157 of Motor Vehicles Act, 1988 &amp; GR 17 of Indian Motor Tariff)
+      </div>
+    </div>
+
+    <div class="to-section">
+      सेवा में,<br>
+      <strong>शाखा प्रबंधक (The Branch Manager),</strong><br>
+      बीमा कंपनी का नाम: <input type="text" id="insCompany" value="आईसीआईसीआई लोम्बार्ड जनरल इंश्योरेंस कंपनी लि. (ICICI Lombard)" style="width: 320px;"><br>
+      शाखा का पता: <input type="text" id="insBranch" value="शाखा कार्यालय- एनआईटी 1, फरीदाबाद, हरियाणा - 121001" style="width: 360px;">
+    </div>
+
+    <div class="subject-line">
+      विषय: वाहन संख्या <input type="text" id="subjVehNo" value="HR-38-AB-1234" style="width: 130px; font-weight: 800;"> की बीमा पॉलिसी संख्या <input type="text" id="subjPolNo" value="3001/214589632/00/000" style="width: 170px; font-weight: 800;"> को नए क्रेता के नाम अंतरित (Transfer) करने बाबत।
+    </div>
+
+    <div class="doc-body">
+      महोदय,<br>
+      सविनय निवेदन है कि उक्त वाहन के पंजीकृत स्वामी (विक्रेता) ने इस वाहन का विक्रय द्वितीय पक्ष (क्रेता) को कर दिया है तथा वाहन का भौतिक कब्जा व आवश्यक आरटीओ फॉर्म 29 व 30 क्रेता को सौंप दिए गए हैं। अतः मोटर वाहन अधिनियम की धारा 157 के प्रावधानों के अंतर्गत, विद्यमान बीमा पॉलिसी को नए क्रेता के नाम स्थानांतरित किया जाना आवश्यक है।
+
+      <!-- Vehicle & Policy Particulars -->
+      <table class="table-details">
+        <tr>
+          <th>वाहन रजिस्ट्रेशन संख्या (Registration No.)</th>
+          <td><input type="text" id="insVehNo" value="HR-38-AB-1234" style="width: 140px; font-weight: 800;"></td>
+          <th style="width: 25%;">मेक व मॉडल (Make/Model)</th>
+          <td style="width: 25%;"><input type="text" id="insModel" value="MARUTI SUZUKI SWIFT VXI" style="width: 100%;"></td>
+        </tr>
+        <tr>
+          <th>चेसिस संख्या (Chassis Number)</th>
+          <td><input type="text" id="insChassis" value="MA3EJD11S00123456" style="width: 100%; font-weight: 800;"></td>
+          <th>इंजन संख्या (Engine Number)</th>
+          <td><input type="text" id="insEngine" value="K12MN1234567" style="width: 100%; font-weight: 800;"></td>
+        </tr>
+        <tr>
+          <th>विद्यमान पॉलिसी सं. व वैधता</th>
+          <td>
+            पॉलिसी सं.: <input type="text" id="insPolNo" value="3001/214589632/00/000" style="width: 160px;"><br>
+            वैधता: <input type="text" id="insPolValid" value="15/03/2026 से 14/03/2027 तक" style="width: 170px;">
+          </td>
+          <th>पूर्व विमित व्यक्ति (विक्रेता / Old Owner)</th>
+          <td>
+            <input type="text" id="insOldOwner" value="श्री सुनील शर्मा सुपुत्र श्री राम गोपाल शर्मा (मो. 9810123456)" style="width: 100%;">
+          </td>
+        </tr>
+        <tr>
+          <th>नया स्वामी / क्रेता (New Owner / Transferee)</th>
+          <td colspan="3">
+            नाम: <input type="text" id="insNewOwner" value="श्री अमित कुमार सुपुत्र स्व. ओम प्रकाश" style="width: 260px;">, 
+            पता: <input type="text" id="insNewAddr" value="फ्लैट 302, ग्रीन अपार्टमेंट्स, सेक्टर 21C, फरीदाबाद (हरियाणा)" style="width: 380px;">, 
+            मोबाइल: <input type="text" id="insNewMob" value="9871987654" style="width: 110px;">, 
+            पैन सं.: <input type="text" id="insNewPan" value="BNRPA1234K" style="width: 100px;">
+          </td>
+        </tr>
+        <tr>
+          <th>वाहन विक्रय / डिलीवरी दिनांक</th>
+          <td colspan="3">
+            दिनांक <input type="text" id="insSaleDate" value="11/10/2026" style="width: 90px; text-align: center;"> (संवैधानिक 14 दिवस की समय-सीमा के भीतर प्रस्तुत)
+          </td>
+        </tr>
+      </table>
+
+      <p style="margin-top: 10px;">
+        <strong>पूर्व मालिक (विक्रेता) की अनापत्ति (NOC of Old Owner):</strong><br>
+        मैं (सुनील शर्मा), प्रमाणित करता हूँ कि मैंने उक्त वाहन श्री अमित कुमार को बेच दिया है तथा बीमा पॉलिसी को उनके नाम अंतरित किए जाने पर मुझे कोई आपत्ति नहीं है।
+      </p>
+
+      <p style="margin-top: 8px;">
+        <strong>क्रेता का कथन व भुगतान सहमति:</strong><br>
+        मैं (अमित कुमार), उक्त वाहन का नया स्वामी हूँ। मैं पॉलिसी ट्रांसफर हेतु निर्धारित सेवा शुल्क (₹50 + GST) तथा नो-क्लेम बोनस (NCB) के अंतर की राशि (यदि कोई हो) का भुगतान करने हेतु सहमत हूँ।
+      </p>
+
+      <!-- Enclosures -->
+      <div class="enclosures-box">
+        <strong>संलग्नक (List of Enclosures):</strong>
+        1. मूल बीमा पॉलिसी / सर्टिफिकेट की प्रति (Original / Copy of Policy Certificate)<br>
+        2. आरटीओ फॉर्म 29 व 30 (स्वामित्व हस्तांतरण आवेदन व नोटिस) की प्रतियां<br>
+        3. वाहन क्रय-विक्रय इकरारनामा एवं डिलीवरी रसीद की छायाप्रति<br>
+        4. नए स्वामी (क्रेता) के आधार कार्ड एवं पैन कार्ड की स्व-प्रमाणित प्रति<br>
+        5. आरटीओ फीस जमा रसीद / नई आरसी आवेदन पावती
+      </div>
+
+      <!-- Signatures -->
+      <div class="sign-row">
+        <div class="sign-box">
+          <div class="sign-line">
+            <strong>पूर्व स्वामी (विक्रेता) के हस्ताक्षर</strong><br>
+            Signature of Transferor (Old Owner)<br>
+            श्री सुनील शर्मा
+          </div>
+        </div>
+        <div class="sign-box">
+          <div class="sign-line">
+            <strong>नए स्वामी (क्रेता) के हस्ताक्षर</strong><br>
+            Signature of Transferee (New Owner)<br>
+            श्री अमित कुमार
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function fillSampleData() {
+      document.getElementById('insCompany').value = "आईसीआईसीआई लोम्बार्ड जनरल इंश्योरेंस कंपनी लि. (ICICI Lombard)";
+      document.getElementById('insBranch').value = "शाखा कार्यालय- एनआईटी 1, फरीदाबाद, हरियाणा - 121001";
+      document.getElementById('subjVehNo').value = "HR-38-AB-1234";
+      document.getElementById('subjPolNo').value = "3001/214589632/00/000";
+      document.getElementById('insVehNo').value = "HR-38-AB-1234";
+      document.getElementById('insModel').value = "MARUTI SUZUKI SWIFT VXI";
+      document.getElementById('insChassis').value = "MA3EJD11S00123456";
+      document.getElementById('insEngine').value = "K12MN1234567";
+      document.getElementById('insPolNo').value = "3001/214589632/00/000";
+      document.getElementById('insPolValid').value = "15/03/2026 से 14/03/2027 तक";
+      document.getElementById('insOldOwner').value = "श्री सुनील शर्मा सुपुत्र श्री राम गोपाल शर्मा (मो. 9810123456)";
+      document.getElementById('insNewOwner').value = "श्री अमित कुमार सुपुत्र स्व. ओम प्रकाश";
+      document.getElementById('insNewAddr').value = "फ्लैट 302, ग्रीन अपार्टमेंट्स, सेक्टर 21C, फरीदाबाद (हरियाणा)";
+      document.getElementById('insNewMob').value = "9871987654";
+      document.getElementById('insNewPan').value = "BNRPA1234K";
+      document.getElementById('insSaleDate').value = "11/10/2026";
+    }
+
+    function clearForm() {
+      if (!confirm('क्या आप फॉर्म के सभी फील्ड खाली करना चाहते हैं?')) return;
+      document.querySelectorAll('input').forEach(i => i.value = '');
+    }
+
+    function exportPDF() {
+      const el = document.getElementById('printableInsuranceTransfer');
+      const opt = {
+        margin: [6, 6, 6, 6],
+        filename: 'Motor_Insurance_Policy_Transfer_Letter.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(el).save();
+    }
+  </script>
+  <script src="../user-details.js"></script>
+</body>
+</html>

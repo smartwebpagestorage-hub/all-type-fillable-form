@@ -87,6 +87,188 @@
           }
         ]
       }
+    ],
+    "redirects": [
+      {
+        "source": "/epfo-form-31-advance.html",
+        "destination": "/epfo-member/epfo-form-31-advance.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-form-10d.html",
+        "destination": "/epfo-member/epfo-form-10d.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-death-claim.html",
+        "destination": "/epfo-member/epfo-death-claim.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-non-remarriage-declaration.html",
+        "destination": "/epfo-member/epfo-non-remarriage-declaration.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-composite-claim-aadhar.html",
+        "destination": "/epfo-member/epfo-composite-claim-aadhar.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-joint-declaration.html",
+        "destination": "/epfo-member/epfo-joint-declaration.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-form-10c.html",
+        "destination": "/epfo-member/epfo-form-10c.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-form-11.html",
+        "destination": "/epfo-member/epfo-form-11.html",
+        "type": 301
+      },
+      {
+        "source": "/onroll-family-form.html",
+        "destination": "/epfo-member/onroll-family-form.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-rejoining-letter-and-noting.html",
+        "destination": "/epfo-employer/epfo-rejoining-letter-and-noting.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-form-5a.html",
+        "destination": "/epfo-employer/epfo-form-5a.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-form13-signature-verification.html",
+        "destination": "/epfo-employer/epfo-form13-signature-verification.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-high-value-employer-reply.html",
+        "destination": "/epfo-employer/epfo-high-value-employer-reply.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-eps-to-pf-merger.html",
+        "destination": "/epfo-employer/epfo-eps-to-pf-merger.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-clarification-incorrect-ncp-days.html",
+        "destination": "/epfo-employer/epfo-clarification-incorrect-ncp-days.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-clarification-reason-of-exit.html",
+        "destination": "/epfo-employer/epfo-clarification-reason-of-exit.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-joint-declaration-eo-verification.html",
+        "destination": "/epfo-staff/epfo-joint-declaration-eo-verification.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-death-case-verification-after-3-years.html",
+        "destination": "/epfo-staff/epfo-death-case-verification-after-3-years.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-high-value-claim-verification.html",
+        "destination": "/epfo-staff/epfo-high-value-claim-verification.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-high-value-staff-letter.html",
+        "destination": "/epfo-staff/epfo-high-value-claim-verification.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-revised-annexure-k.html",
+        "destination": "/epfo-staff/epfo-revised-annexure-k.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-letterhead-noting.html",
+        "destination": "/epfo-staff/epfo-letterhead-noting.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-guest-house-booking.html",
+        "destination": "/epfo-staff/epfo-guest-house-booking.html",
+        "type": 301
+      },
+      {
+        "source": "/stationery-requirement-form.html",
+        "destination": "/epfo-staff/stationery-requirement-form.html",
+        "type": 301
+      },
+      {
+        "source": "/gar14a-ta-bill.html",
+        "destination": "/govt-staff/gar14a-ta-bill.html",
+        "type": 301
+      },
+      {
+        "source": "/children-education-allowance.html",
+        "destination": "/govt-staff/children-education-allowance.html",
+        "type": 301
+      },
+      {
+        "source": "/central-govt-ltc-bill.html",
+        "destination": "/govt-staff/central-govt-ltc-bill.html",
+        "type": 301
+      },
+      {
+        "source": "/tour-programme.html",
+        "destination": "/govt-staff/tour-programme.html",
+        "type": 301
+      },
+      {
+        "source": "/stationery-requisition.html",
+        "destination": "/govt-staff/stationery-requisition.html",
+        "type": 301
+      },
+      {
+        "source": "/epfo-leave-and-joining.html",
+        "destination": "/govt-staff/epfo-leave-and-joining.html",
+        "type": 301
+      },
+      {
+        "source": "/uidai-aadhaar-certificate.html",
+        "destination": "/uidai/uidai-aadhaar-certificate.html",
+        "type": 301
+      },
+      {
+        "source": "/income-tax-form-15g.html",
+        "destination": "/income-tax/income-tax-form-15g.html",
+        "type": 301
+      },
+      {
+        "source": "/income-tax-form-15h.html",
+        "destination": "/income-tax/income-tax-form-15h.html",
+        "type": 301
+      },
+      {
+        "source": "/income-tax-form-12bb.html",
+        "destination": "/income-tax/income-tax-form-12bb.html",
+        "type": 301
+      },
+      {
+        "source": "/rto-form-29-30.html",
+        "destination": "/rto/rto-form-29-30.html",
+        "type": 301
+      },
+      {
+        "source": "/rto-form-35.html",
+        "destination": "/rto/rto-form-35.html",
+        "type": 301
+      }
     ]
   }
 }

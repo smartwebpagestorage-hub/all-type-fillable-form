@@ -357,11 +357,32 @@ namespace SarkariFormsSeva
 
                 if (!filePath.StartsWith(appRootDirectory, StringComparison.OrdinalIgnoreCase) || !File.Exists(filePath))
                 {
-                    response.StatusCode = 404;
-                    byte[] notFound = Encoding.UTF8.GetBytes("File Not Found");
-                    response.OutputStream.Write(notFound, 0, notFound.Length);
-                    response.Close();
-                    return;
+                    // Fallback search in subdirectories (epfo-member, epfo-employer, etc.) for backwards compatibility
+                    string fileName = Path.GetFileName(rawUrl);
+                    string foundInSub = null;
+                    string[] subDirs = new string[] { "epfo-member", "epfo-employer", "epfo-staff", "govt-staff", "uidai", "income-tax", "rto" };
+                    foreach (string sub in subDirs)
+                    {
+                        string candidate = Path.Combine(appRootDirectory, sub, fileName);
+                        if (File.Exists(candidate))
+                        {
+                            foundInSub = candidate;
+                            break;
+                        }
+                    }
+
+                    if (foundInSub != null)
+                    {
+                        filePath = foundInSub;
+                    }
+                    else
+                    {
+                        response.StatusCode = 404;
+                        byte[] notFound = Encoding.UTF8.GetBytes("File Not Found");
+                        response.OutputStream.Write(notFound, 0, notFound.Length);
+                        response.Close();
+                        return;
+                    }
                 }
 
                 string ext = Path.GetExtension(filePath).ToLowerInvariant();

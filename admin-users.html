@@ -478,6 +478,20 @@
       border-color: #0284c7;
       box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
     }
+    #btnTabAsUser {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      color: #ffffff !important;
+      border: none !important;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
+    }
+    #btnTabAsUser:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+      transform: translateY(-1px);
+    }
+    #btnTabAsUser.active {
+      box-shadow: 0 0 0 3px #a7f3d0, 0 4px 14px rgba(16, 185, 129, 0.45) !important;
+    }
     
     /* Content Manager & Video Hub Cards */
     .dashboard-panel-card {
@@ -552,6 +566,117 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
+    }
+    /* As User Hub Styles */
+    .as-user-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .as-user-card:hover {
+      border-color: #0284c7;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.12);
+    }
+    .as-user-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .as-user-card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .as-user-card-sub {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .as-user-feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .as-user-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .as-user-pill.pill-draft {
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+    }
+    .as-user-pill.pill-print {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .as-user-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .as-user-btn-open {
+      padding: 8px 12px;
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      border-radius: 8px;
+      text-decoration: none;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      border: none;
+      cursor: pointer;
+    }
+    .as-user-btn-open:hover {
+      background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.3);
+    }
+    .as-user-btn-sample {
+      padding: 8px 12px;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      text-decoration: none;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .as-user-btn-sample:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
     }
     
     /* Video Modal Styles */
@@ -694,6 +819,9 @@
     <div class="admin-main-tabs">
       <button type="button" class="admin-tab-btn active" id="btnTabUsers" data-pane="paneUsers">
         👥 पंजीकृत यूज़र्स (Users & Sync)
+      </button>
+      <button type="button" class="admin-tab-btn" id="btnTabAsUser" data-pane="paneAsUser" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; border: none; font-weight: 800; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);">
+        👤 As User (उपयोगकर्ता रूप में देखें एवं सभी फॉर्म टेस्ट करें)
       </button>
       <button type="button" class="admin-tab-btn" id="btnTabForms" data-pane="paneForms">
         📝 प्रपत्र सामग्री संपादक (Form Content Manager)
@@ -854,7 +982,15 @@
     <div class="table-toolbar">
       <div class="search-wrap">
         <span class="search-icon">🔍</span>
-        <input type="text" id="userSearchInput" class="search-input" placeholder="नाम, ईमेल या मोबाइल से खोजें...">
+        <input type="text" id="userSearchInput" class="search-input" placeholder="नाम, ईमेल, मोबाइल, कार्यालय, विभाग या पदनाम से खोजें...">
+      </div>
+      <!-- Quick Role Filter Pills -->
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;" id="userRoleFilterGroup">
+        <button type="button" class="btn-role-filter active" data-role="all" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #0284c7; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;">सभी (All)</button>
+        <button type="button" class="btn-role-filter" data-role="member" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0369a1; font-size: 12px; font-weight: 700; cursor: pointer;">👨‍💼 सदस्य</button>
+        <button type="button" class="btn-role-filter" data-role="epfo_staff" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #059669; font-size: 12px; font-weight: 700; cursor: pointer;">🏛️ EPFO स्टाफ</button>
+        <button type="button" class="btn-role-filter" data-role="govt_staff" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #7c3aed; font-size: 12px; font-weight: 700; cursor: pointer;">🇮🇳 सरकारी कर्मचारी</button>
+        <button type="button" class="btn-role-filter" data-role="employer" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #d97706; font-size: 12px; font-weight: 700; cursor: pointer;">🏢 नियोक्ता</button>
       </div>
       <div class="action-btns-group">
         <button type="button" class="btn-export btn-csv" id="btnExportCSV">
@@ -880,13 +1016,16 @@
       <table class="users-table">
         <thead>
           <tr>
-            <th>क्र.सं.</th>
+            <th style="width: 45px;">क्र.सं.</th>
+            <th>यूज़र वर्ग (Role)</th>
             <th>पूरा नाम (Full Name)</th>
             <th>ईमेल आईडी (Email)</th>
             <th>मोबाइल नंबर (Mobile)</th>
+            <th>कार्यालय / विभाग / कंपनी</th>
+            <th>पदनाम (Designation)</th>
             <th>पासवर्ड (Password)</th>
             <th>पंजीकरण तिथि व समय</th>
-            <th>अंतिम लॉगिन (Last Login)</th>
+            <th>अंतिम लॉगिन</th>
             <th>कुल लॉगिन</th>
           </tr>
         </thead>
@@ -957,7 +1096,7 @@
             <strong id="selectedFormDisplayName" style="font-size: 14px; color: #0284c7; margin-left: 6px;">EPFO Form 31: PF Advance Claim</strong>
           </div>
           <div style="display: flex; gap: 8px;">
-            <a href="epfo-form-31-advance.html" id="linkViewLiveForm" target="_blank" class="btn-export btn-json" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">
+            <a href="epfo-member/epfo-form-31-advance.html" id="linkViewLiveForm" target="_blank" class="btn-export btn-json" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">
               👁️ प्रपत्र देखें (View Form) ↗
             </a>
             <button type="button" id="btnResetFormCustomization" class="btn-export btn-danger" style="padding: 6px 12px; font-size: 12px;">
@@ -1725,6 +1864,132 @@
         </div>
       </div>
     </div>
+
+    <!-- =====================================================================
+         PANE 7: As User Mode (उपयोगकर्ता रूप में देखें एवं सभी फॉर्म टेस्ट करें)
+         ===================================================================== -->
+    <div id="paneAsUser" class="admin-tab-pane" style="display: none;">
+      <!-- Hero / Simulation Control Panel -->
+      <div class="dashboard-panel-card" style="border: 2px solid #10b981; background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
+          <div>
+            <h3 style="font-size: 19px; font-weight: 800; color: #065f46; display: flex; align-items: center; gap: 10px;">
+              <span>👤 As User मोड (Live Form Tester &amp; Full Access Simulator)</span>
+              <span id="asUserActiveSessionBadge" style="background: #10b981; color: #fff; font-size: 12px; font-weight: 800; padding: 3px 12px; border-radius: 20px;">
+                👑 सुपर एडमिन (All Access)
+              </span>
+            </h3>
+            <p style="font-size: 13px; color: #047857; margin-top: 4px; line-height: 1.5;">
+              इस मोड में एडमिन को <strong>सभी 39 प्रपत्रों एवं श्रेणियों का 100% निर्बाध एक्सेस</strong> मिलता है। आप किसी भी फॉर्म को खोलकर भर सकते हैं, <strong>"ड्राफ्ट सेव"</strong> कर सकते हैं, बाद में लोड या एडिट कर सकते हैं और प्रिंट निकाल कर देख सकते हैं कि हर एक फंक्शन सही ढंग से काम कर रहा है या नहीं।
+            </p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <a href="index.html" target="_blank" class="btn-export" style="background: #0284c7; color: #ffffff; text-decoration: none; padding: 10px 18px; font-size: 13px; border-radius: 8px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.3);">
+              🚀 मुख्य पोर्टल नए टैब में खोलें ↗
+            </a>
+            <button type="button" class="btn-export btn-danger" id="btnClearTestDrafts" style="padding: 10px 16px; font-size: 13px; border-radius: 8px; font-weight: 700;">
+              🗑️ टेस्ट ड्राफ्ट्स साफ करें
+            </button>
+          </div>
+        </div>
+
+        <!-- Role Simulation Quick Switcher -->
+        <div style="background: #ffffff; border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 14px 18px;">
+          <div style="font-size: 12.5px; font-weight: 800; color: #065f46; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+            <span>🎭 किस उपयोगकर्ता वर्ग के रूप में टेस्ट करना चाहते हैं? (Select Role to Simulate):</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;" id="asUserRoleSelectorGroup">
+            <button type="button" class="as-user-role-btn active" data-sim-role="admin" style="padding: 8px 16px; border-radius: 8px; border: 1.5px solid #10b981; background: #10b981; color: #ffffff; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              👑 सुपर एडमिन (सभी 39 प्रपत्र - All Access)
+            </button>
+            <button type="button" class="as-user-role-btn" data-sim-role="member" style="padding: 8px 16px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #0369a1; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              👨‍💼 EPFO सदस्य (Member View)
+            </button>
+            <button type="button" class="as-user-role-btn" data-sim-role="epfo_staff" style="padding: 8px 16px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #059669; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              🏛️ EPFO स्टाफ (Staff View)
+            </button>
+            <button type="button" class="as-user-role-btn" data-sim-role="govt_staff" style="padding: 8px 16px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #7c3aed; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              🇮🇳 सरकारी कर्मचारी (Govt Servant View)
+            </button>
+            <button type="button" class="as-user-role-btn" data-sim-role="employer" style="padding: 8px 16px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #d97706; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              🏢 EPFO नियोक्ता (Employer View)
+            </button>
+          </div>
+          <div id="simRoleFeedbackNotice" style="margin-top: 10px; font-size: 12px; color: #047857; font-weight: 600;">
+            ✓ सक्रिय सत्र: <strong>Niraj Kumar (Super Admin - All Access)</strong> • किसी भी प्रपत्र पर कोई प्रतिबंध नहीं।
+          </div>
+        </div>
+      </div>
+
+      <!-- View Tabs: Directory Grid vs Live Embedded Portal View -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+        <div style="display: flex; gap: 8px; background: #e2e8f0; padding: 4px; border-radius: 10px;">
+          <button type="button" id="btnAsUserViewGrid" class="as-user-view-btn active" style="padding: 8px 18px; border-radius: 8px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; background: #ffffff; color: #0f172a; box-shadow: 0 2px 4px rgba(0,0,0,0.06);">
+            📋 प्रपत्र डायरेक्टरी एवं फंक्शन टेस्टर (Form Catalog)
+          </button>
+          <button type="button" id="btnAsUserViewFrame" class="as-user-view-btn" style="padding: 8px 18px; border-radius: 8px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; background: transparent; color: #64748b;">
+            🖥️ लाइव पोर्टल इन-ऐप व्यू (Live Embedded Portal)
+          </button>
+        </div>
+
+        <div id="asUserSavedDraftsSummary" style="font-size: 12.5px; font-weight: 700; color: #334155; background: #ffffff; padding: 6px 14px; border-radius: 20px; border: 1px solid #cbd5e1;">
+          💾 कुल सहेजे गए ड्राफ्ट: <span id="totalDraftsCountBadge" style="color: #0284c7; font-size: 14px; font-weight: 800;">0</span>
+        </div>
+      </div>
+
+      <!-- VIEW 1: Form Directory & Function Tester -->
+      <div id="asUserGridView">
+        <!-- Search & Department Tabs Toolbar -->
+        <div class="table-toolbar" style="margin-bottom: 16px;">
+          <div class="search-wrap" style="max-width: 440px;">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="asUserSearchInput" class="search-input" placeholder="प्रपत्र का नाम, फॉर्म नंबर (उदा. 31, 10D, 15G), फाइल या विभाग...">
+          </div>
+          <!-- Department Filter Buttons -->
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;" id="asUserDeptFilters">
+            <button type="button" class="as-user-dept-btn active" data-dept="all" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #0284c7; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;">🌐 सभी प्रपत्र (<span id="countAllForms">39</span>)</button>
+            <button type="button" class="as-user-dept-btn" data-dept="epfo-member" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0369a1; font-size: 12px; font-weight: 700; cursor: pointer;">👨‍💼 EPFO सदस्य</button>
+            <button type="button" class="as-user-dept-btn" data-dept="epfo-employer" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #d97706; font-size: 12px; font-weight: 700; cursor: pointer;">🏢 EPFO नियोक्ता</button>
+            <button type="button" class="as-user-dept-btn" data-dept="epfo-office" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #059669; font-size: 12px; font-weight: 700; cursor: pointer;">🏛️ EPFO स्टाफ</button>
+            <button type="button" class="as-user-dept-btn" data-dept="govt" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #7c3aed; font-size: 12px; font-weight: 700; cursor: pointer;">🇮🇳 सरकारी कर्मचारी</button>
+            <button type="button" class="as-user-dept-btn" data-dept="uidai" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0891b2; font-size: 12px; font-weight: 700; cursor: pointer;">🆔 UIDAI आधार</button>
+            <button type="button" class="as-user-dept-btn" data-dept="incometax" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #b45309; font-size: 12px; font-weight: 700; cursor: pointer;">💰 आयकर (IT)</button>
+            <button type="button" class="as-user-dept-btn" data-dept="rto" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #be123c; font-size: 12px; font-weight: 700; cursor: pointer;">🚗 RTO</button>
+            <button type="button" class="as-user-dept-btn" data-dept="letter" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0284c7; font-size: 12px; font-weight: 700; cursor: pointer;">✉️ नोटिंग व लेटर</button>
+          </div>
+        </div>
+
+        <!-- Forms Cards Grid Container -->
+        <div id="asUserFormsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;">
+          <!-- Dynamically populated via JavaScript with all 39 forms -->
+        </div>
+      </div>
+
+      <!-- VIEW 2: Embedded Live User Portal -->
+      <div id="asUserFrameView" style="display: none;">
+        <div class="dashboard-panel-card" style="padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 13px; font-weight: 700; color: #334155;">डिवाइस व्यू:</span>
+              <button type="button" class="btn-export btn-frame-size active" data-size="100%" style="background:#0284c7; color:#fff; padding:6px 12px; font-size:12px; border-radius:6px; cursor:pointer;">🖥️ डेस्कटॉप (100%)</button>
+              <button type="button" class="btn-export btn-frame-size" data-size="768px" style="background:#f1f5f9; color:#334155; padding:6px 12px; font-size:12px; border-radius:6px; cursor:pointer;">📱 टैबलेट (768px)</button>
+              <button type="button" class="btn-export btn-frame-size" data-size="414px" style="background:#f1f5f9; color:#334155; padding:6px 12px; font-size:12px; border-radius:6px; cursor:pointer;">📱 मोबाइल (414px)</button>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn-export" id="btnReloadAsUserFrame" style="background:#64748b; color:#fff; padding:6px 12px; font-size:12px; border-radius:6px; cursor:pointer;">
+                🔄 फ्रेम रिफ्रेश करें
+              </button>
+              <a href="index.html" target="_blank" class="btn-export" style="background:#0284c7; color:#fff; text-decoration:none; padding:6px 12px; font-size:12px; border-radius:6px;">
+                ↗ नई विंडो में खोलें
+              </a>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: center; background: #e2e8f0; padding: 12px; border-radius: 10px;">
+            <iframe id="iframeAsUserPortal" src="index.html" style="width: 100%; height: 800px; border: none; border-radius: 8px; background: #ffffff; box-shadow: 0 4px 14px rgba(0,0,0,0.1); transition: width 0.3s ease;"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- =========================================================================
@@ -1787,6 +2052,11 @@
         tabNavPanes.forEach(p => {
           p.style.display = (p.id === targetPaneId) ? 'block' : 'none';
         });
+
+        // Trigger tab-specific initializations immediately upon tab activation
+        if (targetPaneId === 'paneAsUser' && typeof initAsUserHub === 'function') {
+          initAsUserHub();
+        }
       }
 
       tabNavBtns.forEach(btn => {
@@ -1846,6 +2116,41 @@
         });
       }
 
+      let currentRoleFilter = 'all';
+
+      function getRoleBadge(userType) {
+        switch (userType) {
+          case 'epfo_staff':
+            return '<span style="background: #ecfdf5; color: #059669; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11.5px; white-space: nowrap; border: 1px solid #a7f3d0;">🏛️ EPFO स्टाफ</span>';
+          case 'govt_staff':
+            return '<span style="background: #ede9fe; color: #7c3aed; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11.5px; white-space: nowrap; border: 1px solid #ddd6fe;">🇮🇳 सरकारी कर्मचारी</span>';
+          case 'employer':
+            return '<span style="background: #fef3c7; color: #d97706; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11.5px; white-space: nowrap; border: 1px solid #fde68a;">🏢 नियोक्ता</span>';
+          case 'member':
+          default:
+            return '<span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11.5px; white-space: nowrap; border: 1px solid #bae6fd;">👨‍💼 सदस्य</span>';
+        }
+      }
+
+      function getOfficeOrDept(u) {
+        if (u.userType === 'epfo_staff') {
+          return u.officeName ? `<span style="font-weight: 600; color: #047857;">🏛️ ${escapeHtml(u.officeName)}</span>` : '<span style="color:#94a3b8;">—</span>';
+        }
+        if (u.userType === 'govt_staff') {
+          return u.departmentName ? `<span style="font-weight: 600; color: #6d28d9;">🏛️ ${escapeHtml(u.departmentName)}</span>` : '<span style="color:#94a3b8;">—</span>';
+        }
+        if (u.userType === 'employer') {
+          return u.establishmentName ? `<span style="font-weight: 600; color: #b45309;">🏢 ${escapeHtml(u.establishmentName)}</span>` : '<span style="color:#94a3b8;">—</span>';
+        }
+        const val = u.officeName || u.departmentName || u.establishmentName;
+        return val ? escapeHtml(val) : '<span style="color:#94a3b8;">—</span>';
+      }
+
+      function getDesignation(u) {
+        if (!u.designation) return '<span style="color:#94a3b8;">—</span>';
+        return `<span style="font-weight: 600; color: #0f172a; background: #f1f5f9; padding: 2px 7px; border-radius: 4px; font-size: 12px;">${escapeHtml(u.designation)}</span>`;
+      }
+
       // Table Render logic
       function renderUsers(usersToRender) {
         if (!statTotalUsers || !usersTableBody) return;
@@ -1870,12 +2175,15 @@
         usersTableBody.innerHTML = usersToRender.map((u, i) => `
           <tr>
             <td><strong>${i + 1}</strong></td>
+            <td>${getRoleBadge(u.userType)}</td>
             <td><strong>${escapeHtml(u.name || '')}</strong></td>
             <td><a href="mailto:${escapeHtml(u.email || '')}" style="color:#0284c7; text-decoration:none;">${escapeHtml(u.email || '')}</a></td>
             <td><a href="tel:${escapeHtml(u.mobile || '')}" style="color:#10b981; font-weight:700; text-decoration:none;">${escapeHtml(u.mobile || '')}</a></td>
-            <td><span class="pwd-pill">${escapeHtml(u.password || '')}</span></td>
-            <td>${escapeHtml(u.registeredAt || '')}</td>
-            <td>${escapeHtml(u.lastLoginAt || '')}</td>
+            <td>${getOfficeOrDept(u)}</td>
+            <td>${getDesignation(u)}</td>
+            <td><span class="pwd-pill" title="सुरक्षा हेतु छिपाया गया">${u.password ? '••••••••' : '—'}</span></td>
+            <td><span style="font-size: 12px; color: #64748b;">${escapeHtml(u.registeredAt || '')}</span></td>
+            <td><span style="font-size: 12px; color: #64748b;">${escapeHtml(u.lastLoginAt || '')}</span></td>
             <td><strong>${u.totalLogins || 1}</strong></td>
           </tr>
         `).join('');
@@ -1887,22 +2195,56 @@
         return div.innerHTML;
       }
 
-      // Search Handler
-      if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-          const query = e.target.value.toLowerCase().trim();
-          if (!query) {
-            renderUsers(allUsers);
-            return;
+      // Unified Search & Role Filter Handler
+      function applyUserFilters() {
+        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        let filtered = allUsers;
+
+        if (currentRoleFilter && currentRoleFilter !== 'all') {
+          if (currentRoleFilter === 'member') {
+            filtered = filtered.filter(u => !u.userType || u.userType === 'member');
+          } else {
+            filtered = filtered.filter(u => u.userType === currentRoleFilter);
           }
-          const filtered = allUsers.filter(u => 
+        }
+
+        if (query) {
+          filtered = filtered.filter(u => 
             (u.name || '').toLowerCase().includes(query) ||
             (u.email || '').toLowerCase().includes(query) ||
-            (u.mobile || '').includes(query)
+            (u.mobile || '').includes(query) ||
+            (u.officeName || '').toLowerCase().includes(query) ||
+            (u.departmentName || '').toLowerCase().includes(query) ||
+            (u.establishmentName || '').toLowerCase().includes(query) ||
+            (u.designation || '').toLowerCase().includes(query) ||
+            (u.userTypeLabel || '').toLowerCase().includes(query) ||
+            (u.userType || '').toLowerCase().includes(query)
           );
-          renderUsers(filtered);
-        });
+        }
+
+        renderUsers(filtered);
       }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyUserFilters);
+      }
+
+      // Role Filter Buttons Listener
+      const roleFilterBtns = document.querySelectorAll('.btn-role-filter');
+      roleFilterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          roleFilterBtns.forEach(b => {
+            b.classList.remove('active');
+            b.style.background = '#f8fafc';
+            b.style.color = '#334155';
+          });
+          btn.classList.add('active');
+          btn.style.background = '#0284c7';
+          btn.style.color = '#fff';
+          currentRoleFilter = btn.dataset.role || 'all';
+          applyUserFilters();
+        });
+      });
 
       // Export Buttons
       const btnCsv = document.getElementById('btnExportCSV');
@@ -1975,26 +2317,26 @@
       // Form Content Manager & Live Visual Editor (All 20 Forms)
       // =====================================================================
       const ALL_PORTAL_FORMS = [
-        { id: 'epfo-form-31-advance', name: 'EPFO Form 31: PF Advance Claim (अग्रिम पीएफ निकासी)', file: 'epfo-form-31-advance.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'क्षेत्रीय कार्यालय, फरीदाबाद / Regional Office, Faridabad' },
-        { id: 'epfo-form-10d', name: 'EPFO Form 10-D: Monthly Pension Claim (मासिक पेंशन दावा)', file: 'epfo-form-10d.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'मासिक सदस्य / विधवा / अनाथ पेंशन प्रपत्र' },
-        { id: 'epfo-death-claim', name: 'EPFO Composite Death Claim Form (20, 10-D & 5-IF)', file: 'epfo-death-claim.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'मृत्यु उपरांत समग्र दावा प्रपत्र' },
-        { id: 'epfo-composite-claim-aadhar', name: 'EPFO Composite Claim Form (Aadhar 19, 10-C, 31)', file: 'epfo-composite-claim-aadhar.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'पीएफ फाइनल निकासी एवं पेंशन अंशदान' },
-        { id: 'epfo-form-5a', name: 'EPFO Form 5-A: Return of Ownership (स्वामित्व का विवरण)', file: 'epfo-form-5a.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'नियोक्ता / कंपनी स्वामित्व घोषणा' },
-        { id: 'epfo-revised-annexure-k', name: 'EPFO Revised Annexure "K" (EPS Service Details & Transfer)', file: 'epfo-revised-annexure-k.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'ईपीएस सेवा विवरण एवं पीएफ स्थानांतरण प्रमाण पत्र' },
-        { id: 'epfo-joint-declaration', name: 'EPFO Joint Declaration Format (Annexure-III Correction)', file: 'epfo-joint-declaration.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'सदस्य एवं नियोक्ता संयुक्त घोषणा पत्र' },
-        { id: 'epfo-high-value-claim-verification', name: 'EPFO High Value Claim KYC Email Verification Letter', file: 'epfo-high-value-claim-verification.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'उच्च मूल्य दावा सत्यापन पत्र' },
-        { id: 'epfo-form13-signature-verification', name: 'EPFO Form-13 Signature & Member Details Verification', file: 'epfo-form13-signature-verification.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'हस्ताक्षर एवं विवरण सत्यापन पत्र' },
-        { id: 'epfo-eps-to-pf-merger', name: 'EPFO EPS to EPF Contribution Merger Letter & Noting', file: 'epfo-eps-to-pf-merger.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'ईपीएस से ईपीएफ अंशदान अंतरण पत्र' },
-        { id: 'epfo-rejoining-letter-and-noting', name: 'EPFO Rejoining Letter & Official Legal Noting Sheet', file: 'epfo-rejoining-letter-and-noting.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'पुर्नकार्यग्रहण पत्र एवं आधिकारिक नोटिंग शीट' },
-        { id: 'epfo-letterhead-noting', name: 'EPFO Letterhead & Official Noting Sheet Drafting', file: 'epfo-letterhead-noting.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'कार्यालयीन लेटरहेड व नोटशीट प्रारूप' },
-        { id: 'epfo-guest-house-booking', name: 'EPFO Holiday Home & Guest House Booking Form', file: 'epfo-guest-house-booking.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'विश्राम गृह / हॉलिडे होम आरक्षण प्रपत्र' },
-        { id: 'epfo-leave-and-joining', name: 'Govt & EPFO All Types of Leave Application & Joining Report', file: 'epfo-leave-and-joining.html', defaultOffice: 'भारत सरकार / कर्मचारी भविष्य निधि संगठन', defaultSubtitle: 'अवकाश आवेदन एवं कार्यग्रहण रिपोर्ट' },
-        { id: 'stationery-requirement-form', name: 'EPFO Stationery Indent & Office Note Sheet', file: 'stationery-requirement-form.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'स्टेशनरी मांग पत्र एवं कार्यालयीन नोट' },
-        { id: 'stationery-requisition', name: 'Customizable Office Stationery Requisition Form', file: 'stationery-requisition.html', defaultOffice: 'कार्यालयीन स्टेशनरी मांग प्रपत्र', defaultSubtitle: 'अनुभाग स्टेशनरी मांग एवं निर्गम पत्र' },
-        { id: 'onroll-family-form', name: 'On-Roll Certificate & Family Description Form', file: 'onroll-family-form.html', defaultOffice: 'प्रतिष्ठान / कंपनी ऑन-रोल प्रमाण पत्र', defaultSubtitle: 'कर्मचारी परिवार विवरण घोषणा प्रपत्र' },
-        { id: 'gar14a-ta-bill', name: 'Central Govt G.A.R-14A TA Bill (Tour Claim Calculation)', file: 'gar14a-ta-bill.html', defaultOffice: 'Government of India / केन्द्रीय सरकार', defaultSubtitle: 'यात्रा भत्ता बिल (दौरा) / Travelling Allowance Bill for Tour' },
-        { id: 'children-education-allowance', name: 'Children Education Allowance (CEA) Claim Form', file: 'children-education-allowance.html', defaultOffice: 'Government of India / केन्द्रीय सरकार', defaultSubtitle: 'बच्चों के शिक्षा भत्ते हेतु दावा प्रपत्र' },
-        { id: 'tour-programme', name: 'Tour Programme Application & Approval Form', file: 'tour-programme.html', defaultOffice: 'कार्यालयीन दौरा कार्यक्रम आवेदन', defaultSubtitle: 'दौरा कार्यक्रम प्रस्ताव एवं अनुमोदन प्रपत्र' }
+        { id: 'epfo-form-31-advance', name: 'EPFO Form 31: PF Advance Claim (अग्रिम पीएफ निकासी)', file: 'epfo-member/epfo-form-31-advance.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'क्षेत्रीय कार्यालय, फरीदाबाद / Regional Office, Faridabad' },
+        { id: 'epfo-form-10d', name: 'EPFO Form 10-D: Monthly Pension Claim (मासिक पेंशन दावा)', file: 'epfo-member/epfo-form-10d.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'मासिक सदस्य / विधवा / अनाथ पेंशन प्रपत्र' },
+        { id: 'epfo-death-claim', name: 'EPFO Composite Death Claim Form (20, 10-D & 5-IF)', file: 'epfo-member/epfo-death-claim.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'मृत्यु उपरांत समग्र दावा प्रपत्र' },
+        { id: 'epfo-composite-claim-aadhar', name: 'EPFO Composite Claim Form (Aadhar 19, 10-C, 31)', file: 'epfo-member/epfo-composite-claim-aadhar.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'पीएफ फाइनल निकासी एवं पेंशन अंशदान' },
+        { id: 'epfo-form-5a', name: 'EPFO Form 5-A: Return of Ownership (स्वामित्व का विवरण)', file: 'epfo-employer/epfo-form-5a.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'नियोक्ता / कंपनी स्वामित्व घोषणा' },
+        { id: 'epfo-revised-annexure-k', name: 'EPFO Revised Annexure "K" (EPS Service Details & Transfer)', file: 'epfo-staff/epfo-revised-annexure-k.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'ईपीएस सेवा विवरण एवं पीएफ स्थानांतरण प्रमाण पत्र' },
+        { id: 'epfo-joint-declaration', name: 'EPFO Joint Declaration Format (Annexure-III Correction)', file: 'epfo-member/epfo-joint-declaration.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'सदस्य एवं नियोक्ता संयुक्त घोषणा पत्र' },
+        { id: 'epfo-high-value-claim-verification', name: 'EPFO High Value Claim KYC Email Verification Letter', file: 'epfo-staff/epfo-high-value-claim-verification.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'उच्च मूल्य दावा सत्यापन पत्र' },
+        { id: 'epfo-form13-signature-verification', name: 'EPFO Form-13 Signature & Member Details Verification', file: 'epfo-employer/epfo-form13-signature-verification.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'हस्ताक्षर एवं विवरण सत्यापन पत्र' },
+        { id: 'epfo-eps-to-pf-merger', name: 'EPFO EPS to EPF Contribution Merger Letter & Noting', file: 'epfo-employer/epfo-eps-to-pf-merger.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'ईपीएस से ईपीएफ अंशदान अंतरण पत्र' },
+        { id: 'epfo-rejoining-letter-and-noting', name: 'EPFO Rejoining Letter & Official Legal Noting Sheet', file: 'epfo-employer/epfo-rejoining-letter-and-noting.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'पुर्नकार्यग्रहण पत्र एवं आधिकारिक नोटिंग शीट' },
+        { id: 'epfo-letterhead-noting', name: 'EPFO Letterhead & Official Noting Sheet Drafting', file: 'epfo-staff/epfo-letterhead-noting.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'कार्यालयीन लेटरहेड व नोटशीट प्रारूप' },
+        { id: 'epfo-guest-house-booking', name: 'EPFO Holiday Home & Guest House Booking Form', file: 'epfo-staff/epfo-guest-house-booking.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'विश्राम गृह / हॉलिडे होम आरक्षण प्रपत्र' },
+        { id: 'epfo-leave-and-joining', name: 'Govt & EPFO All Types of Leave Application & Joining Report', file: 'govt-staff/epfo-leave-and-joining.html', defaultOffice: 'भारत सरकार / कर्मचारी भविष्य निधि संगठन', defaultSubtitle: 'अवकाश आवेदन एवं कार्यग्रहण रिपोर्ट' },
+        { id: 'stationery-requirement-form', name: 'EPFO Stationery Indent & Office Note Sheet', file: 'epfo-staff/stationery-requirement-form.html', defaultOffice: "कर्मचारी भविष्य निधि संगठन / Employees' Provident Fund Organisation", defaultSubtitle: 'स्टेशनरी मांग पत्र एवं कार्यालयीन नोट' },
+        { id: 'stationery-requisition', name: 'Customizable Office Stationery Requisition Form', file: 'govt-staff/stationery-requisition.html', defaultOffice: 'कार्यालयीन स्टेशनरी मांग प्रपत्र', defaultSubtitle: 'अनुभाग स्टेशनरी मांग एवं निर्गम पत्र' },
+        { id: 'onroll-family-form', name: 'On-Roll Certificate & Family Description Form', file: 'epfo-member/onroll-family-form.html', defaultOffice: 'प्रतिष्ठान / कंपनी ऑन-रोल प्रमाण पत्र', defaultSubtitle: 'कर्मचारी परिवार विवरण घोषणा प्रपत्र' },
+        { id: 'gar14a-ta-bill', name: 'Central Govt G.A.R-14A TA Bill (Tour Claim Calculation)', file: 'govt-staff/gar14a-ta-bill.html', defaultOffice: 'Government of India / केन्द्रीय सरकार', defaultSubtitle: 'यात्रा भत्ता बिल (दौरा) / Travelling Allowance Bill for Tour' },
+        { id: 'children-education-allowance', name: 'Children Education Allowance (CEA) Claim Form', file: 'govt-staff/children-education-allowance.html', defaultOffice: 'Government of India / केन्द्रीय सरकार', defaultSubtitle: 'बच्चों के शिक्षा भत्ते हेतु दावा प्रपत्र' },
+        { id: 'tour-programme', name: 'Tour Programme Application & Approval Form', file: 'govt-staff/tour-programme.html', defaultOffice: 'कार्यालयीन दौरा कार्यक्रम आवेदन', defaultSubtitle: 'दौरा कार्यक्रम प्रस्ताव एवं अनुमोदन प्रपत्र' }
       ];
 
       const selectAdminForm = document.getElementById('selectAdminForm');
@@ -2584,10 +2926,6 @@
       }
 
       // =====================================================================
-      // Master Dashboard Authentication & Unlocking Engine
-      // =====================================================================
-      async 
-      // =====================================================================
       // 5. Custom Noting & Letter Builder Manager
       // =====================================================================
       function initCustomLettersManager() {
@@ -2869,7 +3207,11 @@
           const tpl = templates[letterKey];
           if (!tpl) return;
 
-          const custom = UserDetailsHub.getLetterCustomization(letterKey) || tpl;
+          let custom = UserDetailsHub.getLetterCustomization(letterKey) || tpl;
+          if (custom && custom.mainContent && custom.mainContent.includes("orders of the Hon'ble Court / competent authority")) {
+            localStorage.removeItem('portal_letter_custom_' + letterKey);
+            custom = tpl;
+          }
 
           if (labelSelected) labelSelected.textContent = tpl.name;
           if (badgeDoc) {
@@ -2886,6 +3228,24 @@
           if (inputRecip) inputRecip.value = custom.recipient || tpl.recipient || '';
           if (inputSub) inputSub.value = custom.subject || tpl.subject || '';
           if (inputContent) inputContent.value = custom.mainContent || tpl.mainContent || '';
+
+          // Background sync from Firestore to verify latest cloud version
+          if (typeof UserDetailsHub.fetchLetterCustomizationFromFirestore === 'function') {
+            UserDetailsHub.fetchLetterCustomizationFromFirestore(letterKey).then(cloudData => {
+              if (cloudData && selectOfficial.value === letterKey) {
+                if (cloudData.mainContent && cloudData.mainContent.includes("orders of the Hon'ble Court / competent authority")) {
+                  return; // ignore obsolete cloud text
+                }
+                if (inputHeader && cloudData.officeHeader) inputHeader.value = cloudData.officeHeader;
+                if (inputAddr && cloudData.officeAddress) inputAddr.value = cloudData.officeAddress;
+                if (inputRef && cloudData.refNo) inputRef.value = cloudData.refNo;
+                if (inputSig && cloudData.signatory) inputSig.value = cloudData.signatory;
+                if (inputRecip && cloudData.recipient) inputRecip.value = cloudData.recipient;
+                if (inputSub && cloudData.subject) inputSub.value = cloudData.subject;
+                if (inputContent && cloudData.mainContent) inputContent.value = cloudData.mainContent;
+              }
+            }).catch(() => {});
+          }
         }
 
         selectOfficial.addEventListener('change', (e) => {
@@ -3129,7 +3489,460 @@
         renderDepartmentsTable();
       }
 
-      async function unlockDashboard() {
+      // =====================================================================
+      // 8. As User Mode & Live All-Forms Tester Hub
+      // =====================================================================
+      const ALL_FORMS_TESTER_CATALOG = [
+        // 🆔 UIDAI
+        { id: 'uidai-aadhaar-certificate', name: 'UIDAI आधार मानक प्रमाणपत्र (Aadhaar Enrolment / Update Certificate)', file: 'uidai/uidai-aadhaar-certificate.html', dept: 'uidai', deptLabel: '🆔 UIDAI आधार', icon: '🆔', subtitle: 'राजपत्रित अधिकारी / सांसद / विधायक / तहसीलदार मानक सत्यापन प्रपत्र' },
+        
+        // 💰 Income Tax
+        { id: 'income-tax-form-15g', name: 'आयकर फॉर्म 15G (Nil TDS Declaration on Bank FD & PF)', file: 'income-tax/income-tax-form-15g.html', dept: 'incometax', deptLabel: '💰 आयकर', icon: '💰', subtitle: '60 वर्ष से कम आयु के करदाताओं हेतु कर कटौती न करने की स्व-घोषणा' },
+        { id: 'income-tax-form-15h', name: 'आयकर फॉर्म 15H वरिष्ठ नागरिक स्व-घोषणा (Senior Citizen Nil TDS)', file: 'income-tax/income-tax-form-15h.html', dept: 'incometax', deptLabel: '💰 आयकर', icon: '👴', subtitle: '60 वर्ष या अधिक आयु के वरिष्ठ नागरिकों हेतु टीडीएस छूट घोषणा' },
+        { id: 'income-tax-form-12bb', name: 'आयकर फॉर्म 12BB कर छूट व कटौती दावा (HRA, 80C, 80D, LTA Claim)', file: 'income-tax/income-tax-form-12bb.html', dept: 'incometax', deptLabel: '💰 आयकर', icon: '📑', subtitle: 'वेतनभोगी कर्मचारियों द्वारा नियोक्ता को प्रस्तुत की जाने वाली कर कटौती विवरणी' },
+
+        // 🚗 RTO
+        { id: 'rto-form-29-30', name: 'RTO फॉर्म 29 व 30 वाहन स्वामित्व अंतरण (Notice & Transfer of Ownership)', file: 'rto/rto-form-29-30.html', dept: 'rto', deptLabel: '🚗 RTO परिवहन', icon: '🚗', subtitle: 'मोटर वाहन क्रेता व विक्रेता द्वारा ओनरशिप ट्रांसफर हेतु संयुक्त आवेदन' },
+        { id: 'rto-form-35', name: 'RTO फॉर्म 35 बैंक हाइपोथेकेशन रद्दीकरण (Hypothecation Termination)', file: 'rto/rto-form-35.html', dept: 'rto', deptLabel: '🚗 RTO परिवहन', icon: '🏦', subtitle: 'वाहन ऋण पूर्ण होने पर बैंक हाइपोथेकेशन हटाने का आधिकारिक नोटिस' },
+
+        // 🏠 Property & Real Estate
+        { id: 'property-rent-agreement', name: 'मकान / फ्लैट किरायानामा प्रपत्र (House & Flat Rent Agreement - 11 Months)', file: 'property/rent-agreement.html', dept: 'property', deptLabel: '🏠 संपत्ति व किराया', icon: '🏠', subtitle: '11 माह मानक किरायानामा, स्टाम्प पेपर प्रिंट, धरोहर राशि व नियम-शर्तें' },
+        { id: 'property-tenant-police-verification', name: 'किरायेदार पुलिस सत्यापन प्रपत्र (Tenant Police Verification Form)', file: 'property/tenant-police-verification.html', dept: 'property', deptLabel: '🏠 संपत्ति व किराया', icon: '👮', subtitle: 'पुलिस थाना सूचना, किरायेदार व मालिक फोटो, आईडी व पावती रसीद' },
+        { id: 'property-agreement-to-sell', name: 'प्लॉट / फ्लैट / भूमि इकरारनामा बैनामा (Agreement to Sell for Plot, Land & Flat)', file: 'property/agreement-to-sell-property.html', dept: 'property', deptLabel: '🏠 संपत्ति व किराया', icon: '📑', subtitle: 'बयाना राशि, रजिस्ट्री तिथि, खसरा/चौहद्दी व विधिक विक्रय अनुबंध' },
+        { id: 'property-rent-receipt', name: 'मकान किराया रसीद (House Rent Receipt - Form 12BB HRA Exemption)', file: 'property/rent-receipt.html', dept: 'property', deptLabel: '🏠 संपत्ति व किराया', icon: '🧾', subtitle: 'HRA टैक्स छूट, ₹1 रेवेन्यू स्टाम्प, मकान मालिक पैन व 3-इन-1 स्लिप' },
+        { id: 'property-possession-letter', name: 'संपत्ति कब्जा / हस्तांतरण प्रमाणपत्र (Property Possession Handover Certificate)', file: 'property/property-possession-letter.html', dept: 'property', deptLabel: '🏠 संपत्ति व किराया', icon: '🔑', subtitle: 'चाबी सुपुर्दगी, मीटर रीडिंग, नो-ड्यूज व भौतिक कब्जा प्राप्ति पत्र' },
+        { id: 'property-registry-application', name: 'बैनामा निबंधन एवं दाखिल-खारिज आवेदन पत्र (Property Registry & Mutation Application)', file: 'property/registry-application-letter.html', dept: 'property', deptLabel: '🏠 संपत्ति व किराया', icon: '🏛️', subtitle: 'उप-निबंधक व तहसीलदार को सेल डीड निबंधन एवं नामांतरण प्रार्थना' },
+
+        // 🚗 Vehicle Buy & Sell
+        { id: 'vehicle-sale-agreement', name: 'वाहन क्रय-विक्रय इकरारनामा (Vehicle Sale & Purchase Agreement)', file: 'vehicle/vehicle-sale-agreement.html', dept: 'vehicle', deptLabel: '🚗 वाहन क्रय-विक्रय', icon: '🚗', subtitle: 'कार/बाइक विक्रय अनुबंध, डिलीवरी समय, ई-चालान व दुर्घटना मुक्ति क्लॉज' },
+        { id: 'vehicle-delivery-receipt', name: 'वाहन डिलीवरी रसीद एवं हैंडओवर चालान (Vehicle Delivery Note & Challan)', file: 'vehicle/vehicle-delivery-receipt.html', dept: 'vehicle', deptLabel: '🚗 वाहन क्रय-विक्रय', icon: '📋', subtitle: 'सटीक डिलीवरी समय, 10-दस्तावेज चेकलिस्ट व क्रेता कानूनी हलफनामा' },
+        { id: 'vehicle-sale-affidavit', name: 'वाहन विक्रय शपथ-पत्र एवं क्षतिपूर्ति बांड (Vehicle Sale Affidavit & Indemnity Bond)', file: 'vehicle/vehicle-sale-affidavit.html', dept: 'vehicle', deptLabel: '🚗 वाहन क्रय-विक्रय', icon: '⚖️', subtitle: 'नोटरी सत्यापित शपथ-पत्र, नो-लोन घोषणा व क्षतिपूर्ति गारंटी बांड' },
+        { id: 'vehicle-insurance-transfer', name: 'वाहन बीमा पॉलिसी अंतरण आवेदन पत्र (Motor Insurance Policy Transfer Letter)', file: 'vehicle/insurance-transfer-letter.html', dept: 'vehicle', deptLabel: '🚗 वाहन क्रय-विक्रय', icon: '🛡️', subtitle: 'धारा 157 एमवी एक्ट अंतर्गत 14 दिवस में बीमा अंतरण अनुरोध' },
+        { id: 'rto-form-28-noc', name: 'Parivahan RTO Form 28 (अनापत्ति प्रमाण-पत्र - NOC for Vehicle Transfer)', file: 'vehicle/rto-form-28-noc.html', dept: 'vehicle', deptLabel: '🚗 वाहन क्रय-विक्रय', icon: '🏛️', subtitle: 'अन्य राज्य/आरटीओ में वाहन बेचने पर एनओसी आवेदन व आदेश' },
+        { id: 'rto-form-26-duplicate-rc', name: 'Parivahan RTO Form 26: Duplicate RC (डुप्लीकेट आरसी आवेदन प्रपत्र)', file: 'vehicle/vehicle-duplicate-rc-form-26.html', dept: 'vehicle', deptLabel: '🚗 वाहन क्रय-विक्रय', icon: '📄', subtitle: 'आरसी खोने/नष्ट होने पर नई डुप्लीकेट आरसी जारी कराने का प्रपत्र' },
+
+        // 👨‍💼 EPFO Member Forms
+        { id: 'epfo-form-31-advance', name: 'EPFO फॉर्म 31: PF अग्रिम निकासी दावा (PF Advance Claim)', file: 'epfo-member/epfo-form-31-advance.html', dept: 'epfo-member', deptLabel: '👨‍💼 EPFO सदस्य', icon: '🏥', subtitle: 'बीमारी, आवास निर्माण, विवाह व उच्च शिक्षा हेतु पीएफ अग्रिम निकासी प्रपत्र' },
+        { id: 'epfo-form-10d', name: 'EPFO फॉर्म 10-D: मासिक पेंशन दावा प्रपत्र (Monthly Pension Claim)', file: 'epfo-member/epfo-form-10d.html', dept: 'epfo-member', deptLabel: '👨‍💼 EPFO सदस्य', icon: '👴', subtitle: 'ईपीएस-95 के अंतर्गत सदस्य, विधवा, विदुर व अनाथ मासिक पेंशन दावा' },
+        { id: 'epfo-death-claim', name: 'EPFO समग्र मृत्यु दावा प्रपत्र (Composite Death Claim - 20, 10-D, 5-IF)', file: 'epfo-member/epfo-death-claim.html', dept: 'epfo-member', deptLabel: '👨‍💼 EPFO सदस्य', icon: '🕊️', subtitle: 'सदस्य की मृत्यु उपरांत पीएफ, पेंशन एवं 7 लाख रुपये तक बीमा (EDLI) दावा' },
+        { id: 'epfo-non-remarriage-declaration', name: 'पुनर्विवाह न करने का घोषणा-पत्र (Non-Remarriage Declaration)', file: 'epfo-member/epfo-non-remarriage-declaration.html', dept: 'epfo-member', deptLabel: '👨‍💼 EPFO सदस्य', icon: '📜', subtitle: 'पेंशनरों एवं विधवा/विदुर द्वारा निरंतर पेंशन भुगतान हेतु वैधानिक शपथ-पत्र' },
+        { id: 'epfo-composite-claim-aadhar', name: 'EPFO समग्र दावा प्रपत्र आधार (Composite Claim Form Aadhar 19, 10C, 31)', file: 'epfo-member/epfo-composite-claim-aadhar.html', dept: 'epfo-member', deptLabel: '👨‍💼 EPFO सदस्य', icon: '⚡', subtitle: 'आधार लिंक्ड सदस्यों हेतु पीएफ फाइनल सेटलमेंट व पेंशन आहरण 1-पेज फॉर्म' },
+        { id: 'epfo-joint-declaration', name: 'EPFO संयुक्त घोषणा प्रपत्र (Joint Declaration Format Annexure-III)', file: 'epfo-member/epfo-joint-declaration.html', dept: 'epfo-member', deptLabel: '👨‍💼 EPFO सदस्य', icon: '📝', subtitle: 'नाम, पिता/पति नाम, जन्मतिथि, ज्वाइनिंग व एग्जिट डेट सुधार हेतु प्रपत्र' },
+        { id: 'epfo-form-10c', name: 'EPFO फॉर्म 10-C: पेंशन अंशदान निकासी / स्कीम सर्टिफिकेट (Form 10-C)', file: 'epfo-member/epfo-form-10c.html', dept: 'epfo-member', deptLabel: '👨‍💼 EPFO सदस्य', icon: '💰', subtitle: '10 वर्ष से कम सेवा पर पेंशन अंशदान निकासी अथवा स्कीम सर्टिफिकेट आवेदन' },
+        { id: 'epfo-form-11', name: 'EPFO फॉर्म 11: नवीन कर्मचारी स्व-घोषणा प्रपत्र (Declaration Form 11)', file: 'epfo-member/epfo-form-11.html', dept: 'epfo-member', deptLabel: '👨‍💼 EPFO सदस्य', icon: '📋', subtitle: 'नवीन नौकरी ज्वाइन करते समय यूएएन व पूर्व पीएफ विवरण घोषणा' },
+        { id: 'onroll-family-form', name: 'ऑन-रोल प्रमाण पत्र व परिवार विवरण घोषणा (On-Roll & Family Form)', file: 'epfo-member/onroll-family-form.html', dept: 'epfo-member', deptLabel: '👨‍💼 EPFO सदस्य', icon: '👨‍👩‍👧‍👦', subtitle: 'प्रतिष्ठान ऑन-रोल सत्यापन एवं आश्रित परिवारजनों का आधिकारिक ब्यौरा' },
+        { id: 'epfo-guest-house-booking', name: 'EPFO हॉलिडे होम व विश्राम गृह आरक्षण (Guest House Booking)', file: 'epfo-staff/epfo-guest-house-booking.html', dept: 'epfo-member', deptLabel: '👨‍💼 EPFO सदस्य', icon: '🏨', subtitle: 'ईपीएफओ अधिकारियों, कर्मचारियों व सदस्यों हेतु विश्राम गृह बुकिंग प्रपत्र' },
+
+        // 🏢 EPFO Employer Forms
+        { id: 'epfo-form-5a', name: 'EPFO फॉर्म 5-A: प्रतिष्ठान स्वामित्व विवरणी (Return of Ownership)', file: 'epfo-employer/epfo-form-5a.html', dept: 'epfo-employer', deptLabel: '🏢 EPFO नियोक्ता', icon: '🏢', subtitle: 'कंपनी निदेशकों, साझेदारों, प्रोपराइटर एवं अधिकृत हस्ताक्षरकर्ताओं की विवरणी' },
+        { id: 'epfo-rejoining-letter', name: 'कर्मचारी पुर्नकार्यग्रहण पत्र (EPFO Rejoining Official Letter)', file: 'epfo-employer/epfo-rejoining-letter-and-noting.html', dept: 'epfo-employer', deptLabel: '🏢 EPFO नियोक्ता', icon: '✉️', subtitle: 'नियोक्ता द्वारा ईपीएफओ कार्यालय को सेवा में पुनर्वापसी की अधिकृत सूचना' },
+        { id: 'epfo-eps-to-pf-merger', name: 'ईपीएस से ईपीएफ अंशदान अंतरण अनुरोध पत्र (EPS to PF Contribution Merger)', file: 'epfo-employer/epfo-eps-to-pf-merger.html', dept: 'epfo-employer', deptLabel: '🏢 EPFO नियोक्ता', icon: '🔄', subtitle: '15,000 से अधिक वेतन वाले सदस्यों के ईपीएस से ईपीएफ समायोजन पत्र' },
+        { id: 'epfo-high-value-claim-verification', name: 'उच्च मूल्य दावा सत्यापन पत्र (High Value Claim KYC Email Verification)', file: 'epfo-staff/epfo-high-value-claim-verification.html', dept: 'epfo-employer', deptLabel: '🏢 EPFO नियोक्ता', icon: '🔒', subtitle: '5 लाख से अधिक दावों पर नियोक्ता ईमेल सत्यापन व अनुमोदन पत्र' },
+        { id: 'epfo-high-value-employer-reply', name: 'उच्च मूल्य दावा नियोक्ता प्रतिउत्तर (High Value Claim Employer Reply)', file: 'epfo-employer/epfo-high-value-employer-reply.html', dept: 'epfo-employer', deptLabel: '🏢 EPFO नियोक्ता', icon: '📤', subtitle: 'ईपीएफओ पत्र के उत्तर में नियोक्ता द्वारा बैंक व केवाईसी पुष्टिकरण' },
+        { id: 'epfo-form13-signature-verification', name: 'फॉर्म 13 हस्ताक्षर व सदस्य विवरण सत्यापन (Signature Verification)', file: 'epfo-employer/epfo-form13-signature-verification.html', dept: 'epfo-employer', deptLabel: '🏢 EPFO नियोक्ता', icon: '✍️', subtitle: 'पीएफ अंतरण के समय सदस्य के हस्ताक्षर व सेवा रिकॉर्ड सत्यापन' },
+        { id: 'epfo-clarification-incorrect-ncp-days', name: 'त्रुटिपूर्ण एनसीपी दिवस स्पष्टीकरण पत्र (Incorrect NCP Days Clarification)', file: 'epfo-employer/epfo-clarification-incorrect-ncp-days.html', dept: 'epfo-employer', deptLabel: '🏢 EPFO नियोक्ता', icon: '📅', subtitle: 'ईसीआर में दर्ज गलत नॉन-कंट्रीब्यूटरी दिनों के संशोधन हेतु स्पष्टीकरण' },
+        { id: 'epfo-clarification-reason-of-exit', name: 'सेवा समाप्ति कारण संशोधन पत्र (Reason of Exit Clarification Letter)', file: 'epfo-employer/epfo-clarification-reason-of-exit.html', dept: 'epfo-employer', deptLabel: '🏢 EPFO नियोक्ता', icon: '🚪', subtitle: 'नियोक्ता द्वारा पोर्टल पर गलत दर्ज एग्जिट रीजन सुधार अनुरोध पत्र' },
+
+        // 🏛️ EPFO Office Staff Forms
+        { id: 'epfo-joint-declaration-eo-verification', name: 'संयुक्त घोषणा प्रवर्तन अधिकारी (EO) स्थलीय सत्यापन रिपोर्ट', file: 'epfo-staff/epfo-joint-declaration-eo-verification.html', dept: 'epfo-office', deptLabel: '🏛️ EPFO स्टाफ', icon: '🔍', subtitle: 'नाम/जन्मतिथि सुधार पर प्रवर्तन अधिकारी द्वारा प्रतिष्ठान अभिलेख जांच रिपोर्ट' },
+        { id: 'epfo-death-case-verification-after-3-years', name: '3 वर्ष से अधिक पुराने मृत्यु मामलों की EO सत्यापन जांच रिपोर्ट', file: 'epfo-staff/epfo-death-case-verification-after-3-years.html', dept: 'epfo-office', deptLabel: '🏛️ EPFO स्टाफ', icon: '⚖️', subtitle: 'विलंबित मृत्यु दावों के कानूनी उत्तराधिकारियों का स्थलीय भौतिक सत्यापन' },
+        { id: 'epfo-rejoining-noting', name: 'कर्मचारी पुर्नकार्यग्रहण आधिकारिक नोटिंग शीट (Legal Noting Sheet)', file: 'epfo-employer/epfo-rejoining-letter-and-noting.html', dept: 'epfo-office', deptLabel: '🏛️ EPFO स्टाफ', icon: '📗', subtitle: 'पुर्नकार्यग्रहण मामले में सहायक आयुक्त/प्रभारी अधिकारी अनुमोदन नोटशीट' },
+        { id: 'epfo-eps-to-pf-merger-noting', name: 'पेंशन से भविष्य निधि समायोजन आधिकारिक नोटिंग शीट', file: 'epfo-employer/epfo-eps-to-pf-merger.html', dept: 'epfo-office', deptLabel: '🏛️ EPFO स्टाफ', icon: '📗', subtitle: 'लेखा अनुभाग द्वारा अंशदान अंतरण स्वीकृति हेतु आधिकारिक नोटशीट' },
+        { id: 'epfo-high-value-staff-letter', name: 'उच्च मूल्य दावा अनुमोदन एवं जांच पत्र (High Value Staff Letter)', file: 'epfo-staff/epfo-high-value-staff-letter.html', dept: 'epfo-office', deptLabel: '🏛️ EPFO स्टाफ', icon: '📑', subtitle: 'अनुभाग पर्यवेक्षक एवं सहायक भविष्य निधि आयुक्त द्वारा जांच अनुमोदन पत्र' },
+        { id: 'epfo-revised-annexure-k', name: 'संशोधित अनुलग्नक "K" ईपीएस सेवा विवरण एवं पीएफ अंतरण प्रमाण पत्र', file: 'epfo-staff/epfo-revised-annexure-k.html', dept: 'epfo-office', deptLabel: '🏛️ EPFO स्टाफ', icon: '🏛️', subtitle: 'क्षेत्रीय कार्यालयों के मध्य पीएफ व पेंशन सेवा अंतरण अधिकृत प्रपत्र' },
+        { id: 'epfo-letterhead-noting', name: 'ईपीएफओ आधिकारिक लेटरहेड व ग्रीन नोटशीट ड्राफ्टिंग (Letterhead & Noting)', file: 'epfo-staff/epfo-letterhead-noting.html', dept: 'epfo-office', deptLabel: '🏛️ EPFO स्टाफ', icon: '📰', subtitle: 'आधिकारिक ईपीएफओ लेटरहेड एवं दोहरी मार्जिन वाली ग्रीन नोटशीट प्रारूप' },
+        { id: 'stationery-requirement-form', name: 'कार्यालयीन स्टेशनरी मांग पत्र एवं आंतरिक नोट शीट (Stationery Indent)', file: 'epfo-staff/stationery-requirement-form.html', dept: 'epfo-office', deptLabel: '🏛️ EPFO स्टाफ', icon: '📦', subtitle: 'अनुभाग द्वारा केंद्रीय भंडार से स्टेशनरी सामग्री मांग एवं व्यय विवरण' },
+        { id: 'stationery-requisition', name: 'स्टेशनरी मांग एवं निर्गम प्रपत्र (Stationery Requisition & Issue Voucher)', file: 'govt-staff/stationery-requisition.html', dept: 'epfo-office', deptLabel: '🏛️ EPFO स्टाफ', icon: '📋', subtitle: 'स्टोर से स्टेशनरी वस्तुएं निर्गम व पावती वाउचर' },
+
+        // 🇮🇳 Central Government Servant Forms
+        { id: 'gar14a-ta-bill', name: 'केंद्रीय सरकार G.A.R-14A यात्रा भत्ता बिल (TA Bill for Tour Claim)', file: 'govt-staff/gar14a-ta-bill.html', dept: 'govt', deptLabel: '🇮🇳 सरकारी कर्मचारी', icon: '🚆', subtitle: 'सरकारी दौरे के दौरान रेल, हवाई, सड़क यात्रा व दैनिक भत्ता (DA) परिकलन' },
+        { id: 'children-education-allowance', name: 'बच्चों के शिक्षा भत्ते (CEA) एवं हॉस्टल सब्सिडी प्रतिपूर्ति दावा', file: 'govt-staff/children-education-allowance.html', dept: 'govt', deptLabel: '🇮🇳 सरकारी कर्मचारी', icon: '🎓', subtitle: '7वें वेतन आयोग अनुसार 27,000/- वार्षिक शिक्षा भत्ता एवं हॉस्टल सब्सिडी दावा' },
+        { id: 'central-govt-ltc-bill', name: 'केंद्रीय सरकार अवकाश यात्रा रियायत (LTC) दावा बिल', file: 'govt-staff/central-govt-ltc-bill.html', dept: 'govt', deptLabel: '🇮🇳 सरकारी कर्मचारी', icon: '✈️', subtitle: 'होम टाउन अथवा अखिल भारतीय एलटीसी यात्रा व्यय प्रतिपूर्ति प्रपत्र' },
+        { id: 'tour-programme', name: 'आधिकारिक दौरा कार्यक्रम प्रस्ताव एवं अनुमोदन (Tour Programme Application)', file: 'govt-staff/tour-programme.html', dept: 'govt', deptLabel: '🇮🇳 सरकारी कर्मचारी', icon: '🗺️', subtitle: 'सरकारी दौरे पर जाने से पूर्व सक्षम अधिकारी से अग्रिम स्वीकृति प्रपत्र' },
+        { id: 'epfo-leave-and-joining', name: 'सरकारी कर्मचारी अवकाश आवेदन एवं कार्यग्रहण रिपोर्ट (Leave & Joining)', file: 'govt-staff/epfo-leave-and-joining.html', dept: 'govt', deptLabel: '🇮🇳 सरकारी कर्मचारी', icon: '🏖️', subtitle: 'ईएल, एचपीएल, आकस्मिक अवकाश, मातृत्व व पितृत्व अवकाश आवेदन व जॉइनिंग' },
+
+        // ✉️ Smart Letter & Noting Builder
+        { id: 'letter-template-builder', name: 'स्मार्ट लेटर व नोटिंग बिल्डर (Smart Letter & Noting Builder)', file: 'letter-template-builder.html', dept: 'letter', deptLabel: '✉️ नोटिंग व लेटर', icon: '🖋️', subtitle: '8 स्मार्ट इंसर्ट बटन (ब्लैंक स्पेस, नामित फ़ील्ड, लाइन ब्रेक, दिनांक, हस्ताक्षर, तालिका)' }
+      ];
+
+      // =====================================================================
+      // 8. AS USER MODE: Test Hub, Role Simulator & Form Directory
+      // =====================================================================
+      let asUserEventsInitialized = false;
+      let activeAsUserDept = 'all';
+      let activeAsUserSearch = '';
+      let activeAsUserRole = 'admin';
+
+      function renderAsUserCards() {
+        const gridContainer = document.getElementById('asUserFormsGrid');
+        if (!gridContainer) return;
+
+        const totalDraftsBadge = document.getElementById('totalDraftsCountBadge');
+        const countAllForms = document.getElementById('countAllForms');
+        if (countAllForms) countAllForms.textContent = ALL_FORMS_TESTER_CATALOG.length;
+
+        const allDrafts = (typeof UserDetailsHub !== 'undefined' && typeof UserDetailsHub.getAllDrafts === 'function')
+          ? UserDetailsHub.getAllDrafts()
+          : [];
+
+        if (totalDraftsBadge) totalDraftsBadge.textContent = allDrafts.length;
+
+        const query = (activeAsUserSearch || '').toLowerCase().trim();
+        const filtered = ALL_FORMS_TESTER_CATALOG.filter(f => {
+          const matchesDept = (activeAsUserDept === 'all') || (f.dept === activeAsUserDept);
+          const matchesSearch = !query || 
+            f.name.toLowerCase().includes(query) ||
+            f.file.toLowerCase().includes(query) ||
+            (f.subtitle || '').toLowerCase().includes(query) ||
+            (f.deptLabel || '').toLowerCase().includes(query);
+          return matchesDept && matchesSearch;
+        });
+
+        if (filtered.length === 0) {
+          gridContainer.innerHTML = `
+            <div style="grid-column: 1 / -1; padding: 48px 20px; text-align: center; background: #ffffff; border-radius: 12px; border: 1.5px dashed #cbd5e1; color: #64748b;">
+              <div style="font-size: 34px; margin-bottom: 8px;">🔍</div>
+              <div style="font-size: 15px; font-weight: 700; color: #0f172a;">इस श्रेणी में कोई प्रपत्र नहीं मिला (No Matching Forms)</div>
+              <p style="font-size: 13px; margin-top: 4px;">कृपया ऊपर "सभी प्रपत्र" चुनें या अन्य कीवर्ड खोजें।</p>
+            </div>
+          `;
+          return;
+        }
+
+        gridContainer.innerHTML = filtered.map(f => {
+          const formDrafts = allDrafts.filter(d => (d.formPage || '').toLowerCase() === f.file.toLowerCase());
+          const draftsCount = formDrafts.length;
+
+          return `
+            <div class="as-user-card">
+              <div>
+                <div class="as-user-card-header">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 26px;">${f.icon || '📝'}</span>
+                    <span style="font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #f1f5f9; color: #0369a1; border: 1px solid #e2e8f0;">
+                      ${f.deptLabel}
+                    </span>
+                  </div>
+                  <span style="font-size: 10.5px; font-family: monospace; color: #64748b; background: #f8fafc; padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0;">
+                    ${f.file}
+                  </span>
+                </div>
+
+                <h4 class="as-user-card-title">${f.name}</h4>
+                <p class="as-user-card-sub">${f.subtitle || 'सरकारी प्रपत्र ऑनलाइन भरें व प्रिंट निकालें'}</p>
+
+                <div class="as-user-feature-pills">
+                  <span class="as-user-pill pill-draft">💾 ड्राफ्ट सेव</span>
+                  <span class="as-user-pill pill-print">🖨️ प्रिंट / PDF</span>
+                  <span class="as-user-pill" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a;">⚡ ऑटो-फिल</span>
+                  ${draftsCount > 0 ? `
+                    <span class="as-user-pill" style="background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; font-weight: 800;">
+                      📂 ${draftsCount} ड्राफ्ट सहेजे हैं
+                    </span>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div class="as-user-actions-row">
+                <a href="${f.file}" target="_blank" class="as-user-btn-open" title="इस फॉर्म को नए टैब में खोलें और भरें">
+                  📝 फॉर्म खोलें
+                </a>
+                <a href="${f.file}?autofill=sample" target="_blank" class="as-user-btn-sample" title="इस फॉर्म को नमूना डेटा से भरा हुआ खोलें">
+                  ⚡ ऑटो-फिल टेस्ट
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function setAsUserDepartment(deptKey) {
+        activeAsUserDept = deptKey || 'all';
+        const deptBtns = document.querySelectorAll('.as-user-dept-btn');
+        deptBtns.forEach(b => {
+          const btnDept = b.getAttribute('data-dept') || 'all';
+          if (btnDept === activeAsUserDept) {
+            b.classList.add('active');
+            b.style.background = '#0284c7';
+            b.style.color = '#ffffff';
+            b.style.borderColor = '#0284c7';
+          } else {
+            b.classList.remove('active');
+            b.style.background = '#f8fafc';
+            b.style.color = '#334155';
+            b.style.borderColor = '#cbd5e1';
+          }
+        });
+        renderAsUserCards();
+      }
+
+      function simulateRole(role) {
+        if (typeof UserDetailsHub === 'undefined') return;
+        activeAsUserRole = role;
+        const feedbackEl = document.getElementById('simRoleFeedbackNotice');
+        const badgeEl = document.getElementById('asUserActiveSessionBadge');
+
+        let sessionObj = {};
+        if (role === 'admin') {
+          sessionObj = {
+            id: 'USR_ADMIN_01',
+            userType: 'admin',
+            userTypeLabel: '👑 सुपर एडमिन (All Access)',
+            name: 'Niraj Kumar (Super Admin)',
+            email: 'smart.webpage.storage@gmail.com',
+            mobile: '8700383426',
+            officeName: 'RO Faridabad (HQ)',
+            designation: 'Section Supervisor',
+            departmentName: 'EPFO & All Departments'
+          };
+          if (badgeEl) badgeEl.textContent = '👑 सुपर एडमिन (All Access)';
+          if (feedbackEl) feedbackEl.innerHTML = '✓ सक्रिय सत्र: <strong>Niraj Kumar (Super Admin - All Access)</strong> • सभी 39 प्रपत्रों पर पूर्ण अधिकार।';
+        } else if (role === 'member') {
+          sessionObj = {
+            id: 'USR_TEST_MEMBER',
+            userType: 'member',
+            userTypeLabel: 'EPFO सदस्य',
+            name: 'सुनीता देवी / रमेश कुमार (Member)',
+            email: 'member.test@example.com',
+            mobile: '9876543210'
+          };
+          if (badgeEl) badgeEl.textContent = '👨‍💼 EPFO सदस्य मोड';
+          if (feedbackEl) feedbackEl.innerHTML = '✓ सक्रिय सत्र: <strong>EPFO सदस्य (Member View)</strong> • सदस्य प्रपत्रों की कार्यप्रणाली टेस्ट करें।';
+        } else if (role === 'epfo_staff') {
+          sessionObj = {
+            id: 'USR_TEST_STAFF',
+            userType: 'epfo_staff',
+            userTypeLabel: 'EPFO स्टाफ',
+            name: 'राकेश कुमार मित्तल (EO / SSA)',
+            email: 'epfo.staff.test@epfindia.gov.in',
+            mobile: '9876543211',
+            officeName: 'क्षेत्रीय कार्यालय, फरीदाबाद',
+            designation: 'Section Supervisor / EO'
+          };
+          if (badgeEl) badgeEl.textContent = '🏛️ EPFO स्टाफ मोड';
+          if (feedbackEl) feedbackEl.innerHTML = '✓ सक्रिय सत्र: <strong>EPFO स्टाफ (Staff View)</strong> • क्षेत्रीय कार्यालय एवं अनुभाग प्रपत्र टेस्ट करें।';
+        } else if (role === 'govt_staff') {
+          sessionObj = {
+            id: 'USR_TEST_GOVT',
+            userType: 'govt_staff',
+            userTypeLabel: 'सरकारी कर्मचारी',
+            name: 'अजय शर्मा (ASO / डाक विभाग)',
+            email: 'govt.staff.test@nic.in',
+            mobile: '9876543212',
+            departmentName: 'डाक विभाग, संचार मंत्रालय / रक्षा',
+            designation: 'सहायक अनुभाग अधिकारी (ASO)'
+          };
+          if (badgeEl) badgeEl.textContent = '🇮🇳 सरकारी कर्मचारी मोड';
+          if (feedbackEl) feedbackEl.innerHTML = '✓ सक्रिय सत्र: <strong>सरकारी कर्मचारी (Govt Servant View)</strong> • TA Bill, CEA, LTC प्रपत्र टेस्ट करें।';
+        } else if (role === 'employer') {
+          sessionObj = {
+            id: 'USR_TEST_EMPLOYER',
+            userType: 'employer',
+            userTypeLabel: 'EPFO नियोक्ता',
+            name: 'गौरव गुप्ता (HR Head)',
+            email: 'employer.hr@abcinfotech.com',
+            mobile: '9876543213',
+            establishmentName: 'M/s ABC Infotech Private Limited',
+            establishmentCode: 'GNGGN0012345000'
+          };
+          if (badgeEl) badgeEl.textContent = '🏢 EPFO नियोक्ता मोड';
+          if (feedbackEl) feedbackEl.innerHTML = '✓ सक्रिय सत्र: <strong>EPFO नियोक्ता (Employer View)</strong> • Form 5-A, Rejoining, Joint Dec टेस्ट करें।';
+        }
+
+        UserDetailsHub.setActiveUser(sessionObj);
+
+        // Update Role Buttons UI
+        const roleBtns = document.querySelectorAll('.as-user-role-btn');
+        roleBtns.forEach(b => {
+          if (b.getAttribute('data-sim-role') === role) {
+            b.classList.add('active');
+            b.style.background = '#10b981';
+            b.style.borderColor = '#10b981';
+            b.style.color = '#ffffff';
+          } else {
+            b.classList.remove('active');
+            b.style.background = '#f8fafc';
+            b.style.borderColor = '#cbd5e1';
+            b.style.color = '#334155';
+          }
+        });
+
+        const portalFrame = document.getElementById('iframeAsUserPortal');
+        if (portalFrame && portalFrame.contentWindow) {
+          try {
+            portalFrame.contentWindow.location.reload();
+          } catch(e) {}
+        }
+      }
+
+      function switchAsUserView(viewMode) {
+        const gridView = document.getElementById('asUserGridView');
+        const frameView = document.getElementById('asUserFrameView');
+        const viewGridBtn = document.getElementById('btnAsUserViewGrid');
+        const viewFrameBtn = document.getElementById('btnAsUserViewFrame');
+        const portalFrame = document.getElementById('iframeAsUserPortal');
+
+        if (viewMode === 'grid') {
+          if (viewGridBtn) {
+            viewGridBtn.classList.add('active');
+            viewGridBtn.style.background = '#ffffff';
+            viewGridBtn.style.color = '#0f172a';
+            viewGridBtn.style.boxShadow = '0 2px 4px rgba(0,0,0,0.06)';
+          }
+          if (viewFrameBtn) {
+            viewFrameBtn.classList.remove('active');
+            viewFrameBtn.style.background = 'transparent';
+            viewFrameBtn.style.color = '#64748b';
+            viewFrameBtn.style.boxShadow = 'none';
+          }
+          if (gridView) gridView.style.display = 'block';
+          if (frameView) frameView.style.display = 'none';
+          renderAsUserCards();
+        } else {
+          if (viewFrameBtn) {
+            viewFrameBtn.classList.add('active');
+            viewFrameBtn.style.background = '#ffffff';
+            viewFrameBtn.style.color = '#0f172a';
+            viewFrameBtn.style.boxShadow = '0 2px 4px rgba(0,0,0,0.06)';
+          }
+          if (viewGridBtn) {
+            viewGridBtn.classList.remove('active');
+            viewGridBtn.style.background = 'transparent';
+            viewGridBtn.style.color = '#64748b';
+            viewGridBtn.style.boxShadow = 'none';
+          }
+          if (gridView) gridView.style.display = 'none';
+          if (frameView) frameView.style.display = 'block';
+          if (portalFrame && (!portalFrame.src || portalFrame.src.indexOf('index.html') === -1)) {
+            portalFrame.src = 'index.html';
+          }
+        }
+      }
+
+      function initAsUserHub() {
+        const gridContainer = document.getElementById('asUserFormsGrid');
+        if (!gridContainer) return;
+
+        // Render cards immediately
+        renderAsUserCards();
+
+        // Bind events once
+        if (asUserEventsInitialized) return;
+        asUserEventsInitialized = true;
+
+        const searchInput = document.getElementById('asUserSearchInput');
+        const viewGridBtn = document.getElementById('btnAsUserViewGrid');
+        const viewFrameBtn = document.getElementById('btnAsUserViewFrame');
+        const portalFrame = document.getElementById('iframeAsUserPortal');
+        const btnReloadFrame = document.getElementById('btnReloadAsUserFrame');
+        const frameSizeBtns = document.querySelectorAll('.btn-frame-size');
+        const btnClearDrafts = document.getElementById('btnClearTestDrafts');
+        const deptFiltersWrap = document.getElementById('asUserDeptFilters');
+        const roleSelectorGroup = document.getElementById('asUserRoleSelectorGroup');
+
+        // 1. Search Input Binding
+        if (searchInput) {
+          searchInput.addEventListener('input', (e) => {
+            activeAsUserSearch = e.target.value;
+            renderAsUserCards();
+          });
+        }
+
+        // 2. Department Filter Buttons Binding (Both direct & container delegation)
+        if (deptFiltersWrap) {
+          deptFiltersWrap.addEventListener('click', (e) => {
+            const btn = e.target.closest('.as-user-dept-btn');
+            if (btn) {
+              e.preventDefault();
+              const dept = btn.getAttribute('data-dept') || 'all';
+              setAsUserDepartment(dept);
+            }
+          });
+        }
+
+        // 3. Role Simulation Buttons Binding
+        if (roleSelectorGroup) {
+          roleSelectorGroup.addEventListener('click', (e) => {
+            const btn = e.target.closest('.as-user-role-btn');
+            if (btn) {
+              e.preventDefault();
+              const role = btn.getAttribute('data-sim-role') || 'admin';
+              simulateRole(role);
+              // Auto-filter department for role convenience
+              if (role === 'member') setAsUserDepartment('epfo-member');
+              else if (role === 'epfo_staff') setAsUserDepartment('epfo-office');
+              else if (role === 'govt_staff') setAsUserDepartment('govt');
+              else if (role === 'employer') setAsUserDepartment('epfo-employer');
+              else setAsUserDepartment('all');
+            }
+          });
+        }
+
+        // 4. View Switcher Tabs (Catalog Grid vs Embedded Live Portal)
+        if (viewGridBtn) {
+          viewGridBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchAsUserView('grid');
+          });
+        }
+        if (viewFrameBtn) {
+          viewFrameBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchAsUserView('frame');
+          });
+        }
+
+        // 5. Embedded Portal Frame Size Buttons
+        frameSizeBtns.forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            frameSizeBtns.forEach(b => {
+              b.classList.remove('active');
+              b.style.background = '#f1f5f9';
+              b.style.color = '#334155';
+            });
+            btn.classList.add('active');
+            btn.style.background = '#0284c7';
+            btn.style.color = '#ffffff';
+            const size = btn.getAttribute('data-size') || '100%';
+            if (portalFrame) portalFrame.style.width = size;
+          });
+        });
+
+        // 6. Reload Frame Button
+        if (btnReloadFrame && portalFrame) {
+          btnReloadFrame.addEventListener('click', () => {
+            portalFrame.src = 'index.html?r=' + Date.now();
+          });
+        }
+
+        // 7. Clear Test Drafts Button
+        if (btnClearDrafts) {
+          btnClearDrafts.addEventListener('click', () => {
+            const allDrafts = (typeof UserDetailsHub !== 'undefined' && typeof UserDetailsHub.getAllDrafts === 'function')
+              ? UserDetailsHub.getAllDrafts()
+              : [];
+            if (allDrafts.length === 0) {
+              alert('वर्तमान में कोई सहेजा हुआ ड्राफ्ट नहीं है।');
+              return;
+            }
+            if (confirm(`क्या आप वाकई सभी ${allDrafts.length} टेस्ट ड्राफ्ट्स डिलीट करना चाहते हैं?`)) {
+              try {
+                localStorage.removeItem('sarkari_form_drafts_v1');
+                renderAsUserCards();
+                alert('✓ सभी टेस्ट ड्राफ्ट्स सफलतापूर्वक हटा दिए गए हैं!');
+              } catch(e) {
+                alert('त्रुटि: ' + e.message);
+              }
+            }
+          });
+        }
+
+        // Default: Simulate Admin Session
+        simulateRole('admin');
+      }
+
+      function unlockDashboard() {
         if (lockOverlay) lockOverlay.style.display = 'none';
         if (dashboardContainer) dashboardContainer.style.display = 'block';
         try {
@@ -3137,32 +3950,34 @@
         } catch (e) {}
 
         // 1. Initialize Gatekeeper Toggle Switch & Portal Stats
-        initGatekeeperSettings();
+        try { initGatekeeperSettings(); } catch(e) { console.error('initGatekeeperSettings note:', e); }
 
         // 2. Load local users first for instant UI response
         if (typeof UserDetailsHub !== 'undefined') {
           allUsers = UserDetailsHub.getAllUsers();
           renderUsers(allUsers);
 
-          // 3. Fetch live users from Firebase Cloud Firestore in background
-          try {
-            const liveUsers = await UserDetailsHub.fetchUsersFromFirestore();
-            if (liveUsers && liveUsers.length > 0) {
-              allUsers = liveUsers;
-              renderUsers(allUsers);
-            }
-          } catch (e) {
-            console.warn('Background Firestore sync note:', e);
-          }
+          // 3. Fetch live users from Firebase Cloud Firestore in background without blocking UI
+          UserDetailsHub.fetchUsersFromFirestore()
+            .then(liveUsers => {
+              if (liveUsers && liveUsers.length > 0) {
+                allUsers = liveUsers;
+                renderUsers(allUsers);
+              }
+            })
+            .catch(e => {
+              console.warn('Background Firestore sync note:', e);
+            });
         }
 
-        // 4. Initialize Form Content Manager, Video Hub & Monetization
-        if (typeof initFormContentManager === 'function') initFormContentManager();
-        if (typeof initOfficialLettersEditor === 'function') initOfficialLettersEditor();
-        if (typeof initVideoHubManager === 'function') initVideoHubManager();
-        if (typeof loadMonetizationSettings === 'function') loadMonetizationSettings();
-        if (typeof initCustomLettersManager === 'function') initCustomLettersManager();
-        if (typeof initDepartmentsManager === 'function') initDepartmentsManager();
+        // 4. Initialize Form Content Manager, Video Hub, Monetization & As User Hub immediately
+        try { if (typeof initFormContentManager === 'function') initFormContentManager(); } catch(e) { console.error('initFormContentManager note:', e); }
+        try { if (typeof initOfficialLettersEditor === 'function') initOfficialLettersEditor(); } catch(e) { console.error('initOfficialLettersEditor note:', e); }
+        try { if (typeof initVideoHubManager === 'function') initVideoHubManager(); } catch(e) { console.error('initVideoHubManager note:', e); }
+        try { if (typeof loadMonetizationSettings === 'function') loadMonetizationSettings(); } catch(e) { console.error('loadMonetizationSettings note:', e); }
+        try { if (typeof initCustomLettersManager === 'function') initCustomLettersManager(); } catch(e) { console.error('initCustomLettersManager note:', e); }
+        try { if (typeof initDepartmentsManager === 'function') initDepartmentsManager(); } catch(e) { console.error('initDepartmentsManager note:', e); }
+        try { if (typeof initAsUserHub === 'function') initAsUserHub(); } catch(e) { console.error('initAsUserHub note:', e); }
       }
 
       function lockDashboard() {

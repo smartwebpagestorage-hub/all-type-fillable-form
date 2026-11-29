@@ -225,9 +225,16 @@ const UserDetailsHub = (function() {
     const identifier = (emailOrMobile || '').trim().toLowerCase();
     const cleanEntered = (enteredOtp || '').trim();
 
+    if (!identifier || otpData.identifier !== identifier) {
+      return { success: false, message: 'यह ओटीपी इस ईमेल/मोबाइल के लिए जारी नहीं किया गया है।' };
+    }
+
     if (otpData.otp !== cleanEntered) {
       return { success: false, message: 'अमान्य ओटीपी! कृपया सही 6-अंकीय कोड दर्ज करें।' };
     }
+
+    otpData.verified = true;
+    try { localStorage.setItem('portal_pwd_reset_otp', JSON.stringify(otpData)); } catch (e) {}
 
     return { success: true, message: 'ओटीपी सत्यापन सफल!' };
   }
@@ -235,6 +242,16 @@ const UserDetailsHub = (function() {
   async function resetUserPassword(emailOrMobile, newPassword) {
     const identifier = (emailOrMobile || '').trim().toLowerCase();
     const cleanPwd = (newPassword || '').trim();
+
+    let otpData = null;
+    try {
+      const rawOtp = localStorage.getItem('portal_pwd_reset_otp');
+      if (rawOtp) otpData = JSON.parse(rawOtp);
+    } catch (e) {}
+
+    if (!otpData || otpData.verified !== true || otpData.identifier !== identifier || Date.now() > otpData.expiry) {
+      return { success: false, message: 'कृपया पहले वैध ओटीपी सत्यापित (Verify OTP) करें।' };
+    }
 
     if (!cleanPwd || cleanPwd.length < 4) {
       return { success: false, message: 'नया पासवर्ड कम से कम 4 अक्षरों का होना चाहिए।' };
@@ -2058,6 +2075,75 @@ const UserDetailsHub = (function() {
     }
   }
 
+  // =========================================================================
+  // Universal Auto-Fill Profile Vault (1-Click Form Auto-Fill)
+  // =========================================================================
+  function getAutoFillProfile() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sfs_autofill_profile_v1') || '{}');
+      const active = getActiveUser();
+      if (active) {
+        return {
+          fullName: saved.fullName || active.name || '',
+          fatherSpouse: saved.fatherSpouse || '',
+          mobile: saved.mobile || active.mobile || '',
+          email: saved.email || active.email || '',
+          uan: saved.uan || '',
+          pfNo: saved.pfNo || '',
+          esttName: saved.esttName || active.establishmentName || active.officeName || active.departmentName || '',
+          esttCode: saved.esttCode || active.establishmentCode || active.employeeId || '',
+          designation: saved.designation || active.designation || '',
+          address: saved.address || ''
+        };
+      }
+      return saved;
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveAutoFillProfile(profileObj) {
+    try {
+      localStorage.setItem('sfs_autofill_profile_v1', JSON.stringify(profileObj || {}));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applyAutoFillToPage() {
+    const p = getAutoFillProfile();
+    const rules = [
+      { keys: ['applicantname', 'membername', 'empname', 'fullname', 'subscribername', 'claimantname', 'name'], val: p.fullName },
+      { keys: ['father', 'spouse', 'husband'], val: p.fatherSpouse },
+      { keys: ['mobile', 'phone', 'contact'], val: p.mobile },
+      { keys: ['email', 'mail'], val: p.email },
+      { keys: ['uan'], val: p.uan },
+      { keys: ['pfno', 'pfaccount', 'accountno', 'pfnumber'], val: p.pfNo },
+      { keys: ['esttname', 'establishmentname', 'companyname', 'officename', 'employername'], val: p.esttName },
+      { keys: ['esttcode', 'establishmentcode', 'empcode', 'employeeid', 'empid'], val: p.esttCode },
+      { keys: ['designation', 'post', 'rank'], val: p.designation },
+      { keys: ['address', 'residentialaddress', 'officeaddress'], val: p.address }
+    ];
+
+    let filledCount = 0;
+    document.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"], textarea').forEach(el => {
+      if (el.readOnly || el.disabled || el.closest('#sfsAutoFillModal')) return;
+      if (el.value && el.value.trim() !== '') return;
+      const hint = ((el.id || '') + ' ' + (el.name || '') + ' ' + (el.placeholder || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
+      for (const r of rules) {
+        if (r.val && r.keys.some(k => hint.includes(k))) {
+          el.value = r.val;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+          filledCount++;
+          break;
+        }
+      }
+    });
+    return filledCount;
+  }
+
   return {
     getAllUsers,
     registerUser,
@@ -2109,9 +2195,95 @@ const UserDetailsHub = (function() {
     getLetterCustomization,
     saveLetterCustomization,
     fetchLetterCustomizationFromFirestore,
-    resetLetterCustomization
+    resetLetterCustomization,
+    getAutoFillProfile,
+    saveAutoFillProfile,
+    applyAutoFillToPage
   };
 })();
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
+    if (!page || page === 'index.html' || page === 'admin-users.html' || page === 'letter-template-builder.html') return;
+    if (!document.querySelector('input[type="text"], input[type="tel"], input[type="email"], textarea')) return;
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @media print { #sfsAutoFillTrigger, #sfsAutoFillModal { display: none !important; } }
+      #sfsAutoFillTrigger { position: fixed; bottom: 18px; left: 18px; z-index: 9998; background: linear-gradient(135deg,#0f766e,#0d9488); color:#fff; border:none; border-radius:999px; padding:9px 15px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(13,148,136,.38); display:flex; align-items:center; gap:6px; font-family:system-ui,sans-serif; }
+      #sfsAutoFillModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:10050; display:none; align-items:center; justify-content:center; padding:16px; font-family:system-ui,sans-serif; }
+      #sfsAutoFillModal.open { display:flex; }
+      .sfs-af-box { background:#fff; color:#0f172a; border-radius:12px; width:100%; max-width:460px; padding:18px; box-shadow:0 20px 45px rgba(0,0,0,.3); max-height:90vh; overflow-y:auto; }
+      .sfs-af-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+      .sfs-af-grid label { display:block; font-size:11px; font-weight:700; color:#475569; margin-bottom:3px; }
+      .sfs-af-grid input { width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; box-sizing:border-box; }
+    `;
+    document.head.appendChild(style);
+
+    const btn = document.createElement('button');
+    btn.id = 'sfsAutoFillTrigger';
+    btn.type = 'button';
+    btn.innerHTML = '⚡ Auto-Fill Profile';
+    btn.title = 'अपनी सेव की गई जानकारी से खाली फ़ॉर्म फ़ील्ड एक क्लिक में भरें';
+    document.body.appendChild(btn);
+
+    const modal = document.createElement('div');
+    modal.id = 'sfsAutoFillModal';
+    modal.innerHTML = `
+      <div class="sfs-af-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;">
+          <strong style="font-size:14px;">⚡ Auto-Fill Profile Vault</strong>
+          <button type="button" id="sfsAfClose" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <p style="font-size:11.5px;color:#64748b;margin:8px 0 4px;">अपना विवरण एक बार सेव करें और किसी भी सरकारी फ़ॉर्म में 1-क्लिक से भरें:</p>
+        <div class="sfs-af-grid">
+          <div><label>पूरा नाम (Full Name)</label><input id="af_fullName" type="text"></div>
+          <div><label>पिता / पति का नाम</label><input id="af_fatherSpouse" type="text"></div>
+          <div><label>मोबाइल (Mobile)</label><input id="af_mobile" type="text"></div>
+          <div><label>ईमेल (Email)</label><input id="af_email" type="text"></div>
+          <div><label>UAN नंबर</label><input id="af_uan" type="text"></div>
+          <div><label>PF / खाता संख्या</label><input id="af_pfNo" type="text"></div>
+          <div><label>कंपनी / कार्यालय नाम</label><input id="af_esttName" type="text"></div>
+          <div><label>Estt Code / Emp ID</label><input id="af_esttCode" type="text"></div>
+          <div><label>पदनाम (Designation)</label><input id="af_designation" type="text"></div>
+          <div><label>पता (Address)</label><input id="af_address" type="text"></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+          <button type="button" id="sfsAfSaveOnly" style="padding:8px 12px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">💾 Save Profile</button>
+          <button type="button" id="sfsAfSaveApply" style="padding:8px 14px;border:none;background:#0d9488;color:#fff;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">⚡ Save & Auto-Fill Form</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const fields = ['fullName','fatherSpouse','mobile','email','uan','pfNo','esttName','esttCode','designation','address'];
+    const openVault = () => {
+      const cur = UserDetailsHub.getAutoFillProfile();
+      fields.forEach(f => { const inp = document.getElementById('af_' + f); if (inp) inp.value = cur[f] || ''; });
+      modal.classList.add('open');
+    };
+    const collectVault = () => {
+      const obj = {};
+      fields.forEach(f => { const inp = document.getElementById('af_' + f); obj[f] = inp ? inp.value.trim() : ''; });
+      return obj;
+    };
+
+    btn.onclick = openVault;
+    document.getElementById('sfsAfClose').onclick = () => modal.classList.remove('open');
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+    document.getElementById('sfsAfSaveOnly').onclick = () => {
+      UserDetailsHub.saveAutoFillProfile(collectVault());
+      modal.classList.remove('open');
+    };
+    document.getElementById('sfsAfSaveApply').onclick = () => {
+      UserDetailsHub.saveAutoFillProfile(collectVault());
+      const count = UserDetailsHub.applyAutoFillToPage();
+      modal.classList.remove('open');
+      alert(`✅ ${count} फ़ील्ड सफलतापूर्वक ऑटो-फ़िल किए गए!`);
+    };
+  });
+}
 
 // Attach to window
 if (typeof window !== 'undefined') {

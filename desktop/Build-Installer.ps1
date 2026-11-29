@@ -5,8 +5,8 @@ Write-Host "   Sarkari Forms Seva - 1-Click Builder            " -ForegroundColo
 Write-Host "====================================================" -ForegroundColor Cyan
 
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-$desktopDir = "f:\Coding\Forms\desktop"
-$rootDir = "f:\Coding\Forms"
+$desktopDir = $PSScriptRoot
+$rootDir = Split-Path -Parent $PSScriptRoot
 
 # 1. Compile Main App
 Write-Host "`n[1/4] Compiling SarkariFormsSeva.exe..." -ForegroundColor Yellow
@@ -44,6 +44,14 @@ if (Test-Path "$rootDir\image") {
     Copy-Item -Recurse "$rootDir\image" -Destination "$tempStaging\image"
 }
 
+# Copy department folders
+$deptFolders = @('epfo-member', 'epfo-employer', 'epfo-staff', 'govt-staff', 'uidai', 'income-tax', 'rto', 'property', 'vehicle')
+foreach ($df in $deptFolders) {
+    if (Test-Path "$rootDir\$df") {
+        Copy-Item -Recurse "$rootDir\$df" -Destination "$tempStaging\$df"
+    }
+}
+
 # Copy compiled executables
 Copy-Item "$desktopDir\SarkariFormsSeva.exe" -Destination $tempStaging
 Copy-Item "$desktopDir\Uninstall.exe" -Destination $tempStaging
@@ -67,12 +75,9 @@ if ($LASTEXITCODE -ne 0) { throw "Failed to compile Sarkari-Forms-Seva-Setup.exe
 # Clean temporary zip
 Remove-Item -Force $payloadZip
 
-# Copy to root folder as well
-Copy-Item "$setupExe" -Destination "$rootDir\Sarkari-Forms-Seva-Setup.exe" -Force
-
+# Keep setup installer in desktop directory
 $setupSize = (Get-Item $setupExe).Length / 1MB
 Write-Host ("`n[SUCCESS] Setup executable created: {0} ({1:N2} MB)" -f $setupExe, $setupSize) -ForegroundColor Cyan
-Write-Host "Also copied to root: $rootDir\Sarkari-Forms-Seva-Setup.exe" -ForegroundColor Cyan
 Write-Host "Password protected with: 040278221195080511110416" -ForegroundColor Green
 Write-Host "Hardware-locked to Motherboard UUID & MachineGuid" -ForegroundColor Green
 

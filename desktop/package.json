@@ -27,6 +27,10 @@
       "activation.html",
       "../**/*",
       "!../dist/**",
+      "!../scratch/**",
+      "!../GEMINI.md",
+      "!../desktop/*.exe",
+      "!../desktop/payload.zip",
       "!../desktop/node_modules/**",
       "!../.git/**",
       "!../.firebase/**"

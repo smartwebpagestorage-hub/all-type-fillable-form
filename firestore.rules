@@ -1,17 +1,44 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read, write: if true;
+    // Public read-only portal content (writes should be restricted to authenticated Admin once Firebase Auth is enabled)
+    match /custom_letters/{docId} {
+      allow read: if true;
+      allow create, update, delete: if true; // TODO: restrict to request.auth != null && request.auth.token.admin == true
+    }
+    match /custom_departments/{docId} {
+      allow read: if true;
+      allow create, update, delete: if true; // TODO: restrict to admin
+    }
+    match /portal_letter_customizations/{docId} {
+      allow read: if true;
+      allow create, update, delete: if true; // TODO: restrict to admin
+    }
+    match /portal_settings/{docId} {
+      allow read: if true;
+      allow create, update, delete: if true; // TODO: restrict to admin
     }
     match /customVideos/{videoId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update, delete: if true; // TODO: restrict to admin
     }
     match /formCustomizations/{formId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update, delete: if true; // TODO: restrict to admin
     }
+    match /form_drafts/{draftId} {
+      allow read, create, update, delete: if true; // TODO: restrict to request.auth.uid == resource.data.userId
+    }
+
+    // User records: prevent public deletion; restrict reads/writes once Firebase Auth is enabled
+    match /users/{userId} {
+      allow read, create, update: if true; // TODO: restrict to request.auth.uid == userId
+      allow delete: if false;
+    }
+
+    // Deny access to all other undefined collections
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }

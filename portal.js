@@ -5,6 +5,15 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   // =========================================================================
   // 1. YouTube Video Guides Dictionary (Niraj Kumar can customize links here)
   // =========================================================================
@@ -286,20 +295,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const sourceBadge = v.hasFileBlob ? '📁 अपलोडेड वीडियो' : '▶ YouTube';
 
       card.innerHTML = `
-        <div class="video-thumb-wrap" data-video-id="${v.id}" data-form-id="${v.formId || ''}">
-          <img src="${thumbImg}" alt="${v.title}">
+        <div class="video-thumb-wrap" data-video-id="${escapeHtml(v.id)}" data-form-id="${escapeHtml(v.formId || '')}">
+          <img src="${escapeHtml(thumbImg)}" alt="${escapeHtml(v.title)}">
           <div class="play-button-overlay">
             <svg width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
           </div>
-          <span class="video-duration-badge" style="background: rgba(15, 23, 42, 0.85);">${durationText}</span>
-          <span style="position: absolute; top: 8px; left: 8px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">${sourceBadge}</span>
+          <span class="video-duration-badge" style="background: rgba(15, 23, 42, 0.85);">${escapeHtml(durationText)}</span>
+          <span style="position: absolute; top: 8px; left: 8px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">${escapeHtml(sourceBadge)}</span>
         </div>
         <div class="video-card-info">
-          <h4>${v.title}</h4>
-          <p>${v.description || 'ऑनलाइन फॉर्म भरने एवं आवश्यक दस्तावेज संलग्न करने की विस्तृत वीडियो गाइड।'}</p>
+          <h4>${escapeHtml(v.title)}</h4>
+          <p>${escapeHtml(v.description || 'ऑनलाइन फॉर्म भरने एवं आवश्यक दस्तावेज संलग्न करने की विस्तृत वीडियो गाइड।')}</p>
           <div class="video-card-footer">
-            <span class="video-speaker-tag">${speakerText}</span>
-            <button type="button" class="btn-video-guide" data-video-id="${v.id}" data-form-id="${v.formId || ''}">▶ वीडियो देखें</button>
+            <span class="video-speaker-tag">${escapeHtml(speakerText)}</span>
+            <button type="button" class="btn-video-guide" data-video-id="${escapeHtml(v.id)}" data-form-id="${escapeHtml(v.formId || '')}">▶ वीडियो देखें</button>
           </div>
         </div>
       `;
@@ -482,8 +491,8 @@ document.addEventListener('DOMContentLoaded', () => {
       navbarUserContainer.innerHTML = `
         <div style="display: inline-flex; align-items: center;">
           ${adminDashLink}
-          <span class="user-navbar-profile" title="लॉगिन: ${activeUser.name} | ${activeUser.email} (${activeUser.mobile})">
-            👤 ${firstName} <span style="font-size: 10.5px; background: ${roleBadgeBg}; color: ${roleBadgeColor}; padding: 2px 7px; border-radius: 4px; font-weight: 800; margin-left: 2px;">${roleLabelShort}</span>
+          <span class="user-navbar-profile" title="लॉगिन: ${escapeHtml(activeUser.name)} | ${escapeHtml(activeUser.email)} (${escapeHtml(activeUser.mobile)})">
+            👤 ${escapeHtml(firstName)} <span style="font-size: 10.5px; background: ${roleBadgeBg}; color: ${roleBadgeColor}; padding: 2px 7px; border-radius: 4px; font-weight: 800; margin-left: 2px;">${escapeHtml(roleLabelShort)}</span>
             <button type="button" class="btn-navbar-logout" id="btnNavbarLogout" title="सत्र समाप्त करें / Logout">लॉगआउट</button>
           </span>
         </div>
@@ -1014,7 +1023,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const countDisplay = document.getElementById('liveFormsCount');
   let deptCards = document.querySelectorAll('.dept-card');
 
-  // Default active department: null (no forms shown until user clicks a category)
+  // Default active department: null (no forms shown by default until user clicks a category/tab)
   const urlParams = new URLSearchParams(window.location.search);
   const paramDept = urlParams.get('dept') || urlParams.get('category');
   let activeDept = paramDept || null;
@@ -1050,6 +1059,16 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'आयकर विभाग (Income Tax Department)',
       desc: 'बैंक एफडी ब्याज, लाभांश अथवा पीएफ निकासी पर टीडीएस कटौती से छूट (Nil TDS) हेतु धारा 197A(1)/(1A) के अंतर्गत फॉर्म 15G स्व-घोषणा प्रपत्र।'
     },
+    'property': {
+      icon: '🏠',
+      title: 'संपत्ति, किराया एवं रजिस्ट्री (Property, Rent & Sale)',
+      desc: 'मकान / फ्लैट / दुकान 11 महीने का किरायानामा (Rent Agreement), किरायेदार पुलिस सत्यापन (Tenant Police Verification), प्लॉट / फ्लैट / भूमि इकरारनामा बैनामा (Agreement to Sell), HRA किराया रसीद (Rent Receipt), कब्जा हस्तांतरण पत्र (Possession Certificate) एवं बैनामा निबंधन आवेदन पत्र।'
+    },
+    'vehicle': {
+      icon: '🚗',
+      title: 'वाहन क्रय-विक्रय एवं आरटीओ (Vehicle Buy & Sell / RTO)',
+      desc: 'कार, बाइक व स्कूटर क्रय-विक्रय इकरारनामा (Vehicle Sale Agreement), डिलीवरी रसीद व चालान, वाहन विक्रय शपथ-पत्र (Affidavit & Indemnity Bond), वाहन बीमा पॉलिसी अंतरण पत्र, RTO Form 28 (NOC), Form 29 & 30 (स्वामित्व हस्तांतरण), Form 35 (लोन समाप्ति) एवं Form 26 (डुप्लीकेट आरसी)।'
+    },
     'rto': {
       icon: '🚗',
       title: 'परिवहन विभाग एवं आरटीओ (Parivahan / RTO Forms)',
@@ -1067,7 +1086,9 @@ document.addEventListener('DOMContentLoaded', () => {
       'govt': 0,
       'uidai': 0,
       'incometax': 0,
-      'rto': 0
+      'rto': 0,
+      'property': 0,
+      'vehicle': 0
     };
 
     formCards.forEach(card => {
@@ -1097,8 +1118,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (depts.includes('incometax') || deptAttr === 'incometax') {
         counts['incometax']++;
       }
-      if (depts.includes('rto') || deptAttr === 'rto') {
+      if (depts.includes('rto') || deptAttr === 'rto' || depts.includes('vehicle') || deptAttr === 'vehicle') {
         counts['rto']++;
+        counts['vehicle']++;
+      }
+      if (depts.includes('property') || deptAttr === 'property') {
+        counts['property']++;
       }
 
       // Count for custom departments
@@ -1138,24 +1163,22 @@ document.addEventListener('DOMContentLoaded', () => {
     let visibleCount = 0;
 
     const noDeptPrompt = document.getElementById('noDeptSelectedPrompt');
+    if (noDeptPrompt) noDeptPrompt.style.display = 'none';
+
     const activeCatHeader = document.getElementById('activeCategoryHeader');
 
-    // Default state: If no category is selected and no search query, HIDE ALL forms and show prompt
+    // Default state: If no category/tab is selected and no search query, HIDE ALL forms
     if (!activeDept && !query) {
       formCards.forEach(card => {
         card.style.display = 'none';
       });
-      if (noDeptPrompt) noDeptPrompt.style.display = 'block';
       if (activeCatHeader) activeCatHeader.style.display = 'none';
       if (countDisplay) countDisplay.textContent = '0 Forms';
       return;
     }
 
-    // Category or search active: hide prompt
-    if (noDeptPrompt) noDeptPrompt.style.display = 'none';
-
-    // Show active category header if category is selected
-    if (activeDept) {
+    // Show active category header only if a specific department/category is selected
+    if (activeDept && activeDept !== 'all') {
       if (activeCatHeader) activeCatHeader.style.display = 'flex';
       const meta = deptMetadata[activeDept];
       if (meta) {
@@ -1201,8 +1224,10 @@ document.addEventListener('DOMContentLoaded', () => {
         matchesDept = depts.includes('uidai') || deptAttr === 'uidai';
       } else if (activeDept === 'incometax') {
         matchesDept = depts.includes('incometax') || deptAttr === 'incometax';
-      } else if (activeDept === 'rto') {
-        matchesDept = depts.includes('rto') || deptAttr === 'rto';
+      } else if (activeDept === 'rto' || activeDept === 'vehicle') {
+        matchesDept = depts.includes('rto') || deptAttr === 'rto' || depts.includes('vehicle') || deptAttr === 'vehicle';
+      } else if (activeDept === 'property') {
+        matchesDept = depts.includes('property') || deptAttr === 'property';
       } else if (activeDept) {
         matchesDept = (deptAttr === activeDept) || depts.includes(activeDept);
       }
@@ -1366,46 +1391,57 @@ document.addEventListener('DOMContentLoaded', () => {
       card.setAttribute('data-department', dept);
       card.setAttribute('data-role', roleAttr);
 
-      const targetUrl = 'epfo-letterhead-noting.html?custom_letter_id=' + encodeURIComponent(item.id);
+      // Support Smart Builder templates and legacy noting templates
+      const isSmartBuilder = item.builderTemplate || item.html || (item.id && item.id.startsWith('tpl_'));
+      const targetUrl = isSmartBuilder
+        ? 'letter-template-builder.html?tpl_id=' + encodeURIComponent(item.id) + '&mode=fill'
+        : 'epfo-staff/epfo-letterhead-noting.html?custom_letter_id=' + encodeURIComponent(item.id);
+      const printUrl = isSmartBuilder
+        ? 'letter-template-builder.html?tpl_id=' + encodeURIComponent(item.id) + '&mode=fill&print=1'
+        : 'epfo-staff/epfo-letterhead-noting.html?custom_letter_id=' + encodeURIComponent(item.id) + '&print=1';
+
+      const cardIcon = item.icon || foundDept?.icon || (item.docMode === 'noting' ? '📗' : '📄');
+      const docTypeLabel = item.docMode === 'letter' ? 'शासकीय पत्र (Official Letter)' : item.docMode === 'order' ? 'कार्यालय आदेश (Office Order)' : item.docMode === 'noting' ? 'कार्यालयीन नोटिंग शीट' : 'आधिकारिक प्रारूप';
+      const docSub = item.subject || item.sub || '';
 
       card.innerHTML = `
         <div>
           <div class="form-card-top">
             <div class="form-seal-box" style="background: #eff6ff; border-color: #93c5fd;">
-              <span style="font-size: 26px;">${foundDept?.icon || '📜'}</span>
+              <span style="font-size: 26px;">${cardIcon}</span>
             </div>
             <div class="form-badges-right">
-              <span class="badge-role" style="background: #0284c7; color: #ffffff;">${roleTag}</span>
-              <span class="badge-tag" style="background: #f0fdf4; color: #166534; border-color: #bbf7d0; font-weight: 800;">${badgeTag}</span>
-              <span class="badge-pages" style="background:#fef3c7; color:#92400e; font-weight:700;">कस्टम प्रारूप</span>
+              <span class="badge-role" style="background: #0284c7; color: #ffffff;">${escapeHtml(roleTag)}</span>
+              <span class="badge-tag" style="background: #f0fdf4; color: #166534; border-color: #bbf7d0; font-weight: 800;">${escapeHtml(badgeTag)}</span>
+              <span class="badge-pages" style="background:#fef3c7; color:#92400e; font-weight:700;">आधिकारिक प्रारूप</span>
             </div>
           </div>
 
           <div class="form-card-body">
-            <h3>${item.title || 'Official Letter / Note'}</h3>
-            <p class="hindi-desc">${item.description || 'एडमिन द्वारा निर्मित आधिकारिक नोटिंग / पत्र प्रारूप। इसे भरकर प्रिंट अथवा पीडीएफ डाउनलोड करें।'}</p>
+            <h3>${escapeHtml(item.title || item.name || 'Official Letter / Note')}</h3>
+            <p class="hindi-desc">${escapeHtml(item.description || item.desc || 'एडमिन द्वारा निर्मित आधिकारिक नोटिंग / पत्र प्रारूप। इसे भरकर प्रिंट अथवा पीडीएफ डाउनलोड करें।')}</p>
 
             <ul class="features-check-list">
               <li>
                 <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>
-                <span>🏢 प्रारूप: ${item.docMode === 'letter' ? 'शासकीय पत्र (Official Letter)' : item.docMode === 'order' ? 'कार्यालय आदेश (Office Order)' : 'कार्यालयीन नोटिंग शीट'}</span>
+                <span>🏢 प्रारूप: ${escapeHtml(docTypeLabel)}</span>
               </li>
               <li>
                 <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>
-                <span>📌 विषय: ${item.subject ? item.subject.substring(0, 70) + (item.subject.length > 70 ? '...' : '') : 'आधिकारिक विषय निर्धारित'}</span>
+                <span>📌 विषय: ${docSub ? escapeHtml(docSub.substring(0, 70) + (docSub.length > 70 ? '...' : '')) : 'आधिकारिक विषय निर्धारित'}</span>
               </li>
               <li>
                 <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>
-                <span>🖨️ A4 मानक प्रिंट एवं PDF एक्सपोर्ट हेतु पूर्णतः अनुकूलित</span>
+                <span>🖨️ A4/Legal डायरेक्ट प्रिंट एवं PDF एक्सपोर्ट हेतु पूर्णतः अनुकूलित</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div class="form-card-actions">
-          <a href="${targetUrl}" class="btn-fill-online">✏️ ऑनलाइन भरें</a>
+          <a href="${targetUrl}" class="btn-fill-online">✏️ ऑनलाइन भरें व उपयोग करें</a>
           <div class="action-sub-buttons">
-            <a href="${targetUrl}&print=1" class="btn-direct-print" style="width: 100%; justify-content: center;">🖨️ डायरेक्ट प्रिंट</a>
+            <a href="${printUrl}" class="btn-direct-print" style="width: 100%; justify-content: center;">🖨️ डायरेक्ट प्रिंट</a>
           </div>
         </div>
       `;
@@ -1444,7 +1480,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function resetToNoDepartment() {
     activeDept = null;
-    deptCards.forEach(card => card.classList.remove('active'));
+    deptCards.forEach(card => {
+      card.classList.remove('active');
+      card.removeAttribute('aria-selected');
+    });
     if (searchInput) searchInput.value = '';
     filterForms();
     const deptSec = document.getElementById('departmentsSection');
@@ -1458,7 +1497,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const dept = card.getAttribute('data-dept') || card.getAttribute('data-role');
       if (dept) {
         if (searchInput) searchInput.value = '';
-        setActiveDepartment(dept, true);
+        if (activeDept === dept) {
+          resetToNoDepartment();
+        } else {
+          setActiveDepartment(dept, true);
+        }
       }
     });
   });
@@ -1546,6 +1589,30 @@ document.addEventListener('DOMContentLoaded', () => {
     updateDeptCounts();
     filterForms();
   });
+
+  // =========================================================================
+  // 5. Bookmarks Management
+  // =========================================================================
+  let savedBookmarks = [];
+  try {
+    savedBookmarks = JSON.parse(localStorage.getItem('sarkariBookmarks')) || [];
+  } catch(e) { savedBookmarks = []; }
+  const bookmarkButtons = document.querySelectorAll('.btn-star-bookmark');
+
+  function updateBookmarks() {
+    bookmarkButtons.forEach(btn => {
+      const id = btn.getAttribute('data-form-id');
+      if (savedBookmarks.includes(id)) {
+        btn.classList.add('bookmarked');
+        btn.textContent = '★';
+        btn.style.color = '#eab308';
+      } else {
+        btn.classList.remove('bookmarked');
+        btn.textContent = '☆';
+        btn.style.color = '';
+      }
+    });
+  }
 
   bookmarkButtons.forEach(btn => {
     btn.addEventListener('click', (e) => {

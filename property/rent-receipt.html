@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>House Rent Receipt (मकान किराया रसीद - HRA Exemption Form 12BB Compliant) | सरकारी फॉर्म सेवा</title>
+  <meta name="description" content="मकान किराया रसीद (House Rent Receipt) ऑनलाइन जनरेट करें और प्रिंट लें। आयकर छूट (HRA Claim Under Section 10(13A)) एवं Form 12BB हेतु मान्य रसीद प्रारूप।">
+  <meta name="keywords" content="house rent receipt format pdf, rent slip download, hra rent receipt income tax, makan kiraya rashid revenue stamp, form 12bb rent receipt">
+  <link rel="canonical" href="https://sarkari-forms-seva-555.web.app/property/rent-receipt.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../html2pdf.bundle.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e2e8f0;
+      color: #000000;
+      line-height: 1.35;
+      padding-top: 56px;
+      padding-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Fixed Application Toolbar */
+    .app-toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52px;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      gap: 10px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-nav-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+
+    .btn-nav-home:hover {
+      background: #334155;
+      color: #38bdf8;
+    }
+
+    .toolbar-badge {
+      background: #d97706;
+      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .toolbar-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .toolbar-title span {
+      font-size: 10.5px;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-tool-sample { background: #3b82f6; color: #ffffff; }
+    .btn-tool-sample:hover { background: #2563eb; }
+    .btn-tool-clear { background: #475569; color: #ffffff; }
+    .btn-tool-clear:hover { background: #334155; }
+    .btn-tool-pdf { background: #dc2626; color: #ffffff; }
+    .btn-tool-pdf:hover { background: #b91c1c; }
+    .btn-tool-print { background: #16a34a; color: #ffffff; font-weight: 700; }
+    .btn-tool-print:hover { background: #15803d; }
+
+    /* Printable Page Sheet */
+    .page-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      margin: 15px auto;
+      padding: 12mm 15mm;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      border: 1px solid #cbd5e1;
+      position: relative;
+      box-sizing: border-box;
+      color: #000;
+    }
+
+    /* Rent Receipt Card Container (Prints 2 or 3 receipts per A4 page) */
+    .receipt-slip {
+      border: 2px solid #0f172a;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 22px;
+      background: #ffffff;
+      position: relative;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      page-break-inside: avoid;
+    }
+
+    .slip-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .slip-title-box h2 {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .slip-title-box span {
+      font-size: 10px;
+      font-weight: 700;
+      color: #0369a1;
+      display: block;
+    }
+
+    .slip-meta-box {
+      text-align: right;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .slip-body {
+      font-size: 11px;
+      line-height: 1.8;
+      text-align: justify;
+    }
+
+    .slip-body input {
+      border: none;
+      border-bottom: 1px solid #000;
+      padding: 1px 4px;
+      font-weight: 700;
+      font-size: 11px;
+      outline: none;
+      background: transparent;
+      color: #000;
+    }
+
+    .slip-body input:focus {
+      background: #fef9c3;
+    }
+
+    .slip-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px dashed #94a3b8;
+    }
+
+    .landlord-info-box {
+      font-size: 10.5px;
+      line-height: 1.5;
+    }
+
+    .landlord-info-box strong {
+      color: #0f172a;
+    }
+
+    .revenue-stamp-box {
+      width: 90px;
+      height: 95px;
+      border: 1.5px dashed #b91c1c;
+      background: #fef2f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #991b1b;
+      position: relative;
+    }
+
+    .stamp-sign-overlay {
+      position: absolute;
+      bottom: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #000;
+      text-decoration: underline;
+    }
+
+    .cut-line {
+      text-align: center;
+      border-top: 1px dashed #64748b;
+      margin: 15px 0 20px 0;
+      position: relative;
+    }
+
+    .cut-line span {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      padding: 0 10px;
+      font-size: 10px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .app-toolbar, .no-print {
+        display: none !important;
+      }
+
+      .page-sheet {
+        margin: 0;
+        padding: 8mm 10mm;
+        border: none;
+        box-shadow: none;
+        width: 100%;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Fixed Application Toolbar -->
+  <header class="app-toolbar no-print">
+    <div class="toolbar-left">
+      <a href="../index.html" class="btn-nav-home">← मुख्य पोर्टल</a>
+      <span class="toolbar-badge">🧾 RENT RECEIPT</span>
+      <div class="toolbar-title">
+        House Rent Receipt (HRA Form 12BB)
+        <span>मकान किराया रसीद (आयकर छूट मान्य)</span>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn-tool btn-tool-sample" onclick="fillSampleData()">⚡ सैंपल डाटा भरें</button>
+      <button type="button" class="btn-tool btn-tool-clear" onclick="clearForm()">🧹 खाली करें</button>
+      <button type="button" class="btn-tool btn-tool-pdf" onclick="exportPDF()">📥 PDF डाउनलोड</button>
+      <button type="button" class="btn-tool btn-tool-print" onclick="window.print()">🖨️ प्रिंट करें</button>
+    </div>
+  </header>
+
+  <!-- Document Sheet -->
+  <main class="page-sheet" id="printableRentReceipts">
+
+    <!-- Slip 1: Month 1 -->
+    <div class="receipt-slip">
+      <div class="slip-top-row">
+        <div class="slip-title-box">
+          <h2>RENT RECEIPT / मकान किराया रसीद</h2>
+          <span>(Valid for Income Tax HRA Exemption u/s 10(13A) &amp; Form 12BB)</span>
+        </div>
+        <div class="slip-meta-box">
+          रसीद सं. (Receipt No.): <input type="text" id="rNo1" value="HRR/2026/01" style="width: 110px; font-weight: 800;"><br>
+          दिनांक (Date): <input type="text" id="rDate1" value="05/11/2026" style="width: 90px; text-align: center;">
+        </div>
+      </div>
+
+      <div class="slip-body">
+        यह प्रमाणित किया जाता है कि मुझे किरायेदार श्री/श्रीमती <input type="text" id="tName1" value="विकास वर्मा (Vikas Verma)" style="width: 220px;"> 
+        से परिसर: <input type="text" id="rAddr1" value="मकान नं. 452, द्वितीय तल, सेक्टर 15, फरीदाबाद, हरियाणा" style="width: 440px;"> 
+        के मासिक किराए के रूप में कुल राशि ₹ <input type="text" id="rAmt1" value="14,500/-" style="width: 80px; font-weight: 800;"> 
+        (शब्दों में: रुपये <input type="text" id="rWords1" value="चौदह हजार पांच सौ मात्र" style="width: 260px;">) 
+        माह <input type="text" id="rMonth1" value="October 2026 (अक्टूबर 2026)" style="width: 200px; font-weight: 800;"> हेतु 
+        माध्यम: <input type="text" id="rMode1" value="Online Bank Transfer / UPI Ref: 628910445" style="width: 260px;"> द्वारा सधन्यवाद प्राप्त हुए।
+      </div>
+
+      <div class="slip-footer-row">
+        <div class="landlord-info-box">
+          <strong>मकान मालिक का नाम:</strong> <input type="text" id="llName1" value="राजेश शर्मा (Rajesh Sharma)" style="width: 220px;"><br>
+          <strong>पैन सं. (Landlord PAN):</strong> <input type="text" id="llPan1" value="ABCPS1234F" style="width: 120px; font-weight: 800;"> (वार्षिक किराया ₹1 लाख से अधिक पर अनिवार्य)<br>
+          <strong>संपर्क / मोबाइल नं.:</strong> <input type="text" id="llMob1" value="9876543210" style="width: 120px;">
+        </div>
+        <div class="revenue-stamp-box">
+          यहाँ ₹1 का<br>रेवेन्यू स्टाम्प लगाएं<br>(Affix ₹1 Stamp)
+          <div class="stamp-sign-overlay">मकान मालिक के हस्ताक्षर</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cut-line no-print"><span>✂ कैंची से यहाँ से काटें (Cut Along Dotted Line)</span></div>
+
+    <!-- Slip 2: Month 2 -->
+    <div class="receipt-slip">
+      <div class="slip-top-row">
+        <div class="slip-title-box">
+          <h2>RENT RECEIPT / मकान किराया रसीद</h2>
+          <span>(Valid for Income Tax HRA Exemption u/s 10(13A) &amp; Form 12BB)</span>
+        </div>
+        <div class="slip-meta-box">
+          रसीद सं. (Receipt No.): <input type="text" id="rNo2" value="HRR/2026/02" style="width: 110px; font-weight: 800;"><br>
+          दिनांक (Date): <input type="text" id="rDate2" value="05/12/2026" style="width: 90px; text-align: center;">
+        </div>
+      </div>
+
+      <div class="slip-body">
+        यह प्रमाणित किया जाता है कि मुझे किरायेदार श्री/श्रीमती <input type="text" id="tName2" value="विकास वर्मा (Vikas Verma)" style="width: 220px;"> 
+        से परिसर: <input type="text" id="rAddr2" value="मकान नं. 452, द्वितीय तल, सेक्टर 15, फरीदाबाद, हरियाणा" style="width: 440px;"> 
+        के मासिक किराए के रूप में कुल राशि ₹ <input type="text" id="rAmt2" value="14,500/-" style="width: 80px; font-weight: 800;"> 
+        (शब्दों में: रुपये <input type="text" id="rWords2" value="चौदह हजार पांच सौ मात्र" style="width: 260px;">) 
+        माह <input type="text" id="rMonth2" value="November 2026 (नवंबर 2026)" style="width: 200px; font-weight: 800;"> हेतु 
+        माध्यम: <input type="text" id="rMode2" value="Online Bank Transfer / UPI Ref: 631024578" style="width: 260px;"> द्वारा सधन्यवाद प्राप्त हुए।
+      </div>
+
+      <div class="slip-footer-row">
+        <div class="landlord-info-box">
+          <strong>मकान मालिक का नाम:</strong> <input type="text" id="llName2" value="राजेश शर्मा (Rajesh Sharma)" style="width: 220px;"><br>
+          <strong>पैन सं. (Landlord PAN):</strong> <input type="text" id="llPan2" value="ABCPS1234F" style="width: 120px; font-weight: 800;"> (वार्षिक किराया ₹1 लाख से अधिक पर अनिवार्य)<br>
+          <strong>संपर्क / मोबाइल नं.:</strong> <input type="text" id="llMob2" value="9876543210" style="width: 120px;">
+        </div>
+        <div class="revenue-stamp-box">
+          यहाँ ₹1 का<br>रेवेन्यू स्टाम्प लगाएं<br>(Affix ₹1 Stamp)
+          <div class="stamp-sign-overlay">मकान मालिक के हस्ताक्षर</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cut-line no-print"><span>✂ कैंची से यहाँ से काटें (Cut Along Dotted Line)</span></div>
+
+    <!-- Slip 3: Month 3 -->
+    <div class="receipt-slip">
+      <div class="slip-top-row">
+        <div class="slip-title-box">
+          <h2>RENT RECEIPT / मकान किराया रसीद</h2>
+          <span>(Valid for Income Tax HRA Exemption u/s 10(13A) &amp; Form 12BB)</span>
+        </div>
+        <div class="slip-meta-box">
+          रसीद सं. (Receipt No.): <input type="text" id="rNo3" value="HRR/2026/03" style="width: 110px; font-weight: 800;"><br>
+          दिनांक (Date): <input type="text" id="rDate3" value="05/01/2027" style="width: 90px; text-align: center;">
+        </div>
+      </div>
+
+      <div class="slip-body">
+        यह प्रमाणित किया जाता है कि मुझे किरायेदार श्री/श्रीमती <input type="text" id="tName3" value="विकास वर्मा (Vikas Verma)" style="width: 220px;"> 
+        से परिसर: <input type="text" id="rAddr3" value="मकान नं. 452, द्वितीय तल, सेक्टर 15, फरीदाबाद, हरियाणा" style="width: 440px;"> 
+        के मासिक किराए के रूप में कुल राशि ₹ <input type="text" id="rAmt3" value="14,500/-" style="width: 80px; font-weight: 800;"> 
+        (शब्दों में: रुपये <input type="text" id="rWords3" value="चौदह हजार पांच सौ मात्र" style="width: 260px;">) 
+        माह <input type="text" id="rMonth3" value="December 2026 (दिसंबर 2026)" style="width: 200px; font-weight: 800;"> हेतु 
+        माध्यम: <input type="text" id="rMode3" value="Online Bank Transfer / UPI Ref: 634598120" style="width: 260px;"> द्वारा सधन्यवाद प्राप्त हुए।
+      </div>
+
+      <div class="slip-footer-row">
+        <div class="landlord-info-box">
+          <strong>मकान मालिक का नाम:</strong> <input type="text" id="llName3" value="राजेश शर्मा (Rajesh Sharma)" style="width: 220px;"><br>
+          <strong>पैन सं. (Landlord PAN):</strong> <input type="text" id="llPan3" value="ABCPS1234F" style="width: 120px; font-weight: 800;"> (वार्षिक किराया ₹1 लाख से अधिक पर अनिवार्य)<br>
+          <strong>संपर्क / मोबाइल नं.:</strong> <input type="text" id="llMob3" value="9876543210" style="width: 120px;">
+        </div>
+        <div class="revenue-stamp-box">
+          यहाँ ₹1 का<br>रेवेन्यू स्टाम्प लगाएं<br>(Affix ₹1 Stamp)
+          <div class="stamp-sign-overlay">मकान मालिक के हस्ताक्षर</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function fillSampleData() {
+      const data = {
+        tenant: "विकास वर्मा (Vikas Verma)",
+        addr: "मकान नं. 452, द्वितीय तल, सेक्टर 15, फरीदाबाद, हरियाणा",
+        amt: "14,500/-",
+        words: "चौदह हजार पांच सौ मात्र",
+        llName: "राजेश शर्मा (Rajesh Sharma)",
+        llPan: "ABCPS1234F",
+        llMob: "9876543210"
+      };
+
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('tName' + i).value = data.tenant;
+        document.getElementById('rAddr' + i).value = data.addr;
+        document.getElementById('rAmt' + i).value = data.amt;
+        document.getElementById('rWords' + i).value = data.words;
+        document.getElementById('llName' + i).value = data.llName;
+        document.getElementById('llPan' + i).value = data.llPan;
+        document.getElementById('llMob' + i).value = data.llMob;
+      }
+    }
+
+    function clearForm() {
+      if (!confirm('क्या आप फॉर्म के सभी फील्ड खाली करना चाहते हैं?')) return;
+      document.querySelectorAll('input').forEach(i => i.value = '');
+    }
+
+    function exportPDF() {
+      const el = document.getElementById('printableRentReceipts');
+      const opt = {
+        margin: [5, 5, 5, 5],
+        filename: 'House_Rent_Receipts_HRA.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(el).save();
+    }
+  </script>
+  <script src="../user-details.js"></script>
+</body>
+</html>

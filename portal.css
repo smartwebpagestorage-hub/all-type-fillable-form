@@ -94,8 +94,8 @@ body.portal-body {
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
-  flex-wrap: nowrap;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
+  flex-wrap: wrap;
 }
 
 .portal-brand {
@@ -221,6 +221,39 @@ body.dark-mode .nav-link.nav-link-omni:hover {
 }
 
 /* Right Nav Actions */
+.navbar-user-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.user-navbar-profile {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-heading);
+  background: rgba(2, 132, 199, 0.08);
+  border: 1px solid rgba(2, 132, 199, 0.25);
+  padding: 4px 10px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.btn-navbar-logout {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-navbar-logout:hover {
+  background: #fecaca;
+}
+
 .navbar-right-controls {
   display: flex;
   align-items: center;
@@ -2150,38 +2183,37 @@ body.dark-mode .user-navbar-profile {
 }
 
 /* ==========================================================================
-   Responsive
+   Responsive & Non-Overlapping Layout Rules
    ========================================================================== */
-@media screen and (max-width: 1200px) {
+@media screen and (max-width: 1260px) {
   .portal-navbar {
-    padding: 8px 14px;
-    gap: 8px;
+    padding: 8px 16px;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .portal-brand {
+    order: 1;
+  }
+  .navbar-right-controls {
+    order: 2;
   }
   .portal-nav-links {
-    max-width: 780px;
-    margin: 0 8px;
-    gap: 3px;
-    padding: 3px 4px;
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    margin: 6px 0 0 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 8px;
   }
   .nav-link {
-    padding: 5px 5px;
-    font-size: 11.5px;
-    gap: 2px;
-  }
-}
-
-@media screen and (max-width: 960px) and (min-width: 769px) {
-  .portal-brand-text span {
-    display: none;
-  }
-  .portal-nav-links {
-    margin: 0 4px;
-    gap: 2px;
-  }
-  .nav-link {
-    font-size: 11px;
-    padding: 4px 4px;
-    gap: 2px;
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 }
 
@@ -2209,10 +2241,28 @@ body.dark-mode .user-navbar-profile {
 
 @media screen and (max-width: 768px) {
   .portal-navbar {
-    padding: 8px 12px;
+    padding: 8px 10px;
+  }
+  .portal-brand-text h1 {
+    font-size: 15px;
+  }
+  .portal-brand-text span {
+    display: none;
   }
   .portal-nav-links {
-    display: none;
+    order: 3;
+    width: 100%;
+    margin: 6px 0 0 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    display: flex;
+    gap: 5px;
+    padding: 4px;
+  }
+  .nav-link {
+    font-size: 11.5px;
+    padding: 5px 10px;
+    flex-shrink: 0;
   }
   .hero-content h2.hero-main-title {
     font-size: 26px;
