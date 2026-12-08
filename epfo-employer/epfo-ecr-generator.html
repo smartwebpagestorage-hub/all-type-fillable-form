@@ -237,6 +237,8 @@
     </div>
     <div class="toolbar-actions">
       <button type="button" class="btn btn-secondary" id="btnSample">⚡ Sample Data</button>
+      <button type="button" class="btn btn-primary" id="btnSaveEcr">💾 Save ECR</button>
+      <button type="button" class="btn btn-outline" id="btnToggleSaved">📂 Saved ECRs (<span id="savedEcrCount">0</span>)</button>
       <button type="button" class="btn btn-outline" id="btnClear">🗑️ Clear All</button>
       <button type="button" class="btn btn-success" id="btnPrint">🖨️ Print Summary</button>
     </div>
@@ -291,6 +293,22 @@
       </div>
 
       <div id="errBanner" class="err-banner"></div>
+
+      <!-- Saved ECRs Manager Panel (for 10+ companies / monthly reuse) -->
+      <div id="savedEcrsPanel" class="no-print" style="display:none;background:#f8fafc;border:1.5px solid #93c5fd;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <strong style="font-size:13.5px;color:#0f172a;">📂 सुरक्षित ECR सूची (Saved ECR Profiles)</strong>
+            <span style="font-size:11.5px;color:#64748b;margin-left:6px;">अगले महीने बदलाव करके पुनः उपयोग करने के लिए Load या Next Month (+1M) पर क्लिक करें</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="ebtn ebtn-out" id="btnBackupEcrs" style="padding:5px 9px;font-size:11px;">📥 Backup JSON</button>
+            <button type="button" class="ebtn ebtn-out" id="btnRestoreEcrs" style="padding:5px 9px;font-size:11px;">📤 Restore JSON</button>
+            <input type="file" id="inpRestoreEcrs" accept=".json" style="display:none;">
+          </div>
+        </div>
+        <div id="savedEcrsList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;"></div>
+      </div>
 
       <!-- 11-Column EPFO ECR Table -->
       <div class="table-scroll">
@@ -650,6 +668,191 @@
       });
 
       document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      // =========================================================================
+      // Saved ECRs Manager (Save / Load / Clone for Next Month / Backup)
+      // =========================================================================
+      const ECR_STORE_KEY = 'sfs_saved_ecrs_v1';
+      let activeSavedId = null;
+
+      function getSavedEcrs() {
+        try { return JSON.parse(localStorage.getItem(ECR_STORE_KEY) || '[]'); } catch (e) { return []; }
+      }
+      function setSavedEcrs(list) {
+        try { localStorage.setItem(ECR_STORE_KEY, JSON.stringify(list || [])); } catch (e) {}
+        renderSavedEcrs();
+      }
+      function esc(s) {
+        return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+      function collectCurrentEcrRows() {
+        return Array.from(ecrBody.children).map(tr => ({
+          uan: tr.querySelector('.f-uan').value.trim(),
+          name: tr.querySelector('.f-name').value.trim(),
+          gross: num(tr.querySelector('.f-gross').value),
+          epfW: num(tr.querySelector('.f-epfw').value),
+          epsW: num(tr.querySelector('.f-epsw').value),
+          edliW: num(tr.querySelector('.f-edliw').value),
+          epfC: num(tr.querySelector('.f-epfc').value),
+          epsC: num(tr.querySelector('.f-epsc').value),
+          diff: num(tr.querySelector('.f-diff').value),
+          ncp: num(tr.querySelector('.f-ncp').value),
+          ref: num(tr.querySelector('.f-ref').value)
+        })).filter(r => r.uan || r.name || r.gross > 0);
+      }
+
+      function nextMonthStr(ym) {
+        if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym;
+        let [y, m] = ym.split('-').map(Number);
+        m++;
+        if (m > 12) { m = 1; y++; }
+        return y + '-' + String(m).padStart(2, '0');
+      }
+
+      function loadSavedEcrById(id, advanceMonth) {
+        const item = getSavedEcrs().find(x => x.id === id);
+        if (!item) return;
+        activeSavedId = advanceMonth ? null : item.id;
+        document.getElementById('estCode').value = item.estCode || '';
+        document.getElementById('estName').value = item.estName || '';
+        document.getElementById('wageMonth').value = advanceMonth ? nextMonthStr(item.wageMonth) : (item.wageMonth || '');
+        document.getElementById('epsCeiling').value = item.epsCeiling || '15000';
+        chkAutoCalc.checked = item.autoCalc !== false;
+
+        ecrBody.innerHTML = '';
+        if (item.rows && item.rows.length > 0) {
+          item.rows.forEach(r => addRow(r));
+        } else {
+          addRow();
+        }
+        updateTotals();
+        errBanner.style.display = 'none';
+        previewCard.style.display = 'none';
+        if (advanceMonth) {
+          alert(`⏭️ "${item.title}" को अगले महीने (${document.getElementById('wageMonth').value}) के लिए लोड किया गया है। बदलाव करके Save या Make ECR पर क्लिक करें।`);
+        }
+      }
+
+      function renderSavedEcrs() {
+        const list = getSavedEcrs();
+        const cntEl = document.getElementById('savedEcrCount');
+        if (cntEl) cntEl.textContent = list.length;
+        const container = document.getElementById('savedEcrsList');
+        if (!container) return;
+
+        if (list.length === 0) {
+          container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px;color:#64748b;font-size:12px;">📭 अभी कोई ECR सेव नहीं है। ऊपर <strong>💾 Save ECR</strong> दबाकर सेव करें।</div>';
+          return;
+        }
+
+        container.innerHTML = list.map(item => `
+          <div style="background:#fff;border:1px solid ${item.id === activeSavedId ? '#0284c7' : '#cbd5e1'};border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-weight:800;font-size:12.5px;color:#0f172a;">${esc(item.title)}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                Code: <strong>${esc(item.estCode || '—')}</strong> | माह: <strong>${esc(item.wageMonth || '—')}</strong> | सदस्य: <strong>${(item.rows || []).length}</strong>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="ebtn ebtn-pri btn-load-ecr" data-id="${esc(item.id)}" style="padding:4px 9px;font-size:11px;">📂 Load</button>
+              <button type="button" class="ebtn ebtn-war btn-nextm-ecr" data-id="${esc(item.id)}" style="padding:4px 9px;font-size:11px;" title="अगले महीने के लिए लोड करें">⏭️ Next Month</button>
+              <button type="button" class="ebtn ebtn-del btn-del-ecr" data-id="${esc(item.id)}" style="margin-left:auto;">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('.btn-load-ecr').forEach(b => b.onclick = () => loadSavedEcrById(b.dataset.id, false));
+        container.querySelectorAll('.btn-nextm-ecr').forEach(b => b.onclick = () => loadSavedEcrById(b.dataset.id, true));
+        container.querySelectorAll('.btn-del-ecr').forEach(b => b.onclick = () => {
+          if (!confirm('क्या आप इस सेव किए गए ECR को हटाना चाहते हैं?')) return;
+          if (activeSavedId === b.dataset.id) activeSavedId = null;
+          setSavedEcrs(getSavedEcrs().filter(x => x.id !== b.dataset.id));
+        });
+      }
+
+      document.getElementById('btnToggleSaved').addEventListener('click', () => {
+        const p = document.getElementById('savedEcrsPanel');
+        p.style.display = (p.style.display === 'none') ? 'block' : 'none';
+        renderSavedEcrs();
+      });
+
+      document.getElementById('btnSaveEcr').addEventListener('click', () => {
+        const rows = collectCurrentEcrRows();
+        if (rows.length === 0) {
+          alert('सेव करने के लिए कम से कम 1 कर्मचारी का विवरण भरें।');
+          return;
+        }
+        const estName = document.getElementById('estName').value.trim();
+        const estCode = document.getElementById('estCode').value.trim();
+        const wageMonth = document.getElementById('wageMonth').value.trim();
+        const defaultTitle = (estName || estCode || 'ECR') + (wageMonth ? ' (' + wageMonth + ')' : '');
+
+        const list = getSavedEcrs();
+        const existingIdx = activeSavedId ? list.findIndex(x => x.id === activeSavedId) : -1;
+
+        let title = prompt('इस ECR को किस नाम से सेव करना चाहते हैं? (उदा. Company A - Dec 2026):', existingIdx >= 0 ? list[existingIdx].title : defaultTitle);
+        if (!title || !title.trim()) return;
+        title = title.trim();
+
+        const record = {
+          id: (existingIdx >= 0 && list[existingIdx].title === title) ? list[existingIdx].id : ('ecr_' + Date.now()),
+          title,
+          estCode,
+          estName,
+          wageMonth,
+          epsCeiling: document.getElementById('epsCeiling').value,
+          autoCalc: chkAutoCalc.checked,
+          rows,
+          updatedAt: new Date().toISOString()
+        };
+
+        const replaceIdx = list.findIndex(x => x.id === record.id);
+        if (replaceIdx >= 0) list[replaceIdx] = record;
+        else list.unshift(record);
+
+        activeSavedId = record.id;
+        setSavedEcrs(list);
+        document.getElementById('savedEcrsPanel').style.display = 'block';
+        alert(`✅ "${title}" सफलतापूर्वक सेव हो गया! अब आप इसे कभी भी Load या Next Month के लिए उपयोग कर सकते हैं।`);
+      });
+
+      document.getElementById('btnBackupEcrs').addEventListener('click', () => {
+        const list = getSavedEcrs();
+        if (list.length === 0) { alert('बैकअप के लिए कोई सेव्ड ECR नहीं है।'); return; }
+        downloadText(JSON.stringify(list, null, 2), 'EPFO_Saved_ECRs_Backup.json', 'application/json');
+      });
+
+      const inpRestore = document.getElementById('inpRestoreEcrs');
+      document.getElementById('btnRestoreEcrs').addEventListener('click', () => inpRestore.click());
+      inpRestore.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const arr = JSON.parse(ev.target.result);
+            if (!Array.isArray(arr)) throw new Error('Invalid JSON');
+            const cur = getSavedEcrs();
+            const ids = new Set(cur.map(x => x.id));
+            let added = 0;
+            arr.forEach(item => {
+              if (item && item.title && Array.isArray(item.rows)) {
+                if (!item.id || ids.has(item.id)) item.id = 'ecr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+                cur.push(item);
+                added++;
+              }
+            });
+            setSavedEcrs(cur);
+            alert(`✅ ${added} ECR प्रोफाइल सफलतापूर्वक रिस्टोर हो गए!`);
+          } catch (err) {
+            alert('JSON रिस्टोर करने में त्रुटि: ' + err.message);
+          }
+          e.target.value = '';
+        };
+        r.readAsText(f);
+      });
+
+      renderSavedEcrs();
 
       // Start with 3 empty rows
       addRow(); addRow(); addRow();
