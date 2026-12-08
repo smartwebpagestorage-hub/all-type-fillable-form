@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Withdrawn PF &amp; Rejoin — Deducted in Same A/C (EPFO Employer Letter)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portal.css">
+
+  <style id="dynamicPageSizeStyle">
+    @page {
+      size: A4 portrait;
+      margin: 9mm 11mm 9mm 11mm;
+    }
+  </style>
+
+  <style>
+    :root {
+      --pri: #0284c7;
+      --bdr: #cbd5e1;
+      --txt: #0f172a;
+      --bg: #f1f5f9;
+      --dot: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .printable-document-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 60px 16px;
+    }
+    .form-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 12mm 15mm 12mm 15mm;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      border-radius: 4px;
+      color: #000;
+      font-size: 12.2px;
+      line-height: 1.52;
+    }
+
+    /* Company Letterhead */
+    .letterhead-box {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .lh-est-name {
+      font-size: 18px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-align: center;
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px dotted #64748b;
+      outline: none;
+      background: rgba(2, 132, 199, 0.03);
+      padding: 2px 6px;
+      font-family: inherit;
+      color: #0f172a;
+    }
+    .lh-est-addr {
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      width: 100%;
+      border: none;
+      border-bottom: 1px dotted #94a3b8;
+      outline: none;
+      background: rgba(2, 132, 199, 0.03);
+      padding: 2px 6px;
+      margin-top: 4px;
+      font-family: inherit;
+      color: #334155;
+    }
+    .lh-est-code-row {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ref-date-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .recipient-block {
+      margin-bottom: 10px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .recipient-block .office-details {
+      margin-left: 24px;
+    }
+
+    .subject-line {
+      margin: 10px 0;
+      font-weight: 700;
+      text-align: justify;
+      line-height: 1.55;
+    }
+
+    .salutation {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .form-paragraph {
+      text-align: justify;
+      margin-bottom: 8px;
+      line-height: 1.55;
+    }
+
+    .points-list {
+      margin: 6px 0 10px 20px;
+      line-height: 1.6;
+    }
+    .points-list li {
+      margin-bottom: 4px;
+      text-align: justify;
+    }
+
+    .section-heading {
+      font-weight: 700;
+      text-decoration: underline;
+      margin: 10px 0 6px 0;
+    }
+
+    .fill-field {
+      border: none;
+      border-bottom: 1.5px dotted var(--dot);
+      outline: none;
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 600;
+      color: #0b132b;
+      background: rgba(2, 132, 199, 0.04);
+      padding: 0 4px;
+      min-width: 110px;
+      display: inline-block;
+      vertical-align: baseline;
+      box-sizing: content-box;
+    }
+    .fill-field:focus {
+      border-bottom: 2px solid var(--pri);
+      background: #f0f9ff;
+    }
+    .fill-field::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+      font-style: italic;
+      font-size: 11px;
+    }
+
+    .signature-section {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .sign-left {
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .sign-right {
+      text-align: left;
+      min-width: 260px;
+      line-height: 1.65;
+    }
+    .sign-auth-title {
+      font-weight: 700;
+      margin-top: 22px;
+      margin-bottom: 4px;
+    }
+
+    @media print {
+      body { background: #fff !important; padding-top: 0 !important; }
+      .no-print, .app-toolbar { display: none !important; }
+      .printable-document-area { padding: 0 !important; }
+      .form-sheet {
+        width: 100% !important;
+        min-height: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .fill-field, .lh-est-name, .lh-est-addr {
+        background: transparent !important;
+        border-bottom-color: #000 !important;
+      }
+      .lh-est-name, .lh-est-addr {
+        border-bottom: none !important;
+      }
+      *:not(input):not(textarea):not(select) { color: #000 !important; }
+      input, textarea, select { color: #000 !important; }
+      input::placeholder, textarea::placeholder {
+        color: transparent !important;
+        -webkit-text-fill-color: transparent !important;
+        opacity: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="size-a4">
+
+  <header class="app-toolbar no-print">
+    <div class="toolbar-brand">
+      <a href="../index.html" class="btn-nav-home" title="Go to Home Page Portal">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Home
+      </a>
+    </div>
+
+    <div class="toolbar-actions">
+      <div class="paper-size-switcher">
+        <span class="switcher-label">Page Size:</span>
+        <div class="size-btn-group">
+          <button type="button" class="btn-size-toggle active" id="btnSizeA4" data-size="a4">A4</button>
+          <button type="button" class="btn-size-toggle" id="btnSizeLegal" data-size="legal">Legal</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-secondary" id="btnSampleData">
+        <span class="btn-text-full">⚡ Fill Sample Data</span>
+        <span class="btn-text-short">Sample</span>
+      </button>
+      <button type="button" class="btn btn-outline" id="btnClearForm">
+        <span class="btn-text-full">🗑️ Clear Blank Form</span>
+        <span class="btn-text-short">Clear</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btnSavePdf">
+        <span class="btn-text-full">📄 Save as PDF</span>
+        <span class="btn-text-short">PDF</span>
+      </button>
+      <button type="button" class="btn btn-success" id="btnPrint">
+        <span class="btn-text-full">🖨️ Print Form</span>
+        <span class="btn-text-short">Print</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="printable-document-area" id="printableFormArea">
+    <article class="form-sheet" id="sheet1">
+      <!-- Company Letterhead -->
+      <div class="letterhead-box">
+        <input type="text" class="lh-est-name" id="estName" placeholder="M/S ________________________________________________ (ESTABLISHMENT NAME)">
+        <input type="text" class="lh-est-addr" id="estAddress" placeholder="[Complete Address of Establishment]">
+        <div class="lh-est-code-row">
+          Establishment Code: <input type="text" class="fill-field" id="estCode" placeholder="e.g. HR/FBD/0050112" style="min-width: 170px;">
+        </div>
+      </div>
+
+      <!-- Ref & Date -->
+      <div class="ref-date-row">
+        <div>Ref. No.: <input type="text" class="fill-field" id="refNo" placeholder="________________" style="min-width: 150px;"></div>
+        <div>Date: <input type="text" class="fill-field" id="letterDate" placeholder="DD.MM.YYYY" style="min-width: 120px;"></div>
+      </div>
+
+      <!-- To Block -->
+      <div class="recipient-block">
+        <div>To,</div>
+        <div class="office-details">
+          <div>The Regional Provident Fund Commissioner,</div>
+          <div>Employees' Provident Fund Organisation,</div>
+          <div>Regional Office, <input type="text" class="fill-field" id="roLocation" value="Faridabad, Haryana" style="min-width: 180px;">.</div>
+        </div>
+      </div>
+
+      <!-- Subject -->
+      <div class="subject-line">
+        Subject: Request for correction of Date of Exit, updation of NCP days and acceptance of physical Form-19 and Form-10C claims in respect of Shri/Smt.
+        <input type="text" class="fill-field" id="memberName" placeholder="Member Full Name" style="min-width: 180px;">,
+        Member ID
+        <input type="text" class="fill-field" id="memberId" placeholder="22-Digit Member ID (e.g. HRFBD...)" style="min-width: 215px;">.
+      </div>
+
+      <div class="salutation">Respected Sir/Madam,</div>
+
+      <div class="form-paragraph">
+        It is submitted that Shri/Smt.
+        <input type="text" class="fill-field" id="memberName2" placeholder="Member Full Name" style="min-width: 170px;">,
+        S/o / W/o / D/o Shri
+        <input type="text" class="fill-field" id="fatherName" placeholder="Father / Husband Name" style="min-width: 170px;">,
+        UAN
+        <input type="text" class="fill-field" id="uanNo" placeholder="12-Digit UAN" maxlength="12" style="min-width: 130px;">,
+        was initially employed with our establishment,
+        <input type="text" class="fill-field" id="estNameBody" placeholder="M/s Establishment Name" style="min-width: 190px;">,
+        and his/her details are as under:
+      </div>
+
+      <ol class="points-list">
+        <li>Date of Joining: <input type="text" class="fill-field" id="doj" placeholder="DD.MM.YYYY" style="min-width: 130px;">.</li>
+        <li>Previous Date of Exit as appearing in Member Ledger: <input type="text" class="fill-field" id="prevDoe" placeholder="DD.MM.YYYY" style="min-width: 130px;">.</li>
+        <li>The member withdrew his/her PF and Pension accumulations on <input type="text" class="fill-field" id="withdrawDate" placeholder="DD.MM.YYYY" style="min-width: 130px;">.</li>
+        <li>The member was subsequently re-employed in our establishment w.e.f. <input type="text" class="fill-field" id="rejoinDate" placeholder="DD.MM.YYYY" style="min-width: 130px;">.</li>
+        <li>However, due to inadvertence, the PF contributions pertaining to his/her subsequent employment were deposited against the same Member ID (<input type="text" class="fill-field" id="memberId2" placeholder="Same Member ID" style="min-width: 190px;">) instead of creating/using a separate Member ID for the subsequent period.</li>
+        <li>The subsequent employment has since been discontinued, and the member's actual Date of Exit is <input type="text" class="fill-field" id="actualDoe" placeholder="DD.MM.YYYY" style="min-width: 130px;">.</li>
+      </ol>
+
+      <div class="form-paragraph">
+        It is further submitted that the member is presently not working in any establishment and is unable to submit his/her online Form-19 and Form-10C claims due to the discrepancy in his/her service particulars and the Member ID records available in the EPFO system.
+      </div>
+
+      <div class="form-paragraph">In view of the above facts, you are requested to kindly:</div>
+
+      <ol class="points-list">
+        <li>Correct/update the Date of Exit in the EPFO records to <input type="text" class="fill-field" id="actualDoe2" placeholder="DD.MM.YYYY" style="min-width: 130px;">, after verification of the relevant establishment records.</li>
+        <li>Incorporate the intervening Non-Contributory Period (NCP days) between the two spells of employment, i.e. from <input type="text" class="fill-field" id="ncpFrom" placeholder="DD.MM.YYYY" style="min-width: 125px;"> to <input type="text" class="fill-field" id="ncpTo" placeholder="DD.MM.YYYY" style="min-width: 125px;">, subject to verification and adjustment as per the actual service records.</li>
+        <li>Make the necessary corrections in the service history and Member ID records so that the subsequent service period is properly reflected.</li>
+        <li>Permit the member to submit his/her physical Form-19 and Form-10C claims and accept the same for settlement, since the member is presently not employed and is unable to submit the claims through the online portal.</li>
+      </ol>
+
+      <div class="form-paragraph">
+        We are enclosing the Joint Declaration duly signed by the employer and the member, along with supporting documents, for your kind consideration and necessary action.
+      </div>
+
+      <div class="section-heading">Undertaking and Responsibility of Establishment</div>
+
+      <div class="form-paragraph">
+        It is hereby declared that the particulars furnished in this letter and the accompanying Joint Declaration have been verified with the available records of the establishment. The establishment shall be responsible for the correctness and authenticity of the information, service particulars, NCP days and supporting documents furnished by it.
+      </div>
+
+      <div class="form-paragraph">
+        In case any incorrect information, wrong payment, excess payment or fraudulent claim arises on account of incorrect particulars or documents furnished by the establishment, the establishment shall take responsibility for the same and shall be liable for the consequences as per applicable provisions of law. The establishment shall also extend all necessary cooperation to EPFO for verification and recovery of any excess or wrongful payment, wherever applicable.
+      </div>
+
+      <div class="form-paragraph">
+        You are, therefore, requested to kindly consider the genuine difficulty being faced by the member and pass necessary directions for correction of the records and settlement of his/her physical claims.
+      </div>
+
+      <div class="form-paragraph">Thanking you,</div>
+
+      <div class="signature-section">
+        <div class="sign-left">
+          <div>Yours faithfully,</div>
+          <div style="margin-top: 6px; font-weight: 700;">For <input type="text" class="fill-field" id="estNameSign" placeholder="M/s Establishment Name" style="min-width: 220px;"></div>
+          <div style="margin-top: 28px; font-size: 11.5px;">(Seal of Establishment)</div>
+        </div>
+        <div class="sign-right">
+          <div class="sign-auth-title">Authorized Signatory</div>
+          <div>Name: <input type="text" class="fill-field" id="signName" placeholder="____________________" style="min-width: 185px;"></div>
+          <div>Designation: <input type="text" class="fill-field" id="signDesig" placeholder="________________" style="min-width: 165px;"></div>
+          <div>Mobile No.: <input type="text" class="fill-field" id="signMobile" placeholder="________________" maxlength="10" style="min-width: 165px;"></div>
+          <div>Date: <input type="text" class="fill-field" id="signDate" placeholder="DD.MM.YYYY" style="min-width: 185px;"></div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../portal.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function adjustWidth(input) {
+        if (!input || input.classList.contains('lh-est-name') || input.classList.contains('lh-est-addr')) return;
+        const val = input.value || input.placeholder || '';
+        const len = Math.max(val.length, 6);
+        input.style.width = Math.max(105, (len + 2) * 7.4) + 'px';
+      }
+
+      document.querySelectorAll('.fill-field').forEach(inp => {
+        adjustWidth(inp);
+        inp.addEventListener('input', () => adjustWidth(inp));
+      });
+
+      const syncPairs = [
+        { src: 'estName', targets: ['estNameBody', 'estNameSign'] },
+        { src: 'memberName', targets: ['memberName2'] },
+        { src: 'memberId', targets: ['memberId2'] },
+        { src: 'actualDoe', targets: ['actualDoe2'] },
+        { src: 'letterDate', targets: ['signDate'] }
+      ];
+
+      syncPairs.forEach(pair => {
+        const s = document.getElementById(pair.src);
+        if (!s) return;
+        s.addEventListener('input', () => {
+          pair.targets.forEach(tId => {
+            const t = document.getElementById(tId);
+            if (t) { t.value = s.value; adjustWidth(t); }
+          });
+        });
+      });
+
+      // Paper Size Toggle
+      const btnA4 = document.getElementById('btnSizeA4');
+      const btnLegal = document.getElementById('btnSizeLegal');
+      const dynStyle = document.getElementById('dynamicPageSizeStyle');
+
+      function setSize(sz) {
+        if (sz === 'legal') {
+          btnLegal.classList.add('active'); btnA4.classList.remove('active');
+          dynStyle.innerHTML = '@page { size: legal portrait; margin: 10mm 12mm 10mm 12mm; }';
+          document.getElementById('sheet1').style.minHeight = '355.6mm';
+        } else {
+          btnA4.classList.add('active'); btnLegal.classList.remove('active');
+          dynStyle.innerHTML = '@page { size: A4 portrait; margin: 9mm 11mm 9mm 11mm; }';
+          document.getElementById('sheet1').style.minHeight = '297mm';
+        }
+      }
+      btnA4.addEventListener('click', () => setSize('a4'));
+      btnLegal.addEventListener('click', () => setSize('legal'));
+
+      // Fill Sample Data (from user's provided draft)
+      document.getElementById('btnSampleData').addEventListener('click', () => {
+        document.getElementById('estName').value = 'M/S V. S. INTERNATIONAL';
+        document.getElementById('estAddress').value = 'Plot No. 45, Industrial Area, Faridabad, Haryana - 121001';
+        document.getElementById('estCode').value = 'HRFBD0050112000';
+        document.getElementById('refNo').value = 'VSI/EPFO/2026/01';
+        document.getElementById('letterDate').value = new Date().toISOString().slice(0, 10).split('-').reverse().join('.');
+        document.getElementById('roLocation').value = 'Faridabad, Haryana';
+        document.getElementById('memberName').value = 'Sunil Kumar';
+        document.getElementById('memberId').value = 'HRFBD00501120000000022';
+        document.getElementById('fatherName').value = 'Satyaveer Singh';
+        document.getElementById('uanNo').value = '100370454640';
+        document.getElementById('doj').value = '10.04.2012';
+        document.getElementById('prevDoe').value = '28.02.2018';
+        document.getElementById('withdrawDate').value = '23.07.2018';
+        document.getElementById('rejoinDate').value = '01.11.2019';
+        document.getElementById('actualDoe').value = '01.04.2026';
+        document.getElementById('ncpFrom').value = '01.03.2018';
+        document.getElementById('ncpTo').value = '31.10.2019';
+        document.getElementById('signName').value = 'Authorized Officer';
+        document.getElementById('signDesig').value = 'HR Manager / Director';
+        document.getElementById('signMobile').value = '9810000000';
+
+        syncPairs.forEach(pair => {
+          const s = document.getElementById(pair.src);
+          if (s) s.dispatchEvent(new Event('input'));
+        });
+        document.querySelectorAll('.fill-field').forEach(adjustWidth);
+      });
+
+      // Clear Blank Form
+      document.getElementById('btnClearForm').addEventListener('click', () => {
+        if (!confirm('क्या आप पूरे पत्र को रिक्त (Blank) करना चाहते हैं?')) return;
+        document.getElementById('estName').value = '';
+        document.getElementById('estAddress').value = '';
+        document.querySelectorAll('.fill-field').forEach(inp => {
+          if (inp.id !== 'roLocation') inp.value = '';
+          adjustWidth(inp);
+        });
+      });
+
+      // Save as PDF
+      document.getElementById('btnSavePdf').addEventListener('click', function () {
+        const nm = document.getElementById('memberName').value.trim() || 'Member';
+        const area = document.getElementById('printableFormArea');
+        const opt = {
+          margin: [8, 10, 8, 10],
+          filename: `Withdrawn_PF_Rejoin_Same_AC_${nm.replace(/\s+/g, '_')}.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollX: 0, scrollY: 0 },
+          jsPDF: { unit: 'mm', format: btnLegal.classList.contains('active') ? 'legal' : 'a4', orientation: 'portrait' }
+        };
+        const btn = this, orig = btn.innerHTML;
+        btn.disabled = true; btn.innerHTML = 'Generating PDF...';
+        html2pdf().set(opt).from(area).save().finally(() => {
+          btn.disabled = false; btn.innerHTML = orig;
+        });
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+    })();
+  </script>
+  <script src="../user-details.js"></script>
+  <script src="../letter-print-adjuster.js" defer></script>
+</body>
+</html>
