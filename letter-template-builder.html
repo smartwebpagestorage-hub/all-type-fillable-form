@@ -269,6 +269,8 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
     <button class="inb dt" id="iDateF"><span class="ibibc">📆</span><span class="iblbl">Date Field<br><span style="color:#fff8;font-weight:400;font-size:8px">(तिथि)</span></span></button>
     <button class="inb sig" id="iSig"><span class="ibibc">✍️</span><span class="iblbl">Signature<br><span style="color:#fff8;font-weight:400;font-size:8px">(हस्ताक्षर)</span></span></button>
     <button class="inb tbl" id="iTable"><span class="ibibc">⊞</span><span class="iblbl">Table<br><span style="color:#fff8;font-weight:400;font-size:8px">(तालिका)</span></span></button>
+    <button class="inb br" id="iHR"><span class="ibibc">──</span><span class="iblbl">Full Line<br><span style="color:#fff8;font-weight:400;font-size:8px">(सीधी लाइन)</span></span></button>
+    <button class="inb fld" id="iToggleLH"><span class="ibibc">🏛️</span><span class="iblbl">Logo/Header<br><span style="color:#fff8;font-weight:400;font-size:8px">(लोगो हेडर)</span></span></button>
   </div>
   <div class="sbsec">📏 Blank Width</div>
   <div class="bsr">
@@ -361,8 +363,15 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
   <!-- Canvas -->
   <div class="ecanvas" id="eCanvas">
     <div class="psheet a4" id="pSheet">
+      <!-- Blank Canvas Header Prompt (Screen only, shown when Letterhead is hidden) -->
+      <div id="blankLhPrompt" class="no-print" style="display:none;margin-bottom:10px;padding:7px 12px;border:1.5px dashed #3b82f6;border-radius:6px;background:#eff6ff;color:#1e40af;font-size:11.5px;align-items:center;justify-content:space-between;gap:8px;">
+        <span>🖼️ क्या आप इस Blank Canvas पर <strong>दोनों तरफ लोगो, ऑफिस विवरण व नीचे लाइन</strong> जोड़ना चाहते हैं?</span>
+        <button type="button" id="btnShowLHFromBlank" style="background:#2563eb;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">+ लोगो / हेडर जोड़ें</button>
+      </div>
+
       <!-- Letterhead -->
-      <div id="docLH">
+      <div id="docLH" style="position:relative;">
+        <button type="button" id="btnHideLH" class="no-print" title="हेडर/लोगो छुपाएं" style="display:none;position:absolute;top:-6px;right:-6px;z-index:5;background:#ef4444;color:#fff;border:none;border-radius:999px;width:20px;height:20px;font-size:11px;font-weight:700;cursor:pointer;line-height:1;">✕</button>
         <div class="lhwrap" id="lhWrap">
           <div class="lhrow">
             <!-- LEFT LOGO -->
@@ -827,6 +836,8 @@ function updateDocLayout(){
   const t = ($('docType') ? $('docType').value : 'noting') || 'noting';
   notingWrap.style.background = '';
   notingWrap.style.borderColor = '';
+  if ($('blankLhPrompt')) $('blankLhPrompt').style.display = 'none';
+  if ($('btnHideLH')) $('btnHideLH').style.display = 'none';
 
   if (t === 'noting') {
     notingWrap.className = 'notingb noting-theme';
@@ -869,9 +880,19 @@ function updateDocLayout(){
     // blank
     notingWrap.className = 'blank-theme';
     notingHdr.style.display = 'none';
-    docLH.style.display = 'none';
-    lhMeta.style.display = 'none';
-    lhSub.style.display = 'none';
+    if (window._blankShowLH) {
+      docLH.style.display = '';
+      lhMeta.style.display = 'none';
+      lhSub.style.display = 'none';
+      if ($('blankLhPrompt')) $('blankLhPrompt').style.display = 'none';
+      if ($('btnHideLH')) $('btnHideLH').style.display = 'inline-block';
+    } else {
+      docLH.style.display = 'none';
+      lhMeta.style.display = 'none';
+      lhSub.style.display = 'none';
+      if ($('blankLhPrompt')) $('blankLhPrompt').style.display = 'flex';
+      if ($('btnHideLH')) $('btnHideLH').style.display = 'none';
+    }
   }
 }
 
@@ -1129,6 +1150,7 @@ function loadTpl(id, forceScope = null) {
 
   const docTypeVal = t.dt || t.docMode || 'noting';
   if ($('docType')) $('docType').value = docTypeVal;
+  window._blankShowLH = !!(t.leftLogo || t.rightLogo || (docTypeVal === 'blank' && (t.offHi || t.offEn)));
   updateDocLayout();
   setPage(t.pgSz || 'a4');
 
@@ -1729,6 +1751,32 @@ function init() {
     };
   }
   if ($('iTable')) $('iTable').onclick = () => { saveSel(); openM('mTable'); };
+  if ($('iHR')) $('iHR').onclick = () => { insHTML('<hr style="border:none;border-top:1.5px solid #1e293b;margin:10px 0;">'); toast('── Full line inserted', 'ok'); };
+  if ($('iToggleLH')) {
+    $('iToggleLH').onclick = () => {
+      const t = ($('docType') ? $('docType').value : 'noting') || 'noting';
+      if (t === 'blank') {
+        window._blankShowLH = !window._blankShowLH;
+        updateDocLayout();
+      } else {
+        docLH.style.display = (docLH.style.display === 'none') ? '' : 'none';
+      }
+      toast(docLH.style.display === 'none' ? 'हेडर/लोगो छुपाया गया' : '🏛️ लोगो व ऑफिस हेडर चालू है', 'ok');
+    };
+  }
+  if ($('btnShowLHFromBlank')) {
+    $('btnShowLHFromBlank').onclick = () => {
+      window._blankShowLH = true;
+      updateDocLayout();
+      toast('🏛️ दोनों तरफ लोगो व ऑफिस हेडर चालू किया गया', 'ok');
+    };
+  }
+  if ($('btnHideLH')) {
+    $('btnHideLH').onclick = () => {
+      window._blankShowLH = false;
+      updateDocLayout();
+    };
+  }
 
   // Modals & keys
   document.querySelectorAll('.mbd').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeAll(); }));
