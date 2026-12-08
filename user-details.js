@@ -738,6 +738,7 @@ const UserDetailsHub = (function() {
     // 👥 Multi-Role (Member & Employer Joint Forms)
     'epfo-joint-declaration': ['member', 'employer'],
     'onroll-family-form': ['member', 'employer'],
+    'epfo-family-description-certificate': ['employer'],
 
     // 👨‍💼 Member Forms (EPFO सदस्य / कर्मचारी)
     'epfo-form-31-advance': ['member'],

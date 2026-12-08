@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPFO Family Description Certificate — Form 2 Not Filed / Non-Death (परिवार विवरण प्रमाणपत्र)</title>
+
+  <!-- Google Fonts: Inter & Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- html2pdf.js for direct PDF export -->
+  <script src="../html2pdf.bundle.min.js"></script>
+
+  <link rel="stylesheet" href="../styles.css">
+  <!-- Shared Portal Navigation & Toolbar Styles -->
+  <link rel="stylesheet" href="../portal.css">
+
+  <!-- Dynamic Print Page Size (A4 / Legal) -->
+  <style id="dynamicPageSizeStyle">
+    @page {
+      size: A4 portrait;
+      margin: 10mm 12mm 10mm 12mm;
+    }
+  </style>
+
+  <style>
+    :root {
+      --primary-color: #0284c7;
+      --primary-hover: #0369a1;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --bg-page: #f1f5f9;
+      --paper-bg: #ffffff;
+      --line-dotted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Print Paper Container */
+    .printable-document-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 60px 16px;
+      gap: 20px;
+    }
+
+    /* A4 Paper Sheet Representation */
+    .form-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 16mm 18mm 16mm 18mm;
+      background: var(--paper-bg);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+      border-radius: 4px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #000;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    /* Sheet Header Tag (Screen only) */
+    .sheet-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      width: fit-content;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Office Destination (To block) */
+    .recipient-block {
+      margin-bottom: 16px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .recipient-block .to-label {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .recipient-block .office-details {
+      margin-left: 28px;
+    }
+
+    /* Subject line */
+    .subject-line {
+      margin: 14px 0 16px 0;
+      font-weight: 700;
+      text-align: justify;
+      line-height: 1.75;
+    }
+
+    /* Salutation */
+    .salutation {
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* Body Paragraphs */
+    .form-paragraph {
+      text-align: justify;
+      margin-bottom: 14px;
+      line-height: 1.9;
+      font-size: 13.5px;
+    }
+
+    /* Auto-adjusting dotted underline input fields */
+    .fill-field {
+      border: none;
+      border-bottom: 1.5px dotted var(--line-dotted);
+      outline: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #0b132b;
+      background: rgba(2, 132, 199, 0.03);
+      padding: 1px 4px 0px 4px;
+      min-width: 80px;
+      display: inline-block;
+      vertical-align: baseline;
+      transition: all 0.15s ease-in-out;
+      box-sizing: content-box;
+    }
+
+    .fill-field:hover {
+      background: rgba(2, 132, 199, 0.08);
+      border-bottom-color: var(--primary-color);
+    }
+
+    .fill-field:focus {
+      border-bottom: 2px solid var(--primary-color);
+      background: #f0f9ff;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .fill-field::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+      font-style: italic;
+      font-size: 12px;
+    }
+
+    /* Editable Prefix fields */
+    .pf-code-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+      vertical-align: baseline;
+    }
+
+    .prefix-field {
+      font-weight: 700 !important;
+      color: #000 !important;
+      text-align: center;
+      padding: 1px 2px !important;
+      min-width: 58px;
+      width: 72px;
+      letter-spacing: 0.5px;
+      background: #f8fafc;
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* Family Table */
+    .table-section {
+      margin: 14px 0 18px 0;
+    }
+
+    .beneficiary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+    }
+
+    .beneficiary-table th,
+    .beneficiary-table td {
+      border: 1px solid #1e293b;
+      padding: 5px 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .beneficiary-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .beneficiary-table td input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      padding: 3px 2px;
+    }
+    .beneficiary-table td input:focus {
+      background: #e0f2fe;
+      border-radius: 2px;
+    }
+
+    .beneficiary-table td.col-name input,
+    .beneficiary-table td.col-relation input {
+      text-align: left;
+    }
+
+    .beneficiary-table .col-sn { width: 38px; font-weight: 700; }
+    .beneficiary-table .col-name { width: 26%; }
+    .beneficiary-table .col-relation { width: 18%; }
+    .beneficiary-table .col-dob { width: 14%; }
+    .beneficiary-table .col-aadhar { width: 18%; }
+    .beneficiary-table .col-eligible { width: 16%; }
+    .beneficiary-table .col-action { width: 34px; }
+
+    /* Delete row button inside table */
+    .btn-del-row {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #ef4444;
+      border-radius: 4px;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .btn-del-row:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    /* Add Row Button Container */
+    .add-row-container {
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+
+    .btn-add-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f0fdf4;
+      border: 1px dashed #22c55e;
+      color: #15803d;
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-add-row:hover {
+      background: #dcfce7;
+      border-style: solid;
+      color: #166534;
+      transform: translateY(-1px);
+    }
+
+    /* Signature & Stamp Section */
+    .signature-container {
+      margin-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 10px;
+    }
+
+    .sign-left {
+      line-height: 1.8;
+    }
+
+    .sign-right {
+      text-align: right;
+      line-height: 1.5;
+      min-width: 240px;
+    }
+
+    .sign-seal-box {
+      margin-top: 32px;
+      border-top: 1px solid #94a3b8;
+      padding-top: 4px;
+      font-weight: 700;
+      text-align: right;
+    }
+    .sign-seal-sub {
+      font-size: 11.5px;
+      color: #475569;
+    }
+
+    /* Info Banner */
+    .info-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 210mm;
+      width: 100%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .info-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    /* Print & PDF Export Rules */
+    @media print {
+      body {
+        padding-top: 0 !important;
+        background: #fff !important;
+      }
+      .no-print,
+      .app-toolbar,
+      .info-banner,
+      .sheet-badge,
+      .add-row-container,
+      .col-action,
+      .btn-del-row {
+        display: none !important;
+      }
+      .printable-document-area {
+        padding: 0 !important;
+        gap: 0 !important;
+      }
+      .form-sheet {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .fill-field {
+        background: transparent !important;
+        border-bottom: 1px dotted #000 !important;
+      }
+      .prefix-field {
+        border-bottom: none !important;
+        font-weight: 700 !important;
+        padding: 0 !important;
+      }
+      .beneficiary-table th {
+        background: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* === UNIVERSAL PRINT BLACK === */
+      *:not(input):not(textarea):not(select) { color: #000000 !important; }
+      input, textarea, select { color: #000000 !important; }
+      input::placeholder, textarea::placeholder,
+      input::-webkit-input-placeholder, textarea::-webkit-input-placeholder,
+      input::-moz-placeholder, textarea::-moz-placeholder,
+      input:-ms-input-placeholder, textarea:-ms-input-placeholder {
+        color: transparent !important;
+        -webkit-text-fill-color: transparent !important;
+        opacity: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="size-a4">
+
+  <!-- Top Application Action Bar -->
+  <header class="app-toolbar no-print">
+    <div class="toolbar-brand">
+      <a href="../index.html" class="btn-nav-home" title="Go to Home Page Portal">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Home
+      </a>
+    </div>
+
+    <div class="toolbar-actions">
+      <!-- Paper Size Selector (A4 / Legal) -->
+      <div class="paper-size-switcher" title="Select paper size for print & PDF (A4 / Legal)">
+        <span class="switcher-label">Page Size:</span>
+        <div class="size-btn-group">
+          <button type="button" class="btn-size-toggle active" id="btnSizeA4" data-size="a4">A4</button>
+          <button type="button" class="btn-size-toggle" id="btnSizeLegal" data-size="legal">Legal</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-secondary" id="btnSampleData" title="Fill sample data to test the layout">
+        <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z"/></svg>
+        <span class="btn-text-full">Fill Sample Data</span>
+        <span class="btn-text-short">Sample</span>
+      </button>
+
+      <button type="button" class="btn btn-outline" id="btnClearForm" title="Clear all fields to start blank">
+        <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5"/></svg>
+        <span class="btn-text-full">Clear Blank Form</span>
+        <span class="btn-text-short">Clear</span>
+      </button>
+
+      <button type="button" class="btn btn-primary" id="btnSavePdf" title="Save document directly as PDF file">
+        <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>
+        <span class="btn-text-full">Save as PDF</span>
+        <span class="btn-text-short">PDF</span>
+      </button>
+
+      <button type="button" class="btn btn-success" id="btnPrint" title="Print document or Save as PDF via browser print dialog">
+        <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1"/><path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1"/></svg>
+        <span class="btn-text-full">Print Form</span>
+        <span class="btn-text-short">Print</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="printable-document-area" id="printableFormArea">
+
+    <!-- Info Banner (Screen Only) -->
+    <div class="info-banner no-print">
+      <div class="info-banner-text">
+        <svg width="18" height="18" fill="#1d4ed8" viewBox="0 0 16 16"><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/></svg>
+        <span><strong>Non-Death / Form-2 Not Filed Case:</strong> यह प्रारूप उन जीवित/सेवानिवृत्त/कार्यमुक्त कर्मचारियों के पारिवारिक विवरण हेतु है जिनका <strong>Form-2 (Nomination)</strong> जमा नहीं हुआ है (बिना मृत्यु प्रकरण)।</span>
+      </div>
+      <span style="font-size: 11px; background:#dbeafe; padding:3px 8px; border-radius:4px; font-weight:700;">1 A4 SHEET</span>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- Family Description Certificate (Non-Death / Form-2 Not Filed)             -->
+    <!-- ========================================================================= -->
+    <article class="form-sheet" id="sheet1">
+      <div class="sheet-content">
+        <div class="sheet-badge no-print">
+          <span>Family Description Certificate (Non-Death / Form-2 Not Filed)</span>
+        </div>
+
+        <!-- Recipient Address (To block) -->
+        <div class="recipient-block">
+          <span class="to-label">To,</span>
+          <div class="office-details">
+            <div>The Regional Provident Fund Commissioner</div>
+            <div>Regional Office, <input type="text" class="fill-field" id="fd_officeLocation" value="Sector-15A, Faridabad" style="width: 170px;" title="Regional Office Location"></div>
+          </div>
+        </div>
+
+        <!-- Subject Line -->
+        <div class="subject-line">
+          Sub:- Family description in respect of Sh./Smt.
+          <input type="text" class="fill-field" id="fd_memberName" placeholder="कर्मचारी का पूरा नाम (Member Full Name)" style="width: 230px;">
+          bearing P.F. Code No.
+          <span class="pf-code-wrap"><input type="text" class="fill-field prefix-field uppercase" id="fd_pfPrefix" value="HR/FBD/" style="width: 72px;" title="कार्यालय कोड / Office Prefix"><input type="text" class="fill-field" id="fd_pfCode" placeholder="PF Code / Member ID" style="width: 140px;"></span>
+        </div>
+
+        <!-- Salutation -->
+        <div class="salutation">Sir,</div>
+
+        <!-- Paragraph 1 -->
+        <div class="form-paragraph">
+          This is to certify that Sh./Smt.
+          <input type="text" class="fill-field" id="fd_memberName2" placeholder="Member Full Name" style="width: 200px;">
+          S/o / W/o / D/o
+          <input type="text" class="fill-field" id="fd_fatherName" placeholder="Father / Husband Name" style="width: 200px;">
+          bearing P.F. Code No.
+          <span class="pf-code-wrap"><input type="text" class="fill-field prefix-field uppercase" id="fd_pfPrefix2" value="HR/FBD/" style="width: 72px;" title="कार्यालय कोड / Office Prefix"><input type="text" class="fill-field" id="fd_pfCode2" placeholder="PF Code" style="width: 120px;"></span>
+          (UAN: <input type="text" class="fill-field" id="fd_uan" placeholder="12 Digit UAN" maxlength="12" style="width: 115px;">)
+          had worked from
+          <input type="text" class="fill-field" id="fd_dateFrom" placeholder="DD/MM/YYYY" style="width: 110px;">
+          to
+          <input type="text" class="fill-field" id="fd_dateTo" placeholder="DD/MM/YYYY" style="width: 110px;">
+          in our establishment M/s-
+          <input type="text" class="fill-field" id="fd_establishmentName" placeholder="प्रतिष्ठान / कंपनी का नाम (Establishment Name)" style="width: 250px;">
+          having P.F. Code No.
+          <span class="pf-code-wrap"><input type="text" class="fill-field prefix-field uppercase" id="fd_estPfPrefix" value="HR/FBD-" style="width: 72px;" title="Establishment PF Prefix"><input type="text" class="fill-field" id="fd_estPfCode" placeholder="Est. PF Code" style="width: 110px;"></span>
+          as per our office record. Since Form-2 (Nomination &amp; Declaration Form) was not submitted by the member, the details of his/her family members as per office record are as below:
+        </div>
+
+        <!-- Table Section -->
+        <div class="table-section">
+          <table class="beneficiary-table" id="tableFamily">
+            <thead>
+              <tr>
+                <th class="col-sn">S.No.</th>
+                <th class="col-name">Name of Family Member</th>
+                <th class="col-relation">Relation with Member</th>
+                <th class="col-dob">DOB</th>
+                <th class="col-aadhar">Aadhaar No.</th>
+                <th class="col-eligible">Remarks / Eligibility</th>
+                <th class="col-action no-print">हटाएं</th>
+              </tr>
+            </thead>
+            <tbody id="tableFamilyBody">
+              <tr>
+                <td class="col-sn">1</td>
+                <td class="col-name"><input type="text" class="ben-name" placeholder="Family Member Name"></td>
+                <td class="col-relation"><input type="text" class="ben-relation" placeholder="e.g. Wife / Husband"></td>
+                <td class="col-dob"><input type="text" class="ben-dob" placeholder="DD/MM/YYYY"></td>
+                <td class="col-aadhar"><input type="text" class="ben-aadhar" placeholder="12 Digit Aadhaar" maxlength="14"></td>
+                <td class="col-eligible"><input type="text" class="ben-eligible" placeholder="Remarks" value="Form 10D / Family"></td>
+                <td class="col-action no-print"><button type="button" class="btn-del-row" title="Delete Row" onclick="removeRow(this)">×</button></td>
+              </tr>
+              <tr>
+                <td class="col-sn">2</td>
+                <td class="col-name"><input type="text" class="ben-name" placeholder="Family Member Name"></td>
+                <td class="col-relation"><input type="text" class="ben-relation" placeholder="e.g. Son / Daughter"></td>
+                <td class="col-dob"><input type="text" class="ben-dob" placeholder="DD/MM/YYYY"></td>
+                <td class="col-aadhar"><input type="text" class="ben-aadhar" placeholder="12 Digit Aadhaar" maxlength="14"></td>
+                <td class="col-eligible"><input type="text" class="ben-eligible" placeholder="Remarks" value="Form 10D / Family"></td>
+                <td class="col-action no-print"><button type="button" class="btn-del-row" title="Delete Row" onclick="removeRow(this)">×</button></td>
+              </tr>
+              <tr>
+                <td class="col-sn">3</td>
+                <td class="col-name"><input type="text" class="ben-name" placeholder="Family Member Name"></td>
+                <td class="col-relation"><input type="text" class="ben-relation" placeholder="e.g. Daughter / Mother"></td>
+                <td class="col-dob"><input type="text" class="ben-dob" placeholder="DD/MM/YYYY"></td>
+                <td class="col-aadhar"><input type="text" class="ben-aadhar" placeholder="12 Digit Aadhaar" maxlength="14"></td>
+                <td class="col-eligible"><input type="text" class="ben-eligible" placeholder="Remarks" value="Form 10D / Family"></td>
+                <td class="col-action no-print"><button type="button" class="btn-del-row" title="Delete Row" onclick="removeRow(this)">×</button></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Add Row Button Below Last Row -->
+          <div class="add-row-container no-print">
+            <button type="button" class="btn-add-row" onclick="addFamilyRow()">
+              <svg width="13" height="13" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
+              <span>+ पंक्ति जोड़ें / Add Family Member Row</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Paragraph 2 -->
+        <div class="form-paragraph">
+          It is certified that the above-mentioned member Sh./Smt.
+          <input type="text" class="fill-field" id="fd_memberName3" placeholder="Member Name" style="width: 190px;">
+          has not died in service and the above family details are true and verified as per establishment records (submitted in absence of Form-2 for EPFO record updation / Pension / Form-10D). You are hereby requested to process the case as per above details and establishment will be responsible if any discrepancy or erroneous payment occurs in this regard.
+        </div>
+      </div>
+
+      <!-- Signature & Seal Section -->
+      <div class="signature-container">
+        <div class="sign-left">
+          <div><strong>Date:</strong> <input type="text" class="fill-field" id="fd_formDate" placeholder="DD/MM/YYYY" style="width: 110px;"></div>
+          <div><strong>Place:</strong> <input type="text" class="fill-field" id="fd_formPlace" value="Faridabad" style="width: 120px;"></div>
+        </div>
+        <div class="sign-right">
+          <div><strong>For</strong> <input type="text" class="fill-field" id="fd_signEstName" placeholder="Establishment / Employer Name" style="width: 220px;"></div>
+          <div class="sign-seal-box">
+            <div>Authorized Signatory</div>
+            <div class="sign-seal-sub">(Seal &amp; Signature of Employer)</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Portal Script -->
+  <script src="../portal.js"></script>
+
+  <!-- Form Interactions and Auto-Sync Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      function adjustWidth(input) {
+        if (!input) return;
+        const val = input.value || input.placeholder || '';
+        const len = Math.max(val.length, 3);
+        if (input.classList.contains('prefix-field')) {
+          input.style.width = Math.max(60, (len + 1.5) * 8.5) + 'px';
+        } else {
+          input.style.width = Math.max(80, (len + 2) * 8.5) + 'px';
+        }
+      }
+
+      function initFieldAutoWidth() {
+        document.querySelectorAll('.fill-field').forEach(input => {
+          adjustWidth(input);
+          input.addEventListener('input', () => adjustWidth(input));
+        });
+      }
+
+      // Paper Size Toggle (A4 / Legal)
+      const btnSizeA4 = document.getElementById('btnSizeA4');
+      const btnSizeLegal = document.getElementById('btnSizeLegal');
+      const dynamicPageSizeStyle = document.getElementById('dynamicPageSizeStyle');
+
+      function setPaperSize(size) {
+        if (size === 'legal') {
+          document.body.classList.remove('size-a4');
+          document.body.classList.add('size-legal');
+          btnSizeLegal.classList.add('active');
+          btnSizeA4.classList.remove('active');
+          dynamicPageSizeStyle.innerHTML = '@page { size: legal portrait; margin: 12mm 15mm 12mm 15mm; }';
+          document.querySelectorAll('.form-sheet').forEach(sheet => { sheet.style.minHeight = '355.6mm'; });
+        } else {
+          document.body.classList.remove('size-legal');
+          document.body.classList.add('size-a4');
+          btnSizeA4.classList.add('active');
+          btnSizeLegal.classList.remove('active');
+          dynamicPageSizeStyle.innerHTML = '@page { size: A4 portrait; margin: 10mm 12mm 10mm 12mm; }';
+          document.querySelectorAll('.form-sheet').forEach(sheet => { sheet.style.minHeight = '297mm'; });
+        }
+      }
+
+      btnSizeA4.addEventListener('click', () => setPaperSize('a4'));
+      btnSizeLegal.addEventListener('click', () => setPaperSize('legal'));
+
+      // Real-Time Sync within the form
+      const syncMap = [
+        { src: 'fd_pfPrefix', targets: ['fd_pfPrefix2'] },
+        { src: 'fd_memberName', targets: ['fd_memberName2', 'fd_memberName3'] },
+        { src: 'fd_pfCode', targets: ['fd_pfCode2'] },
+        { src: 'fd_establishmentName', targets: ['fd_signEstName'] }
+      ];
+
+      const pfPrefixEl = document.getElementById('fd_pfPrefix');
+      if (pfPrefixEl) {
+        pfPrefixEl.addEventListener('input', () => {
+          const clean = pfPrefixEl.value.trim().replace(/\/+$/, '');
+          const estVal = clean ? clean + '-' : '';
+          const estEl = document.getElementById('fd_estPfPrefix');
+          if (estEl) { estEl.value = estVal; adjustWidth(estEl); }
+        });
+      }
+
+      syncMap.forEach(rule => {
+        const srcEl = document.getElementById(rule.src);
+        if (srcEl) {
+          srcEl.addEventListener('input', () => {
+            rule.targets.forEach(tgtId => {
+              const tgtEl = document.getElementById(tgtId);
+              if (tgtEl) {
+                tgtEl.value = srcEl.value;
+                adjustWidth(tgtEl);
+              }
+            });
+          });
+        }
+      });
+
+      // Row Management
+      const tableFamilyBody = document.getElementById('tableFamilyBody');
+
+      window.addFamilyRow = function () {
+        addRowToTable(true);
+      };
+
+      function addRowToTable(focusNew) {
+        const rowCount = tableFamilyBody.children.length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="col-sn">${rowCount}</td>
+          <td class="col-name"><input type="text" class="ben-name" placeholder="Family Member Name"></td>
+          <td class="col-relation"><input type="text" class="ben-relation" placeholder="Relation"></td>
+          <td class="col-dob"><input type="text" class="ben-dob" placeholder="DD/MM/YYYY"></td>
+          <td class="col-aadhar"><input type="text" class="ben-aadhar" placeholder="12 Digit Aadhaar" maxlength="14"></td>
+          <td class="col-eligible"><input type="text" class="ben-eligible" placeholder="Remarks" value="Form 10D / Family"></td>
+          <td class="col-action no-print"><button type="button" class="btn-del-row" title="Delete Row" onclick="removeRow(this)">×</button></td>
+        `;
+        tableFamilyBody.appendChild(tr);
+        if (focusNew) {
+          const firstIn = tr.querySelector('input');
+          if (firstIn) firstIn.focus();
+        }
+      }
+
+      window.removeRow = function (btn) {
+        if (tableFamilyBody.children.length <= 1) {
+          alert('कम से कम एक पंक्ति (row) रहना आवश्यक है।');
+          return;
+        }
+        btn.closest('tr').remove();
+        Array.from(tableFamilyBody.children).forEach((r, idx) => {
+          r.querySelector('.col-sn').textContent = (idx + 1);
+        });
+      };
+
+      // Fill Sample Data
+      document.getElementById('btnSampleData').addEventListener('click', () => {
+        document.getElementById('fd_pfPrefix').value = 'HR/FBD/';
+        document.getElementById('fd_estPfPrefix').value = 'HR/FBD-';
+        document.getElementById('fd_memberName').value = 'Rajesh Kumar Sharma';
+        document.getElementById('fd_pfCode').value = '58426/214';
+        document.getElementById('fd_fatherName').value = 'Om Prakash Sharma';
+        document.getElementById('fd_uan').value = '100987654321';
+        document.getElementById('fd_dateFrom').value = '01/04/2012';
+        document.getElementById('fd_dateTo').value = '31/03/2025';
+        document.getElementById('fd_establishmentName').value = 'Apex Precision Engineering Pvt. Ltd.';
+        document.getElementById('fd_estPfCode').value = '58426';
+        document.getElementById('fd_officeLocation').value = 'Sector-15A, Faridabad';
+        document.getElementById('fd_formDate').value = new Date().toISOString().slice(0, 10).split('-').reverse().join('/');
+        document.getElementById('fd_formPlace').value = 'Faridabad';
+
+        syncMap.forEach(rule => {
+          const srcEl = document.getElementById(rule.src);
+          if (srcEl) srcEl.dispatchEvent(new Event('input'));
+        });
+
+        const sampleFamily = [
+          { name: 'Kavita Sharma', relation: 'Wife', dob: '12/05/1982', aadhar: '9845 2310 7712', eligible: 'Form 10D / Family' },
+          { name: 'Aarav Sharma', relation: 'Son', dob: '18/09/2008', aadhar: '7721 8934 1102', eligible: 'Form 10D / Family' },
+          { name: 'Ananya Sharma', relation: 'Daughter', dob: '04/02/2011', aadhar: '6612 4430 8919', eligible: 'Form 10D / Family' }
+        ];
+
+        while (tableFamilyBody.children.length < 3) addRowToTable(false);
+        while (tableFamilyBody.children.length > 3) tableFamilyBody.lastElementChild.remove();
+
+        sampleFamily.forEach((mem, idx) => {
+          const row = tableFamilyBody.children[idx];
+          if (row) {
+            row.querySelector('.ben-name').value = mem.name;
+            row.querySelector('.ben-relation').value = mem.relation;
+            row.querySelector('.ben-dob').value = mem.dob;
+            row.querySelector('.ben-aadhar').value = mem.aadhar;
+            row.querySelector('.ben-eligible').value = mem.eligible;
+          }
+        });
+
+        document.querySelectorAll('.fill-field').forEach(input => adjustWidth(input));
+      });
+
+      // Clear Blank Form
+      document.getElementById('btnClearForm').addEventListener('click', () => {
+        if (!confirm('क्या आप पूरे फॉर्म को रिक्त (Blank) करना चाहते हैं?')) return;
+
+        document.querySelectorAll('.fill-field').forEach(input => {
+          if (input.id !== 'fd_officeLocation' && input.id !== 'fd_formPlace' && !input.classList.contains('prefix-field')) {
+            input.value = '';
+          }
+          adjustWidth(input);
+        });
+
+        tableFamilyBody.querySelectorAll('input').forEach(input => {
+          if (input.classList.contains('ben-eligible')) {
+            input.value = 'Form 10D / Family';
+          } else {
+            input.value = '';
+          }
+        });
+      });
+
+      // Save as PDF
+      document.getElementById('btnSavePdf').addEventListener('click', function () {
+        const memberName = document.getElementById('fd_memberName').value.trim() || 'Family_Description';
+        const filename = `EPFO_Family_Description_Certificate_${memberName.replace(/\s+/g, '_')}.pdf`;
+        const area = document.getElementById('printableFormArea');
+
+        const opt = {
+          margin: [8, 10, 8, 10],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollX: 0, scrollY: 0 },
+          jsPDF: { unit: 'mm', format: document.body.classList.contains('size-legal') ? 'legal' : 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+
+        const btn = this;
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = 'Generating PDF...';
+        document.body.classList.add('exporting-pdf');
+
+        html2pdf().set(opt).from(area).save().then(() => {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }).catch(err => {
+          console.error(err);
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+          alert('PDF बनाने में समस्या आई, कृपया सीधे Print Form बटन पर क्लिक करके "Save as PDF" चुनें।');
+        }).finally(() => {
+          document.body.classList.remove('exporting-pdf');
+        });
+      });
+
+      // Print Form
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        window.print();
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initFieldAutoWidth();
+      });
+    })();
+  </script>
+  <script src="../user-details.js"></script>
+  <script src="../letter-print-adjuster.js" defer></script>
+</body>
+</html>
