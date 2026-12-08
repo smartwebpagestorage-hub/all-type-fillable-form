@@ -739,6 +739,7 @@ const UserDetailsHub = (function() {
     'epfo-joint-declaration': ['member', 'employer'],
     'onroll-family-form': ['member', 'employer'],
     'epfo-family-description-certificate': ['employer'],
+    'epfo-ecr-generator': ['employer'],
 
     // 👨‍💼 Member Forms (EPFO सदस्य / कर्मचारी)
     'epfo-form-31-advance': ['member'],

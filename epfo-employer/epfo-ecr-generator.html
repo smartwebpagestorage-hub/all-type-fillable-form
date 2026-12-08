@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPFO ECR 2.0 File Generator (#~#) & Excel Template Converter (नियोक्ता ECR टूल)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../portal.css">
+  <!-- SheetJS for .xlsx/.xls Excel Template Download & Import -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --pri: #0284c7;
+      --pri-dk: #0369a1;
+      --suc: #059669;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --bdr: #cbd5e1;
+      --txt: #0f172a;
+      --mut: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      line-height: 1.5;
+    }
+    .ecr-wrap {
+      max-width: 1320px;
+      margin: 20px auto 60px auto;
+      padding: 0 16px;
+    }
+    .ecr-card {
+      background: var(--card);
+      border: 1px solid var(--bdr);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .ecr-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .ecr-header h1 {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .ecr-header p {
+      font-size: 12.5px;
+      color: var(--mut);
+      margin-top: 2px;
+    }
+    .ecr-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .ecr-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .ecr-field input, .ecr-field select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--bdr);
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .ecr-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .ebtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .ebtn-pri { background: var(--pri); color: #fff; }
+    .ebtn-pri:hover { background: var(--pri-dk); }
+    .ebtn-suc { background: linear-gradient(135deg, #059669, #047857); color: #fff; box-shadow: 0 3px 10px rgba(5,150,105,0.28); }
+    .ebtn-suc:hover { filter: brightness(1.06); }
+    .ebtn-out { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+    .ebtn-out:hover { background: #f1f5f9; }
+    .ebtn-war { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .ebtn-war:hover { background: #fde68a; }
+    .ebtn-del { background: #fee2e2; color: #dc2626; border-color: #fecaca; padding: 4px 8px; font-size: 12px; }
+    .ebtn-del:hover { background: #dc2626; color: #fff; }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    table.ecr-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1120px;
+      font-size: 12px;
+    }
+    table.ecr-table th {
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 6px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 11px;
+      border-right: 1px solid #334155;
+      white-space: nowrap;
+    }
+    table.ecr-table td {
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      padding: 4px;
+      text-align: center;
+    }
+    table.ecr-table tr.row-err {
+      background: #fef2f2 !important;
+    }
+    table.ecr-table td input {
+      width: 100%;
+      padding: 5px 6px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: inherit;
+      text-align: right;
+      background: transparent;
+    }
+    table.ecr-table td input.txt-left { text-align: left; }
+    table.ecr-table td input.txt-ctr { text-align: center; }
+    table.ecr-table td input:focus {
+      outline: none;
+      border-color: var(--pri);
+      background: #f0f9ff;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .sum-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .sum-box span { display: block; font-size: 11px; color: var(--mut); font-weight: 600; }
+    .sum-box strong { font-size: 16px; color: #0f172a; font-weight: 800; }
+
+    .ecr-preview-box {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+    .err-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media print {
+      .no-print, .app-toolbar, .ecr-actions-bar, .col-act { display: none !important; }
+      .ecr-wrap { margin: 0; padding: 0; max-width: 100%; }
+      .ecr-card { box-shadow: none; border: none; padding: 0; }
+      table.ecr-table th { background: #e2e8f0 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Toolbar -->
+  <header class="app-toolbar no-print">
+    <div class="toolbar-brand">
+      <a href="../index.html" class="btn-nav-home" title="मुख्य पोर्टल पर जाएं">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Home
+      </a>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary" id="btnSample">⚡ Sample Data</button>
+      <button type="button" class="btn btn-outline" id="btnClear">🗑️ Clear All</button>
+      <button type="button" class="btn btn-success" id="btnPrint">🖨️ Print Summary</button>
+    </div>
+  </header>
+
+  <main class="ecr-wrap">
+    <div class="ecr-card">
+      <div class="ecr-header">
+        <div>
+          <h1>📊 EPFO ECR 2.0 Generator (<code>#~#</code> Text File &amp; Excel Importer)</h1>
+          <p>नियोक्ता द्वारा मासिक ECR तैयार करने हेतु: Excel टेम्पलेट डाउनलोड करें, या सीधे यहाँ एंट्री/इम्पोर्ट करें और <strong>1-क्लिक में <code>#~#</code> ECR Text File</strong> बनाएं।</p>
+        </div>
+        <span style="background:#dcfce7;color:#166534;padding:5px 10px;border-radius:6px;font-size:11.5px;font-weight:800;">EPFO 11-Column Format</span>
+      </div>
+
+      <!-- Establishment & Wage Month Metadata -->
+      <div class="ecr-controls-grid">
+        <div class="ecr-field">
+          <label>प्रतिष्ठान कोड (Establishment Code)</label>
+          <input type="text" id="estCode" placeholder="e.g. HRFBD0058426000" value="HRFBD0058426000">
+        </div>
+        <div class="ecr-field">
+          <label>प्रतिष्ठान नाम (Establishment Name)</label>
+          <input type="text" id="estName" placeholder="e.g. M/s Apex Precision Pvt. Ltd.">
+        </div>
+        <div class="ecr-field">
+          <label>वेतन माह (Wage Month)</label>
+          <input type="month" id="wageMonth">
+        </div>
+        <div class="ecr-field">
+          <label>EPS वेतन सीमा (Wage Ceiling ₹)</label>
+          <select id="epsCeiling">
+            <option value="15000" selected>₹15,000 (Standard Statutory Cap)</option>
+            <option value="0">₹0 (No EPS / Age 58+ / Exempted)</option>
+            <option value="9999999">Actual Wages (Higher Pension Opted)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="ecr-actions-bar no-print">
+        <button type="button" class="ebtn ebtn-out" id="btnDownloadTpl">📥 Download Excel Template (.xlsx)</button>
+        <button type="button" class="ebtn ebtn-pri" id="btnImportExcel">📤 Import Excel / CSV / ECR (.xlsx, .csv, .txt)</button>
+        <input type="file" id="inpExcelFile" accept=".xlsx,.xls,.csv,.txt" style="display:none;">
+        <button type="button" class="ebtn ebtn-war" id="btnAddRow">➕ Add Employee Row</button>
+        <label class="toggle-pill" title="Gross/EPF वेतन डालते ही 12%, 8.33% व Diff स्वतः गणना हो">
+          <input type="checkbox" id="chkAutoCalc" checked>
+          <span>🧮 Auto-Calculate (12% / 8.33%)</span>
+        </label>
+        <div style="flex:1;"></div>
+        <button type="button" class="ebtn ebtn-suc" id="btnMakeEcr">🚀 Make ECR to Upload (.txt)</button>
+      </div>
+
+      <div id="errBanner" class="err-banner"></div>
+
+      <!-- 11-Column EPFO ECR Table -->
+      <div class="table-scroll">
+        <table class="ecr-table" id="ecrTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>1. UAN (12 Digits)</th>
+              <th>2. Member Name</th>
+              <th>3. Gross Wages</th>
+              <th>4. EPF Wages</th>
+              <th>5. EPS Wages</th>
+              <th>6. EDLI Wages</th>
+              <th>7. EPF Contri (12%)</th>
+              <th>8. EPS Contri (8.33%)</th>
+              <th>9. EPF-EPS Diff</th>
+              <th>10. NCP Days (0-31)</th>
+              <th>11. Refund Adv.</th>
+              <th class="col-act">हटाएं</th>
+            </tr>
+          </thead>
+          <tbody id="ecrBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Totals Summary -->
+      <div class="summary-strip">
+        <div class="sum-box"><span>कुल सदस्य (Members)</span><strong id="sumMembers">0</strong></div>
+        <div class="sum-box"><span>Total Gross Wages</span><strong id="sumGross">₹0</strong></div>
+        <div class="sum-box"><span>Total EPF Wages</span><strong id="sumEpfW">₹0</strong></div>
+        <div class="sum-box"><span>EE Share (A/c 1)</span><strong id="sumEpfC">₹0</strong></div>
+        <div class="sum-box"><span>EPS Share (A/c 10)</span><strong id="sumEpsC">₹0</strong></div>
+        <div class="sum-box"><span>ER Diff (A/c 1)</span><strong id="sumDiff">₹0</strong></div>
+        <div class="sum-box" style="background:#ecfdf5;border-color:#86efac;"><span>कुल चालान राशि (Total)</span><strong id="sumTotal" style="color:#047857;">₹0</strong></div>
+      </div>
+    </div>
+
+    <!-- ECR Output Preview Card -->
+    <div class="ecr-card no-print" id="previewCard" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong style="font-size:14px;">📄 Generated EPFO ECR Text Preview (<code>#~#</code> Delimited)</strong>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="ebtn ebtn-out" id="btnCopyEcr">📋 Copy ECR Text</button>
+          <button type="button" class="ebtn ebtn-suc" id="btnDownloadEcrAgain">⬇️ Download .txt Again</button>
+        </div>
+      </div>
+      <div id="ecrPreview" class="ecr-preview-box"></div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ecrBody = document.getElementById('ecrBody');
+      const chkAutoCalc = document.getElementById('chkAutoCalc');
+      const epsCeilingEl = document.getElementById('epsCeiling');
+      const errBanner = document.getElementById('errBanner');
+      const previewCard = document.getElementById('previewCard');
+      const ecrPreview = document.getElementById('ecrPreview');
+      let lastGeneratedText = '';
+      let lastFilename = 'EPFO_ECR_Upload.txt';
+
+      // Default current month
+      const wm = document.getElementById('wageMonth');
+      if (wm && !wm.value) {
+        const d = new Date();
+        wm.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+
+      function num(v) {
+        const n = parseInt(String(v || '0').replace(/[^\d-]/g, ''), 10);
+        return isNaN(n) || n < 0 ? 0 : n;
+      }
+
+      function cleanName(s) {
+        return String(s || '').toUpperCase().replace(/[^A-Z0-9 .]/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      function addRow(data = {}) {
+        const idx = ecrBody.children.length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="col-sn" style="font-weight:700;">${idx}</td>
+          <td><input type="text" class="f-uan txt-ctr" maxlength="12" placeholder="100000000001" value="${data.uan || ''}"></td>
+          <td><input type="text" class="f-name txt-left" placeholder="MEMBER NAME" value="${data.name || ''}"></td>
+          <td><input type="number" class="f-gross" min="0" value="${data.gross ?? ''}" placeholder="0"></td>
+          <td><input type="number" class="f-epfw" min="0" value="${data.epfW ?? ''}" placeholder="0"></td>
+          <td><input type="number" class="f-epsw" min="0" value="${data.epsW ?? ''}" placeholder="0"></td>
+          <td><input type="number" class="f-edliw" min="0" value="${data.edliW ?? ''}" placeholder="0"></td>
+          <td><input type="number" class="f-epfc" min="0" value="${data.epfC ?? ''}" placeholder="0"></td>
+          <td><input type="number" class="f-epsc" min="0" value="${data.epsC ?? ''}" placeholder="0"></td>
+          <td><input type="number" class="f-diff" min="0" value="${data.diff ?? ''}" placeholder="0"></td>
+          <td><input type="number" class="f-ncp txt-ctr" min="0" max="31" value="${data.ncp ?? 0}"></td>
+          <td><input type="number" class="f-ref txt-ctr" min="0" value="${data.ref ?? 0}"></td>
+          <td class="col-act"><button type="button" class="ebtn ebtn-del" title="Remove Row">×</button></td>
+        `;
+        ecrBody.appendChild(tr);
+        attachRowEvents(tr);
+        updateTotals();
+      }
+
+      function autoCalcRow(tr, sourceClass) {
+        if (!chkAutoCalc.checked) return;
+        const grossEl = tr.querySelector('.f-gross');
+        const epfWEl = tr.querySelector('.f-epfw');
+        const epsWEl = tr.querySelector('.f-epsw');
+        const edliWEl = tr.querySelector('.f-edliw');
+        const epfCEl = tr.querySelector('.f-epfc');
+        const epsCEl = tr.querySelector('.f-epsc');
+        const diffEl = tr.querySelector('.f-diff');
+
+        const cap = num(epsCeilingEl.value);
+        let gross = num(grossEl.value);
+        let epfW = num(epfWEl.value);
+
+        if (sourceClass === 'f-gross') {
+          epfW = cap > 0 && cap < 9999999 ? Math.min(gross, cap) : gross;
+          epfWEl.value = epfW;
+        }
+        const epsW = cap === 0 ? 0 : (cap < 9999999 ? Math.min(epfW, cap) : epfW);
+        const edliW = Math.min(epfW, 15000);
+        const epfC = Math.round(epfW * 0.12);
+        const epsC = Math.round(epsW * 0.0833);
+        const diff = Math.max(0, epfC - epsC);
+
+        epsWEl.value = epsW;
+        edliWEl.value = edliW;
+        epfCEl.value = epfC;
+        epsCEl.value = epsC;
+        diffEl.value = diff;
+      }
+
+      function attachRowEvents(tr) {
+        tr.querySelector('.ebtn-del').onclick = () => {
+          if (ecrBody.children.length <= 1) {
+            alert('कम से कम 1 पंक्ति होना आवश्यक है।');
+            return;
+          }
+          tr.remove();
+          Array.from(ecrBody.children).forEach((r, i) => r.querySelector('.col-sn').textContent = i + 1);
+          updateTotals();
+        };
+
+        tr.querySelector('.f-gross').addEventListener('input', () => { autoCalcRow(tr, 'f-gross'); updateTotals(); });
+        tr.querySelector('.f-epfw').addEventListener('input', () => { autoCalcRow(tr, 'f-epfw'); updateTotals(); });
+        tr.querySelectorAll('input').forEach(inp => {
+          if (!inp.classList.contains('f-gross') && !inp.classList.contains('f-epfw')) {
+            inp.addEventListener('input', updateTotals);
+          }
+        });
+      }
+
+      function updateTotals() {
+        let m = 0, g = 0, ew = 0, ec = 0, pc = 0, df = 0;
+        Array.from(ecrBody.children).forEach(tr => {
+          const uan = tr.querySelector('.f-uan').value.trim();
+          const nm = tr.querySelector('.f-name').value.trim();
+          if (uan || nm) m++;
+          g += num(tr.querySelector('.f-gross').value);
+          ew += num(tr.querySelector('.f-epfw').value);
+          ec += num(tr.querySelector('.f-epfc').value);
+          pc += num(tr.querySelector('.f-epsc').value);
+          df += num(tr.querySelector('.f-diff').value);
+        });
+        document.getElementById('sumMembers').textContent = m;
+        document.getElementById('sumGross').textContent = '₹' + g.toLocaleString('en-IN');
+        document.getElementById('sumEpfW').textContent = '₹' + ew.toLocaleString('en-IN');
+        document.getElementById('sumEpfC').textContent = '₹' + ec.toLocaleString('en-IN');
+        document.getElementById('sumEpsC').textContent = '₹' + pc.toLocaleString('en-IN');
+        document.getElementById('sumDiff').textContent = '₹' + df.toLocaleString('en-IN');
+        document.getElementById('sumTotal').textContent = '₹' + (ec + pc + df).toLocaleString('en-IN');
+      }
+
+      // Download Excel Template (.xlsx) or CSV fallback
+      document.getElementById('btnDownloadTpl').addEventListener('click', () => {
+        const headers = [
+          'UAN', 'MEMBER_NAME', 'GROSS_WAGES', 'EPF_WAGES', 'EPS_WAGES',
+          'EDLI_WAGES', 'EPF_CONTRI_REMITTED', 'EPS_CONTRI_REMITTED',
+          'EPF_EPS_DIFF_REMITTED', 'NCP_DAYS', 'REFUND_OF_ADVANCES'
+        ];
+        const sample1 = ['100026389870', 'RAMESH CHOKIKAR', 18000, 15000, 15000, 15000, 1800, 1250, 550, 0, 0];
+        const sample2 = ['100987654321', 'SUNITA DEVI', 14000, 14000, 14000, 14000, 1680, 1166, 514, 2, 0];
+
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          const ws = XLSX.utils.aoa_to_sheet([headers, sample1, sample2]);
+          ws['!cols'] = [{wch:15},{wch:24},{wch:14},{wch:12},{wch:12},{wch:12},{wch:20},{wch:20},{wch:22},{wch:10},{wch:18}];
+          XLSX.utils.book_append_sheet(wb, ws, 'EPFO_ECR_Data');
+          XLSX.writeFile(wb, 'EPFO_ECR_Template.xlsx');
+        } else {
+          const csv = [headers, sample1, sample2].map(r => r.join(',')).join('\n');
+          downloadText(csv, 'EPFO_ECR_Template.csv', 'text/csv');
+        }
+      });
+
+      // Import Excel / CSV / ECR .txt
+      const inpExcel = document.getElementById('inpExcelFile');
+      document.getElementById('btnImportExcel').addEventListener('click', () => inpExcel.click());
+      inpExcel.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const ext = file.name.split('.').pop().toLowerCase();
+
+        if (ext === 'txt') {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const lines = ev.target.result.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            loadRowsFromMatrix(lines.map(l => l.split('#~#')));
+          };
+          reader.readAsText(file);
+        } else if (ext === 'csv') {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const lines = ev.target.result.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            loadRowsFromMatrix(lines.map(l => l.split(',').map(c => c.replace(/^"|"$/g, '').trim())));
+          };
+          reader.readAsText(file);
+        } else if (typeof XLSX !== 'undefined') {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const wb = XLSX.read(ev.target.result, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            loadRowsFromMatrix(matrix);
+          };
+          reader.readAsArrayBuffer(file);
+        } else {
+          alert('Excel (.xlsx) इम्पोर्ट के लिए इंटरनेट आवश्यक है, या कृपया .csv / .txt फाइल अपलोड करें।');
+        }
+        e.target.value = '';
+      });
+
+      function loadRowsFromMatrix(matrix) {
+        if (!matrix || matrix.length === 0) return;
+        ecrBody.innerHTML = '';
+        let imported = 0;
+        matrix.forEach((row, idx) => {
+          if (!row || row.length < 2) return;
+          const firstCell = String(row[0] || '').trim().toUpperCase();
+          if (idx === 0 && (firstCell === 'UAN' || firstCell.includes('UAN'))) return; // skip header row
+          if (!firstCell && !String(row[1] || '').trim()) return;
+          addRow({
+            uan: String(row[0] || '').replace(/\D/g, '').slice(0, 12),
+            name: cleanName(row[1]),
+            gross: num(row[2]),
+            epfW: num(row[3]),
+            epsW: num(row[4]),
+            edliW: num(row[5]),
+            epfC: num(row[6]),
+            epsC: num(row[7]),
+            diff: num(row[8]),
+            ncp: num(row[9]),
+            ref: num(row[10])
+          });
+          imported++;
+        });
+        if (imported === 0) addRow();
+        updateTotals();
+        alert(`✅ ${imported} कर्मचारी रिकॉर्ड सफलतापूर्वक इम्पोर्ट हो गए!`);
+      }
+
+      // Validate & Make #~# ECR File
+      document.getElementById('btnMakeEcr').addEventListener('click', () => {
+        errBanner.style.display = 'none';
+        const errors = [];
+        const seenUan = new Set();
+        const ecrLines = [];
+
+        Array.from(ecrBody.children).forEach((tr, idx) => {
+          tr.classList.remove('row-err');
+          const rowNum = idx + 1;
+          const uan = tr.querySelector('.f-uan').value.replace(/\D/g, '');
+          const name = cleanName(tr.querySelector('.f-name').value);
+          const gross = num(tr.querySelector('.f-gross').value);
+          const epfW = num(tr.querySelector('.f-epfw').value);
+          const epsW = num(tr.querySelector('.f-epsw').value);
+          const edliW = num(tr.querySelector('.f-edliw').value);
+          const epfC = num(tr.querySelector('.f-epfc').value);
+          const epsC = num(tr.querySelector('.f-epsc').value);
+          const diff = num(tr.querySelector('.f-diff').value);
+          const ncp = num(tr.querySelector('.f-ncp').value);
+          const ref = num(tr.querySelector('.f-ref').value);
+
+          if (!uan && !name && gross === 0) return; // skip completely empty trailing rows
+
+          const rowErrs = [];
+          if (!/^\d{12}$/.test(uan)) rowErrs.push('UAN 12 अंकों का होना चाहिए');
+          if (seenUan.has(uan)) rowErrs.push('डुप्लिकेट UAN (' + uan + ')');
+          seenUan.add(uan);
+          if (!name) rowErrs.push('Member Name खाली है');
+          if (epfW > gross) rowErrs.push('EPF Wages, Gross Wages से अधिक नहीं हो सकता');
+          if (epsW > epfW) rowErrs.push('EPS Wages, EPF Wages से अधिक नहीं हो सकता');
+          if (ncp < 0 || ncp > 31) rowErrs.push('NCP Days 0 से 31 के बीच होना चाहिए');
+
+          if (rowErrs.length > 0) {
+            tr.classList.add('row-err');
+            errors.push(`Row ${rowNum}: ${rowErrs.join(', ')}`);
+          } else {
+            ecrLines.push([uan, name, gross, epfW, epsW, edliW, epfC, epsC, diff, ncp, ref].join('#~#'));
+          }
+        });
+
+        if (errors.length > 0) {
+          errBanner.innerHTML = '<strong>⚠️ ECR सत्यापन त्रुटियाँ (कृपया सुधारें):</strong><br>' + errors.join('<br>');
+          errBanner.style.display = 'block';
+          return;
+        }
+        if (ecrLines.length === 0) {
+          alert('कृपया कम से कम 1 कर्मचारी का विवरण भरें।');
+          return;
+        }
+
+        lastGeneratedText = ecrLines.join('\r\n');
+        const est = (document.getElementById('estCode').value || 'EPFO').replace(/[^A-Za-z0-9]/g, '');
+        const month = (document.getElementById('wageMonth').value || 'ECR').replace('-', '');
+        lastFilename = `ECR_${est}_${month}.txt`;
+
+        ecrPreview.textContent = lastGeneratedText;
+        previewCard.style.display = 'block';
+        downloadText(lastGeneratedText, lastFilename, 'text/plain;charset=utf-8');
+      });
+
+      function downloadText(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btnCopyEcr').addEventListener('click', () => {
+        if (!lastGeneratedText) return;
+        navigator.clipboard.writeText(lastGeneratedText).then(() => alert('✅ ECR Text कॉपी हो गया!'));
+      });
+      document.getElementById('btnDownloadEcrAgain').addEventListener('click', () => {
+        if (lastGeneratedText) downloadText(lastGeneratedText, lastFilename, 'text/plain;charset=utf-8');
+      });
+
+      document.getElementById('btnAddRow').addEventListener('click', () => addRow());
+      document.getElementById('btnClear').addEventListener('click', () => {
+        if (!confirm('क्या आप सभी पंक्तियाँ खाली करना चाहते हैं?')) return;
+        ecrBody.innerHTML = '';
+        errBanner.style.display = 'none';
+        previewCard.style.display = 'none';
+        addRow();
+      });
+
+      document.getElementById('btnSample').addEventListener('click', () => {
+        document.getElementById('estName').value = 'Apex Precision Engineering Pvt. Ltd.';
+        ecrBody.innerHTML = '';
+        addRow({ uan: '100026389870', name: 'RAMESH CHOKIKAR', gross: 22000, epfW: 15000, epsW: 15000, edliW: 15000, epfC: 1800, epsC: 1250, diff: 550, ncp: 0, ref: 0 });
+        addRow({ uan: '100987654321', name: 'SUNITA DEVI', gross: 14500, epfW: 14500, epsW: 14500, edliW: 14500, epfC: 1740, epsC: 1208, diff: 532, ncp: 1, ref: 0 });
+        addRow({ uan: '101122334455', name: 'ROHIT KUMAR', gross: 12000, epfW: 12000, epsW: 12000, edliW: 12000, epfC: 1440, epsC: 1000, diff: 440, ncp: 0, ref: 0 });
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      // Start with 3 empty rows
+      addRow(); addRow(); addRow();
+    })();
+  </script>
+  <script src="../user-details.js"></script>
+</body>
+</html>
