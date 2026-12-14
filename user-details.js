@@ -600,6 +600,7 @@ const UserDetailsHub = (function() {
         totalLogins: 10
       };
       setActiveUser(adminUser);
+      syncUserCloudFromFirestore();
       return { success: true, user: adminUser, message: '👑 एडमिन प्रमाणीकरण सफल रहा! (Admin Login Successful)' };
     }
 
@@ -637,6 +638,7 @@ const UserDetailsHub = (function() {
     saveAllUsers(stored);
 
     setActiveUser(user);
+    syncUserCloudFromFirestore();
     try {
       localStorage.setItem(STORAGE_KEY_LAST_EMAIL, user.email);
     } catch (e) {}
@@ -2108,10 +2110,172 @@ const UserDetailsHub = (function() {
   function saveAutoFillProfile(profileObj) {
     try {
       localStorage.setItem('sfs_autofill_profile_v1', JSON.stringify(profileObj || {}));
+      saveUserCloudField('autoFillProfile', profileObj || {});
       return true;
     } catch (e) {
       return false;
     }
+  }
+
+  // =========================================================================
+  // User-Wise Cloud Sync (Firestore: user_cloud_data/{userKey})
+  // Syncs Auto-Fill Profile, Saved ECRs, Private Letter Drafts, and Form Drafts
+  // =========================================================================
+  function getUserCloudKey() {
+    const active = getActiveUser();
+    if (!active) return null;
+    const raw = (active.email || active.mobile || active.id || '').toString().trim().toLowerCase();
+    if (!raw) return null;
+    return raw.replace(/[^a-z0-9_.-]/g, '_');
+  }
+
+  function mergeById(localArr, cloudArr) {
+    const map = new Map();
+    (Array.isArray(cloudArr) ? cloudArr : []).forEach(item => {
+      if (item && item.id) map.set(item.id, item);
+    });
+    (Array.isArray(localArr) ? localArr : []).forEach(item => {
+      if (item && item.id && !map.has(item.id)) map.set(item.id, item);
+    });
+    return Array.from(map.values());
+  }
+
+  async function saveUserCloudField(fieldName, value) {
+    const key = getUserCloudKey();
+    if (!key) return false;
+    try {
+      const db = await ensureFirebaseLoaded();
+      if (!db) return false;
+      await db.collection('user_cloud_data').doc(key).set({
+        [fieldName]: value,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      return true;
+    } catch (e) {
+      console.warn('Cloud save skipped:', e);
+      return false;
+    }
+  }
+
+  async function syncUserCloudFromFirestore() {
+    const key = getUserCloudKey();
+    if (!key) return null;
+    try {
+      const db = await ensureFirebaseLoaded();
+      if (!db) return null;
+      const doc = await db.collection('user_cloud_data').doc(key).get();
+      if (!doc.exists) return null;
+      const data = doc.data() || {};
+
+      if (data.autoFillProfile && typeof data.autoFillProfile === 'object') {
+        try {
+          const curAf = JSON.parse(localStorage.getItem('sfs_autofill_profile_v1') || '{}');
+          localStorage.setItem('sfs_autofill_profile_v1', JSON.stringify(Object.assign({}, data.autoFillProfile, curAf)));
+        } catch (e) {}
+      }
+      if (Array.isArray(data.savedEcrs)) {
+        try {
+          const curEcr = JSON.parse(localStorage.getItem('sfs_saved_ecrs_v1') || '[]');
+          localStorage.setItem('sfs_saved_ecrs_v1', JSON.stringify(mergeById(curEcr, data.savedEcrs)));
+        } catch (e) {}
+      }
+      if (Array.isArray(data.privateLetters)) {
+        try {
+          const curLtr = JSON.parse(localStorage.getItem('slb_v4') || '[]');
+          localStorage.setItem('slb_v4', JSON.stringify(mergeById(curLtr, data.privateLetters)));
+        } catch (e) {}
+      }
+      if (data.formDrafts && typeof data.formDrafts === 'object') {
+        try {
+          const curDrafts = JSON.parse(localStorage.getItem('sfs_form_drafts_v1') || '{}');
+          const merged = Object.assign({}, data.formDrafts);
+          Object.keys(curDrafts).forEach(pg => {
+            merged[pg] = mergeById(curDrafts[pg], merged[pg]);
+          });
+          localStorage.setItem('sfs_form_drafts_v1', JSON.stringify(merged));
+        } catch (e) {}
+      }
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('sfs-cloud-synced', { detail: data }));
+      }
+      return data;
+    } catch (e) {
+      console.warn('Cloud sync error:', e);
+      return null;
+    }
+  }
+
+  function getCurrentFormPageKey() {
+    return (window.location.pathname.split('/').pop() || 'form').replace(/\.html$/i, '').toLowerCase();
+  }
+
+  function getAllFormDraftsMap() {
+    try { return JSON.parse(localStorage.getItem('sfs_form_drafts_v1') || '{}'); } catch (e) { return {}; }
+  }
+
+  function getSavedFormDrafts(pageKey) {
+    const k = pageKey || getCurrentFormPageKey();
+    const map = getAllFormDraftsMap();
+    return Array.isArray(map[k]) ? map[k] : [];
+  }
+
+  function saveCurrentFormDraft(draftName) {
+    const k = getCurrentFormPageKey();
+    const fields = {};
+    document.querySelectorAll('input, select, textarea').forEach((el, idx) => {
+      if (el.closest('#sfsAutoFillModal') || el.closest('#sfsFormDraftsModal') || el.type === 'file' || el.type === 'button' || el.type === 'submit') return;
+      const key = el.id ? ('id:' + el.id) : (el.name ? ('name:' + el.name + ':' + idx) : ('idx:' + idx));
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        fields[key] = !!el.checked;
+      } else {
+        fields[key] = el.value;
+      }
+    });
+
+    const map = getAllFormDraftsMap();
+    const list = Array.isArray(map[k]) ? map[k] : [];
+    const rec = {
+      id: 'fd_' + Date.now(),
+      name: (draftName || ('Draft ' + new Date().toLocaleString('en-IN'))).trim(),
+      savedAt: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+      fields
+    };
+    list.unshift(rec);
+    map[k] = list;
+    localStorage.setItem('sfs_form_drafts_v1', JSON.stringify(map));
+    saveUserCloudField('formDrafts', map);
+    return rec;
+  }
+
+  function loadSavedFormDraft(draftId) {
+    const k = getCurrentFormPageKey();
+    const list = getSavedFormDrafts(k);
+    const draft = list.find(d => d.id === draftId);
+    if (!draft || !draft.fields) return false;
+
+    document.querySelectorAll('input, select, textarea').forEach((el, idx) => {
+      if (el.closest('#sfsAutoFillModal') || el.closest('#sfsFormDraftsModal') || el.type === 'file' || el.type === 'button' || el.type === 'submit') return;
+      const key = el.id ? ('id:' + el.id) : (el.name ? ('name:' + el.name + ':' + idx) : ('idx:' + idx));
+      if (Object.prototype.hasOwnProperty.call(draft.fields, key)) {
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          el.checked = !!draft.fields[key];
+        } else {
+          el.value = draft.fields[key];
+        }
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    return true;
+  }
+
+  function deleteSavedFormDraft(draftId) {
+    const k = getCurrentFormPageKey();
+    const map = getAllFormDraftsMap();
+    map[k] = (Array.isArray(map[k]) ? map[k] : []).filter(d => d.id !== draftId);
+    localStorage.setItem('sfs_form_drafts_v1', JSON.stringify(map));
+    saveUserCloudField('formDrafts', map);
   }
 
   function applyAutoFillToPage() {
@@ -2201,22 +2365,33 @@ const UserDetailsHub = (function() {
     resetLetterCustomization,
     getAutoFillProfile,
     saveAutoFillProfile,
-    applyAutoFillToPage
+    applyAutoFillToPage,
+    getUserCloudKey,
+    saveUserCloudField,
+    syncUserCloudFromFirestore,
+    getSavedFormDrafts,
+    saveCurrentFormDraft,
+    loadSavedFormDraft,
+    deleteSavedFormDraft
   };
 })();
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', () => {
+    if (UserDetailsHub.getActiveUser()) {
+      UserDetailsHub.syncUserCloudFromFirestore();
+    }
     const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
-    if (!page || page === 'index.html' || page === 'admin-users.html' || page === 'letter-template-builder.html') return;
+    if (!page || page === 'index.html' || page === 'admin-users.html' || page === 'letter-template-builder.html' || page === 'epfo-ecr-generator.html') return;
     if (!document.querySelector('input[type="text"], input[type="tel"], input[type="email"], textarea')) return;
 
     const style = document.createElement('style');
     style.textContent = `
-      @media print { #sfsAutoFillTrigger, #sfsAutoFillModal { display: none !important; } }
+      @media print { #sfsAutoFillTrigger, #sfsAutoFillModal, #sfsFormDraftsTrigger, #sfsFormDraftsModal { display: none !important; } }
       #sfsAutoFillTrigger { position: fixed; bottom: 18px; left: 18px; z-index: 9998; background: linear-gradient(135deg,#0f766e,#0d9488); color:#fff; border:none; border-radius:999px; padding:9px 15px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(13,148,136,.38); display:flex; align-items:center; gap:6px; font-family:system-ui,sans-serif; }
-      #sfsAutoFillModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:10050; display:none; align-items:center; justify-content:center; padding:16px; font-family:system-ui,sans-serif; }
-      #sfsAutoFillModal.open { display:flex; }
+      #sfsFormDraftsTrigger { position: fixed; bottom: 18px; left: 162px; z-index: 9998; background: linear-gradient(135deg,#1d4ed8,#2563eb); color:#fff; border:none; border-radius:999px; padding:9px 15px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(37,99,235,.35); display:flex; align-items:center; gap:6px; font-family:system-ui,sans-serif; }
+      #sfsAutoFillModal, #sfsFormDraftsModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:10050; display:none; align-items:center; justify-content:center; padding:16px; font-family:system-ui,sans-serif; }
+      #sfsAutoFillModal.open, #sfsFormDraftsModal.open { display:flex; }
       .sfs-af-box { background:#fff; color:#0f172a; border-radius:12px; width:100%; max-width:460px; padding:18px; box-shadow:0 20px 45px rgba(0,0,0,.3); max-height:90vh; overflow-y:auto; }
       .sfs-af-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
       .sfs-af-grid label { display:block; font-size:11px; font-weight:700; color:#475569; margin-bottom:3px; }
@@ -2285,6 +2460,74 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       modal.classList.remove('open');
       alert(`✅ ${count} फ़ील्ड सफलतापूर्वक ऑटो-फ़िल किए गए!`);
     };
+
+    // Universal Save / Load Form Drafts (Cloud Synced)
+    const draftBtn = document.createElement('button');
+    draftBtn.id = 'sfsFormDraftsTrigger';
+    draftBtn.type = 'button';
+    draftBtn.innerHTML = '💾 Save / Load Form';
+    draftBtn.title = 'इस भरे हुए फॉर्म को क्लाउड में सेव करें या दूसरे कंप्यूटर पर लोड करें';
+    document.body.appendChild(draftBtn);
+
+    const draftModal = document.createElement('div');
+    draftModal.id = 'sfsFormDraftsModal';
+    draftModal.innerHTML = `
+      <div class="sfs-af-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;">
+          <strong style="font-size:14px;">💾 Saved Form Drafts (Cloud Sync)</strong>
+          <button type="button" id="sfsFdClose" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <div style="display:flex;gap:8px;margin:10px 0;">
+          <input id="sfsFdName" type="text" placeholder="ड्राफ्ट का नाम लिखें (उदा. Sunil Kumar)..." style="flex:1;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+          <button type="button" id="sfsFdSave" style="padding:7px 12px;border:none;background:#2563eb;color:#fff;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">💾 Save</button>
+        </div>
+        <div id="sfsFdList" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    `;
+    document.body.appendChild(draftModal);
+
+    function renderFormDraftsList() {
+      const listEl = document.getElementById('sfsFdList');
+      const items = UserDetailsHub.getSavedFormDrafts();
+      if (!items.length) {
+        listEl.innerHTML = '<div style="text-align:center;padding:12px;color:#64748b;font-size:12px;">कोई सेव्ड फॉर्म ड्राफ्ट नहीं है।</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(d => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:7px;background:#f8fafc;">
+          <div>
+            <div style="font-weight:700;font-size:12.5px;">${String(d.name || '').replace(/</g,'&lt;')}</div>
+            <div style="font-size:10.5px;color:#64748b;">${String(d.savedAt || '').replace(/</g,'&lt;')}</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="sfs-fd-load" data-id="${d.id}" style="padding:4px 9px;border:none;background:#059669;color:#fff;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;">📂 Load</button>
+            <button type="button" class="sfs-fd-del" data-id="${d.id}" style="padding:4px 7px;border:1px solid #fecaca;background:#fee2e2;color:#dc2626;border-radius:5px;font-size:11px;cursor:pointer;">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('.sfs-fd-load').forEach(b => b.onclick = () => {
+        UserDetailsHub.loadSavedFormDraft(b.dataset.id);
+        draftModal.classList.remove('open');
+      });
+      listEl.querySelectorAll('.sfs-fd-del').forEach(b => b.onclick = () => {
+        if (!confirm('ड्राफ्ट हटाएं?')) return;
+        UserDetailsHub.deleteSavedFormDraft(b.dataset.id);
+        renderFormDraftsList();
+      });
+    }
+
+    draftBtn.onclick = () => { renderFormDraftsList(); draftModal.classList.add('open'); };
+    document.getElementById('sfsFdClose').onclick = () => draftModal.classList.remove('open');
+    draftModal.onclick = (e) => { if (e.target === draftModal) draftModal.classList.remove('open'); };
+    document.getElementById('sfsFdSave').onclick = () => {
+      const nm = document.getElementById('sfsFdName').value.trim();
+      UserDetailsHub.saveCurrentFormDraft(nm);
+      document.getElementById('sfsFdName').value = '';
+      renderFormDraftsList();
+    };
+    window.addEventListener('sfs-cloud-synced', () => {
+      if (draftModal.classList.contains('open')) renderFormDraftsList();
+    });
   });
 }
 

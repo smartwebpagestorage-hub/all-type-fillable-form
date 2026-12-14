@@ -680,8 +680,12 @@
       }
       function setSavedEcrs(list) {
         try { localStorage.setItem(ECR_STORE_KEY, JSON.stringify(list || [])); } catch (e) {}
+        if (typeof UserDetailsHub !== 'undefined' && UserDetailsHub.saveUserCloudField) {
+          UserDetailsHub.saveUserCloudField('savedEcrs', list || []);
+        }
         renderSavedEcrs();
       }
+      window.addEventListener('sfs-cloud-synced', () => renderSavedEcrs());
       function esc(s) {
         return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
       }

@@ -29,6 +29,9 @@ service cloud.firestore {
     match /form_drafts/{draftId} {
       allow read, create, update, delete: if true; // TODO: restrict to request.auth.uid == resource.data.userId
     }
+    match /user_cloud_data/{userKey} {
+      allow read, create, update, delete: if true; // TODO: restrict to authenticated user key
+    }
 
     // User records: prevent public deletion; restrict reads/writes once Firebase Auth is enabled
     match /users/{userId} {

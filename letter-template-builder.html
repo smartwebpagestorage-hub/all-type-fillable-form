@@ -1019,7 +1019,13 @@ function getPrivateTpls() {
 }
 function savePrivateTpls(a) {
   localStorage.setItem(SK, JSON.stringify(a));
+  if (typeof UserDetailsHub !== 'undefined' && UserDetailsHub.saveUserCloudField) {
+    UserDetailsHub.saveUserCloudField('privateLetters', a || []);
+  }
 }
+window.addEventListener('sfs-cloud-synced', () => {
+  if (typeof renderTplList === 'function') renderTplList();
+});
 
 function getPublicTpls() {
   if (typeof UserDetailsHub !== 'undefined' && typeof UserDetailsHub.getAllCustomLetters === 'function') {
