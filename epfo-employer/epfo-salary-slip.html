@@ -133,9 +133,13 @@
       </a>
     </div>
     <div class="toolbar-actions">
-      <label class="auto-toggle" title="Basic+DA से EPF (12%) व Gross से ESIC (0.75%) स्वतः गणना">
-        <input type="checkbox" id="chkAutoStat">
-        <span>🧮 Auto EPF/ESIC</span>
+      <label class="auto-toggle" title="Basic+DA/Gross पर % के अनुसार कटौती स्वतः गणना">
+        <input type="checkbox" id="chkAutoStat" checked>
+        <span>🧮 Auto % Calc</span>
+      </label>
+      <label class="auto-toggle" title="EPF गणना ₹15,000 सीमा तक सीमित रखें (हटाने पर पूरे Basic+DA पर लगेगा)">
+        <input type="checkbox" id="chkEpfCap" checked>
+        <span>PF Cap ₹15k</span>
       </label>
       <button type="button" class="btn btn-secondary" id="btnSampleData">⚡ Sample</button>
       <button type="button" class="btn btn-outline" id="btnClearForm">🗑️ Clear</button>
@@ -291,6 +295,7 @@
       const earnBody = document.getElementById('earnBody');
       const dedBody = document.getElementById('dedBody');
       const chkAutoStat = document.getElementById('chkAutoStat');
+      const chkEpfCap = document.getElementById('chkEpfCap');
 
       const DEFAULT_EARNINGS = [
         { name: 'Basic Pay', amt: '' },
@@ -301,11 +306,11 @@
         { name: 'Special / Other Allowance', amt: '' }
       ];
       const DEFAULT_DEDUCTIONS = [
-        { name: 'EPF (Employee Share 12%)', amt: '', key: 'epf' },
-        { name: 'ESIC (Employee Share 0.75%)', amt: '', key: 'esic' },
-        { name: 'Professional Tax (PT)', amt: '' },
-        { name: 'Income Tax / TDS', amt: '' },
-        { name: 'Loan / Advance Recovery', amt: '' }
+        { name: 'EPF (Employee Share)', amt: '', key: 'epf', pct: '12', base: 'basic_da' },
+        { name: 'ESIC (Employee Share)', amt: '', key: 'esic', pct: '0.75', base: 'gross' },
+        { name: 'Professional Tax (PT)', amt: '', pct: '', base: 'fixed' },
+        { name: 'Income Tax / TDS', amt: '', pct: '', base: 'fixed' },
+        { name: 'Loan / Advance Recovery', amt: '', pct: '', base: 'fixed' }
       ];
 
       function num(v) {
@@ -338,8 +343,23 @@
       function createCompRow(tbody, item) {
         const tr = document.createElement('tr');
         if (item.key) tr.dataset.key = item.key;
+        const isDed = (tbody === dedBody);
+        const pctHtml = isDed ? `
+          <div class="no-print" style="display:flex;align-items:center;gap:4px;margin-top:2px;">
+            <input type="number" class="c-pct" min="0" max="100" step="0.01" value="${item.pct ?? ''}" placeholder="%" style="width:52px;padding:1px 4px;border:1px solid #cbd5e1;border-radius:3px;font-size:10.5px;text-align:right;background:#f8fafc;">
+            <span style="font-size:10px;color:#475569;font-weight:700;">% of</span>
+            <select class="c-base" style="padding:1px 3px;border:1px solid #cbd5e1;border-radius:3px;font-size:10.5px;background:#f8fafc;font-family:inherit;">
+              <option value="fixed" ${(!item.base || item.base === 'fixed') ? 'selected' : ''}>Fixed</option>
+              <option value="basic_da" ${item.base === 'basic_da' ? 'selected' : ''}>Basic+DA</option>
+              <option value="gross" ${item.base === 'gross' ? 'selected' : ''}>Gross Pay</option>
+            </select>
+          </div>` : '';
+
         tr.innerHTML = `
-          <td><input type="text" class="c-name" value="${item.name || ''}" placeholder="Component Name"></td>
+          <td>
+            <input type="text" class="c-name" value="${item.name || ''}" placeholder="Component Name">
+            ${pctHtml}
+          </td>
           <td><input type="number" class="c-amt" min="0" step="any" value="${item.amt ?? ''}" placeholder="0"></td>
           <td class="col-del no-print"><button type="button" class="btn-rem-comp" title="Remove Component">×</button></td>
         `;
@@ -352,6 +372,19 @@
           if (tbody === earnBody && chkAutoStat.checked) applyAutoStat();
           recalcTotals();
         });
+        if (isDed) {
+          const pctEl = tr.querySelector('.c-pct');
+          const baseEl = tr.querySelector('.c-base');
+          pctEl.addEventListener('input', () => {
+            if (num(pctEl.value) > 0 && baseEl.value === 'fixed') baseEl.value = 'gross';
+            if (chkAutoStat.checked) applyAutoStat();
+            recalcTotals();
+          });
+          baseEl.addEventListener('change', () => {
+            if (chkAutoStat.checked) applyAutoStat();
+            recalcTotals();
+          });
+        }
         tbody.appendChild(tr);
       }
 
@@ -363,10 +396,27 @@
           gross += v;
           if (nm.includes('basic') || nm.includes('dearness') || nm === 'da') basicDa += v;
         });
-        const epfRow = dedBody.querySelector('tr[data-key="epf"] .c-amt');
-        const esicRow = dedBody.querySelector('tr[data-key="esic"] .c-amt');
-        if (epfRow) epfRow.value = Math.round(Math.min(basicDa, 15000) * 0.12);
-        if (esicRow) esicRow.value = gross <= 21000 ? Math.ceil(gross * 0.0075) : 0;
+
+        Array.from(dedBody.children).forEach(tr => {
+          const pctEl = tr.querySelector('.c-pct');
+          const baseEl = tr.querySelector('.c-base');
+          const amtEl = tr.querySelector('.c-amt');
+          if (!pctEl || !baseEl || !amtEl) return;
+
+          const pct = num(pctEl.value);
+          const baseType = baseEl.value;
+          if (baseType === 'fixed' || pct <= 0) return;
+
+          let baseAmt = (baseType === 'basic_da') ? basicDa : gross;
+          if (tr.dataset.key === 'epf' && chkEpfCap && chkEpfCap.checked) {
+            baseAmt = Math.min(baseAmt, 15000);
+          }
+          if (tr.dataset.key === 'esic') {
+            amtEl.value = gross <= 21000 ? Math.ceil(baseAmt * (pct / 100)) : 0;
+          } else {
+            amtEl.value = Math.round(baseAmt * (pct / 100));
+          }
+        });
       }
 
       function recalcTotals() {
@@ -390,8 +440,9 @@
       initDefaultTables();
 
       document.getElementById('btnAddEarn').onclick = () => createCompRow(earnBody, { name: 'Custom Allowance', amt: '' });
-      document.getElementById('btnAddDed').onclick = () => createCompRow(dedBody, { name: 'Custom Deduction', amt: '' });
+      document.getElementById('btnAddDed').onclick = () => createCompRow(dedBody, { name: 'Custom Deduction', amt: '', pct: '', base: 'gross' });
       chkAutoStat.onchange = () => { if (chkAutoStat.checked) { applyAutoStat(); recalcTotals(); } };
+      chkEpfCap.onchange = () => { if (chkAutoStat.checked) { applyAutoStat(); recalcTotals(); } };
 
       // Logo Upload
       const logoBox = document.getElementById('logoBox'), logoInp = document.getElementById('logoInp'), logoImg = document.getElementById('logoImg'), logoPh = document.getElementById('logoPh'), logoRem = document.getElementById('logoRem');
@@ -454,11 +505,12 @@
 
         dedBody.innerHTML = '';
         [
-          { name: 'EPF (Employee Share 12%)', amt: 1800, key: 'epf' },
-          { name: 'ESIC (Employee Share 0.75%)', amt: 0, key: 'esic' },
-          { name: 'Professional Tax (PT)', amt: 200 },
-          { name: 'Income Tax / TDS', amt: 500 }
+          { name: 'EPF (Employee Share)', amt: 1800, key: 'epf', pct: '12', base: 'basic_da' },
+          { name: 'ESIC (Employee Share)', amt: 0, key: 'esic', pct: '0.75', base: 'gross' },
+          { name: 'Professional Tax (PT)', amt: 200, pct: '', base: 'fixed' },
+          { name: 'Income Tax / TDS', amt: 500, pct: '', base: 'fixed' }
         ].forEach(i => createCompRow(dedBody, i));
+        if (chkAutoStat.checked) applyAutoStat();
         recalcTotals();
       };
 
