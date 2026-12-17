@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPFO Staff LTC Advance Request Letter &amp; Proforma (Home Town / Anywhere in India)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portal.css">
+  <style id="dynamicPageSizeStyle">
+    @page { size: A4 portrait; margin: 8mm 10mm 8mm 10mm; }
+  </style>
+  <style>
+    :root { --pri: #0284c7; --txt: #0f172a; --bg: #f1f5f9; --dot: #334155; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; background: var(--bg); color: var(--txt); line-height: 1.42; }
+    .printable-document-area { display: flex; flex-direction: column; align-items: center; padding: 20px 16px 60px 16px; }
+    .form-sheet {
+      width: 210mm; min-height: 297mm; padding: 11mm 14mm 11mm 14mm;
+      background: #fff; box-shadow: 0 4px 16px rgba(15,23,42,0.08); border-radius: 4px;
+      color: #000; font-size: 11.8px; line-height: 1.45;
+    }
+    .epfo-hdr { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #0f172a; padding-bottom: 7px; margin-bottom: 8px; }
+    .epfo-hdr img { width: 44px; height: 44px; object-fit: contain; }
+    .epfo-hdr-txt { flex: 1; text-align: center; }
+    .epfo-hdr-hi { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+    .epfo-hdr-en { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+    .epfo-hdr-sub { font-size: 11px; font-weight: 700; color: #334155; margin-top: 2px; text-decoration: underline; }
+
+    .to-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 7px; font-weight: 600; }
+    .sub-line { font-weight: 700; margin: 6px 0 8px 0; text-align: justify; }
+    .sec-title { background: #f1f5f9; border-left: 3px solid #0f172a; padding: 3px 8px; font-weight: 800; font-size: 11.5px; margin: 8px 0 6px 0; text-transform: uppercase; }
+
+    table.info-tbl { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 11.5px; }
+    table.info-tbl td { border: 1px solid #475569; padding: 4px 6px; vertical-align: middle; }
+    table.info-tbl td.lbl { width: 34%; font-weight: 700; background: #f8fafc; }
+    table.info-tbl td input, table.info-tbl td select {
+      width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 11.5px; font-weight: 600; color: #000;
+    }
+
+    table.fam-tbl { width: 100%; border-collapse: collapse; margin: 4px 0 6px 0; font-size: 11.2px; }
+    table.fam-tbl th, table.fam-tbl td { border: 1px solid #334155; padding: 3px 5px; text-align: center; }
+    table.fam-tbl th { background: #f1f5f9; font-weight: 700; }
+    table.fam-tbl td input { width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 11.2px; text-align: center; }
+    table.fam-tbl td.tl input { text-align: left; }
+
+    .fill-field {
+      border: none; border-bottom: 1.4px dotted var(--dot); outline: none; font-family: inherit; font-size: 11.8px; font-weight: 600;
+      background: rgba(2,132,199,0.03); padding: 0 4px; min-width: 95px; display: inline-block; box-sizing: content-box;
+    }
+    .decl-list { margin: 4px 0 8px 18px; text-align: justify; line-height: 1.45; }
+    .decl-list li { margin-bottom: 3px; }
+    .sign-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12px; }
+    .office-box { border: 1px solid #0f172a; padding: 7px 9px; margin-top: 10px; font-size: 11.2px; }
+    .btn-mini { padding: 3px 8px; font-size: 11px; border-radius: 4px; border: 1px dashed #16a34a; background: #f0fdf4; color: #15803d; cursor: pointer; font-weight: 700; }
+    .btn-del { background: #fee2e2; border: 1px solid #fecaca; color: #dc2626; border-radius: 3px; padding: 1px 6px; cursor: pointer; font-weight: 700; }
+
+    @media print {
+      body { background: #fff !important; padding-top: 0 !important; }
+      .no-print, .app-toolbar, .col-act { display: none !important; }
+      .printable-document-area { padding: 0 !important; }
+      .form-sheet { width: 100% !important; min-height: 0 !important; box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+      .fill-field { background: transparent !important; border-bottom-color: #000 !important; }
+      *:not(input):not(textarea):not(select) { color: #000 !important; }
+      input, select, textarea { color: #000 !important; }
+      input::placeholder { color: transparent !important; opacity: 0 !important; }
+    }
+  </style>
+</head>
+<body class="size-a4">
+  <header class="app-toolbar no-print">
+    <div class="toolbar-brand">
+      <a href="../index.html" class="btn-nav-home">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Home
+      </a>
+    </div>
+    <div class="toolbar-actions">
+      <div class="paper-size-switcher">
+        <span class="switcher-label">Page Size:</span>
+        <div class="size-btn-group">
+          <button type="button" class="btn-size-toggle active" id="btnSizeA4">A4</button>
+          <button type="button" class="btn-size-toggle" id="btnSizeLegal">Legal</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary" id="btnSampleData">⚡ Sample</button>
+      <button type="button" class="btn btn-outline" id="btnClearForm">🗑️ Clear</button>
+      <button type="button" class="btn btn-primary" id="btnSavePdf">📄 PDF</button>
+      <button type="button" class="btn btn-success" id="btnPrint">🖨️ Print</button>
+    </div>
+  </header>
+
+  <main class="printable-document-area" id="printableFormArea">
+    <article class="form-sheet" id="sheet1">
+      <div class="epfo-hdr">
+        <img src="../image/ashok_stambh.svg" alt="Emblem">
+        <div class="epfo-hdr-txt">
+          <div class="epfo-hdr-hi">कर्मचारी भविष्य निधि संगठन (श्रम एवं रोजगार मंत्रालय, भारत सरकार)</div>
+          <div class="epfo-hdr-en">EMPLOYEES' PROVIDENT FUND ORGANISATION</div>
+          <div class="epfo-hdr-sub">APPLICATION FOR GRANT OF LTC ADVANCE (HOME TOWN / ANYWHERE IN INDIA)</div>
+        </div>
+      </div>
+
+      <div class="to-row">
+        <div>
+          <div>To,</div>
+          <div style="margin-left:18px;">The Regional Provident Fund Commissioner / Competent Authority,</div>
+          <div style="margin-left:18px;">EPFO Regional Office, <input type="text" class="fill-field" id="roOffice" value="Faridabad (Haryana)" style="min-width:160px;"></div>
+        </div>
+        <div style="text-align:right;">
+          <div>Date: <input type="text" class="fill-field" id="appDate" placeholder="DD/MM/YYYY" style="min-width:100px;"></div>
+        </div>
+      </div>
+
+      <div class="sub-line">
+        Subject: Request for grant of 90% LTC Advance for <select id="ltcNatureTop" style="font-weight:700;border:none;border-bottom:1px dotted #000;font-family:inherit;font-size:11.8px;">
+          <option value="Home Town">Home Town</option>
+          <option value="Anywhere in India">Anywhere in India (All India LTC)</option>
+        </select> for Block Year <input type="text" class="fill-field" id="blockYearTop" placeholder="e.g. 2022-2025 / 2026-2029" style="min-width:130px;"> — reg.
+      </div>
+
+      <div class="sec-title">Part A: Employee &amp; Service Particulars</div>
+      <table class="info-tbl">
+        <tr>
+          <td class="lbl">1. Name &amp; Designation</td>
+          <td><input type="text" id="empName" placeholder="Shri/Smt. Full Name, Designation"></td>
+          <td class="lbl">2. Employee ID / E-Code</td>
+          <td><input type="text" id="empId" placeholder="Employee ID"></td>
+        </tr>
+        <tr>
+          <td class="lbl">3. Section / Branch</td>
+          <td><input type="text" id="empSection" placeholder="e.g. Accounts / Cash / Admin"></td>
+          <td class="lbl">4. Pay Level &amp; Basic Pay</td>
+          <td><input type="text" id="payBasic" placeholder="e.g. Level-7, ₹53,600/-"></td>
+        </tr>
+        <tr>
+          <td class="lbl">5. Date of Joining Service</td>
+          <td><input type="text" id="doj" placeholder="DD/MM/YYYY"></td>
+          <td class="lbl">6. Recorded Home Town</td>
+          <td><input type="text" id="homeTown" placeholder="As per Service Book"></td>
+        </tr>
+        <tr>
+          <td class="lbl">7. Nature &amp; Block Year of LTC</td>
+          <td><input type="text" id="ltcNatureDetail" value="Home Town" placeholder="Home Town / Anywhere in India"></td>
+          <td class="lbl">8. Spouse Employed &amp; LTC Entitled?</td>
+          <td><select id="spouseLtc"><option value="No">No / N.A.</option><option value="Yes (Not Availing)">Yes (Not Availing)</option><option value="Yes (Availing)">Yes</option></select></td>
+        </tr>
+      </table>
+
+      <div class="sec-title">Part B: Journey &amp; 90% Advance Details</div>
+      <table class="info-tbl">
+        <tr>
+          <td class="lbl">9. Place to be Visited (Farthest Point)</td>
+          <td colspan="3"><input type="text" id="placeVisit" placeholder="Destination City, State (e.g. Guwahati, Assam / Home Town)"></td>
+        </tr>
+        <tr>
+          <td class="lbl">10. Proposed Outward Date</td>
+          <td><input type="text" id="outDate" placeholder="DD/MM/YYYY"></td>
+          <td class="lbl">11. Proposed Return Date</td>
+          <td><input type="text" id="retDate" placeholder="DD/MM/YYYY"></td>
+        </tr>
+        <tr>
+          <td class="lbl">12. Mode &amp; Class of Travel</td>
+          <td><input type="text" id="travelClass" placeholder="e.g. Rail (2AC) / Air (Economy)"></td>
+          <td class="lbl">13. Estimated To &amp; Fro Fare (₹)</td>
+          <td><input type="number" id="estFare" placeholder="0" min="0"></td>
+        </tr>
+        <tr>
+          <td class="lbl">14. Advance Required (Up to 90%) (₹)</td>
+          <td colspan="3"><input type="text" id="advAmount" placeholder="Auto-calculated 90% (₹) & in words" style="font-weight:800;"></td>
+        </tr>
+      </table>
+
+      <div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Part C: Family Members Travelling on LTC</span>
+        <button type="button" class="btn-mini no-print" id="btnAddFam">+ Add Member</button>
+      </div>
+      <table class="fam-tbl">
+        <thead>
+          <tr>
+            <th style="width:36px;">S.N.</th>
+            <th style="width:34%;">Name of Family Member</th>
+            <th style="width:18%;">Relationship</th>
+            <th style="width:12%;">Age</th>
+            <th style="width:18%;">Date of Birth</th>
+            <th class="col-act no-print" style="width:34px;">Del</th>
+          </tr>
+        </thead>
+        <tbody id="famBody"></tbody>
+      </table>
+
+      <div class="sec-title">Part D: Declaration &amp; Undertaking (Under CCS (LTC) Rules, 1988)</div>
+      <ol class="decl-list">
+        <li>I hereby declare that the particulars furnished above are true and correct to the best of my knowledge and that my family members listed above are wholly dependent upon me and residing with me.</li>
+        <li>I undertake to produce the outward journey tickets within <strong>10 days</strong> of receipt of the LTC advance, failing which I shall refund the entire advance in one lump sum with penal interest.</li>
+        <li>I further undertake to submit the final LTC adjustment bill within <strong>one month</strong> from the date of completion of the return journey, failing which the entire advance may be recovered from my salary with applicable penal interest as per rules.</li>
+      </ol>
+
+      <div class="sign-row">
+        <div>
+          <div><strong>Date:</strong> <input type="text" class="fill-field" id="signDate" placeholder="DD/MM/YYYY" style="min-width:100px;"></div>
+          <div><strong>Station:</strong> <input type="text" class="fill-field" id="station" value="Faridabad" style="min-width:100px;"></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="margin-top:20px;border-top:1px solid #000;padding-top:3px;min-width:210px;font-weight:700;">Signature of Applicant</div>
+          <div style="font-size:10.5px;">Name &amp; Designation: <input type="text" class="fill-field" id="signName" placeholder="Name / Post" style="min-width:120px;"></div>
+        </div>
+      </div>
+
+      <div class="office-box">
+        <div style="font-weight:800;text-decoration:underline;margin-bottom:4px;">FOR OFFICE USE ONLY (Establishment / Accounts Section)</div>
+        <div>1. Verified from Service Book: LTC Block Year <input type="text" class="fill-field" style="min-width:90px;"> is admissible.</div>
+        <div>2. 90% Admissible LTC Advance recommended for sanction: <strong>₹<input type="text" class="fill-field" id="officeAdv" style="min-width:90px;">/-</strong></div>
+        <div style="display:flex;justify-content:space-between;margin-top:22px;font-weight:700;">
+          <span>Dealing Assistant (Estt.)</span>
+          <span>Section Supervisor / AO</span>
+          <span>Competent Authority (RPFC)</span>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../portal.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const famBody = document.getElementById('famBody');
+      function addFamRow(d = {}) {
+        const idx = famBody.children.length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="sn" style="font-weight:700;">${idx}</td>
+          <td class="tl"><input type="text" class="fn" placeholder="Member Name" value="${d.name || ''}"></td>
+          <td class="tl"><input type="text" class="fr" placeholder="Self / Wife / Son" value="${d.rel || ''}"></td>
+          <td><input type="text" class="fa" placeholder="Age" value="${d.age || ''}"></td>
+          <td><input type="text" class="fd" placeholder="DD/MM/YYYY" value="${d.dob || ''}"></td>
+          <td class="col-act no-print"><button type="button" class="btn-del">×</button></td>
+        `;
+        tr.querySelector('.btn-del').onclick = () => {
+          if (famBody.children.length <= 1) return;
+          tr.remove();
+          Array.from(famBody.children).forEach((r, i) => r.querySelector('.sn').textContent = i + 1);
+        };
+        famBody.appendChild(tr);
+      }
+      document.getElementById('btnAddFam').onclick = () => addFamRow();
+      addFamRow(); addFamRow(); addFamRow();
+
+      document.getElementById('ltcNatureTop').addEventListener('change', (e) => {
+        document.getElementById('ltcNatureDetail').value = e.target.value;
+      });
+      document.getElementById('estFare').addEventListener('input', (e) => {
+        const f = parseFloat(e.target.value) || 0;
+        const adv = Math.round(f * 0.9);
+        document.getElementById('advAmount').value = adv > 0 ? ('₹' + adv.toLocaleString('en-IN') + '/- (90% of ₹' + f.toLocaleString('en-IN') + ')') : '';
+        document.getElementById('officeAdv').value = adv > 0 ? adv.toLocaleString('en-IN') : '';
+      });
+
+      const btnA4 = document.getElementById('btnSizeA4'), btnLegal = document.getElementById('btnSizeLegal'), dyn = document.getElementById('dynamicPageSizeStyle');
+      btnA4.onclick = () => { btnA4.classList.add('active'); btnLegal.classList.remove('active'); dyn.innerHTML = '@page { size: A4 portrait; margin: 8mm 10mm 8mm 10mm; }'; document.getElementById('sheet1').style.minHeight = '297mm'; };
+      btnLegal.onclick = () => { btnLegal.classList.add('active'); btnA4.classList.remove('active'); dyn.innerHTML = '@page { size: legal portrait; margin: 10mm 12mm 10mm 12mm; }'; document.getElementById('sheet1').style.minHeight = '355.6mm'; };
+
+      document.getElementById('btnSampleData').onclick = () => {
+        const dt = new Date().toISOString().slice(0, 10).split('-').reverse().join('/');
+        document.getElementById('appDate').value = dt;
+        document.getElementById('signDate').value = dt;
+        document.getElementById('ltcNatureTop').value = 'Anywhere in India';
+        document.getElementById('ltcNatureDetail').value = 'Anywhere in India (All India LTC)';
+        document.getElementById('blockYearTop').value = '2022-2025';
+        document.getElementById('empName').value = 'Niraj Kumar, Section Supervisor';
+        document.getElementById('signName').value = 'Niraj Kumar (SS)';
+        document.getElementById('empId').value = 'EPFO-2012-458';
+        document.getElementById('empSection').value = 'Accounts Group-IV';
+        document.getElementById('payBasic').value = 'Level-7, ₹56,900/-';
+        document.getElementById('doj').value = '15/06/2012';
+        document.getElementById('homeTown').value = 'Patna, Bihar';
+        document.getElementById('placeVisit').value = 'Port Blair, Andaman & Nicobar Islands';
+        document.getElementById('outDate').value = '10/01/2027';
+        document.getElementById('retDate').value = '18/01/2027';
+        document.getElementById('travelClass').value = 'Air (Economy)';
+        document.getElementById('estFare').value = '60000';
+        document.getElementById('estFare').dispatchEvent(new Event('input'));
+        famBody.innerHTML = '';
+        addFamRow({ name: 'Niraj Kumar', rel: 'Self', age: '38', dob: '10/05/1988' });
+        addFamRow({ name: 'Anjali Kumari', rel: 'Wife', age: '34', dob: '14/08/1992' });
+        addFamRow({ name: 'Aarav Kumar', rel: 'Son', age: '9', dob: '20/03/2017' });
+      };
+
+      document.getElementById('btnClearForm').onclick = () => {
+        if (!confirm('क्या आप पूरे फॉर्म को खाली करना चाहते हैं?')) return;
+        document.querySelectorAll('input').forEach(i => { if (!['roOffice','station'].includes(i.id)) i.value = ''; });
+      };
+
+      document.getElementById('btnSavePdf').onclick = function () {
+        const opt = { margin: [8, 10, 8, 10], filename: 'EPFO_LTC_Advance_Request.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: btnLegal.classList.contains('active') ? 'legal' : 'a4', orientation: 'portrait' } };
+        html2pdf().set(opt).from(document.getElementById('printableFormArea')).save();
+      };
+      document.getElementById('btnPrint').onclick = () => window.print();
+    })();
+  </script>
+  <script src="../user-details.js"></script>
+  <script src="../letter-print-adjuster.js" defer></script>
+</body>
+</html>
