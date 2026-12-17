@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Make Salary Slip — Standard Payslip Generator (UAN, PF, ESIC, PAN, Aadhaar)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portal.css">
+  <style id="dynamicPageSizeStyle">
+    @page { size: A4 portrait; margin: 10mm 12mm 10mm 12mm; }
+  </style>
+  <style>
+    :root { --pri: #0284c7; --txt: #0f172a; --bg: #f1f5f9; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; background: var(--bg); color: var(--txt); line-height: 1.42; }
+    .printable-document-area { display: flex; flex-direction: column; align-items: center; padding: 20px 16px 60px 16px; }
+    .payslip-sheet {
+      width: 210mm; min-height: 240mm; padding: 12mm 14mm;
+      background: #fff; box-shadow: 0 4px 18px rgba(15,23,42,0.09); border-radius: 6px;
+      border: 1px solid #cbd5e1; color: #000; font-size: 12px;
+    }
+
+    /* Company Header */
+    .comp-hdr { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 10px; }
+    .logo-box {
+      width: 64px; height: 64px; border: 1.5px dashed #94a3b8; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; position: relative; overflow: hidden; background: #f8fafc; flex-shrink: 0; font-size: 10px; color: #64748b; text-align: center;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; display: none; }
+    .logo-rem {
+      position: absolute; top: 1px; right: 1px; background: #ef4444; color: #fff; border: none; border-radius: 50%;
+      width: 16px; height: 16px; font-size: 10px; cursor: pointer; display: none; line-height: 1;
+    }
+    .comp-info { flex: 1; text-align: center; }
+    .comp-name {
+      width: 100%; text-align: center; font-size: 17px; font-weight: 800; text-transform: uppercase; border: none;
+      border-bottom: 1px dotted #cbd5e1; outline: none; font-family: inherit; background: transparent; color: #0f172a;
+    }
+    .comp-addr {
+      width: 100%; text-align: center; font-size: 11.5px; font-weight: 500; border: none; border-bottom: 1px dotted #e2e8f0;
+      outline: none; font-family: inherit; background: transparent; color: #334155; margin-top: 3px;
+    }
+    .payslip-title-bar {
+      background: #0f172a; color: #fff; text-align: center; padding: 6px 10px; font-weight: 800; font-size: 13px;
+      letter-spacing: 0.4px; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 8px;
+    }
+    .payslip-title-bar input {
+      background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 4px;
+      padding: 2px 8px; font-weight: 800; font-size: 12.5px; text-align: center; font-family: inherit; width: 150px;
+    }
+
+    /* Employee Statutory Grid */
+    table.emp-grid { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11.5px; }
+    table.emp-grid td { border: 1px solid #475569; padding: 4px 7px; vertical-align: middle; }
+    table.emp-grid td.lbl { width: 22%; font-weight: 700; background: #f8fafc; color: #1e293b; }
+    table.emp-grid td.val { width: 28%; }
+    table.emp-grid td input {
+      width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 11.5px; font-weight: 600; color: #000;
+    }
+    table.emp-grid td input:focus { background: #f0f9ff; }
+
+    /* Dual Earnings & Deductions Columns */
+    .sal-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .sal-box { border: 1px solid #0f172a; display: flex; flex-direction: column; justify-content: space-between; }
+    table.comp-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    table.comp-tbl th {
+      background: #e2e8f0; color: #0f172a; padding: 6px 8px; border-bottom: 1px solid #0f172a; font-weight: 800; text-align: left;
+    }
+    table.comp-tbl th.amt-col { text-align: right; width: 110px; }
+    table.comp-tbl td { padding: 4px 7px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    table.comp-tbl td input.c-name {
+      width: 100%; border: none; outline: none; font-family: inherit; font-size: 11.5px; font-weight: 600; background: transparent;
+    }
+    table.comp-tbl td input.c-amt {
+      width: 100%; border: none; outline: none; font-family: inherit; font-size: 11.5px; font-weight: 700; text-align: right; background: transparent;
+    }
+    table.comp-tbl td input:focus { background: #f0f9ff; }
+    .btn-rem-comp {
+      background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; border-radius: 3px; width: 20px; height: 20px;
+      font-size: 12px; font-weight: 700; cursor: pointer; line-height: 1;
+    }
+    .btn-rem-comp:hover { background: #dc2626; color: #fff; }
+    .add-comp-bar { padding: 5px 8px; background: #f8fafc; border-top: 1px dashed #cbd5e1; }
+    .btn-add-comp {
+      background: #ecfdf5; color: #047857; border: 1px dashed #10b981; border-radius: 4px; padding: 3px 9px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .tot-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 6px 8px;
+      background: #f1f5f9; border-top: 1.5px solid #0f172a; font-weight: 800; font-size: 12px;
+    }
+
+    /* Net Pay Box */
+    .net-pay-box {
+      border: 1.5px solid #0f172a; background: #f0fdf4; padding: 9px 12px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .net-pay-amt { font-size: 16px; font-weight: 800; color: #065f46; }
+    .net-pay-words { font-size: 11.5px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+
+    .slip-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 24px; font-size: 11.5px; }
+    .auto-toggle {
+      display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.12); color: #e2e8f0;
+      padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    @media print {
+      body { background: #fff !important; padding-top: 0 !important; }
+      .no-print, .app-toolbar, .add-comp-bar, .col-del, .logo-rem { display: none !important; }
+      .printable-document-area { padding: 0 !important; }
+      .payslip-sheet { width: 100% !important; min-height: 0 !important; box-shadow: none !important; border: 1.5px solid #000 !important; padding: 10mm 12mm !important; margin: 0 !important; }
+      .logo-box { border: none !important; background: transparent !important; }
+      .logo-box.empty-logo { display: none !important; }
+      .payslip-title-bar { background: #0f172a !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .payslip-title-bar input { border: none !important; background: transparent !important; color: #fff !important; }
+      table.comp-tbl th, .tot-row, table.emp-grid td.lbl { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .net-pay-box { background: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .comp-name, .comp-addr { border-bottom: none !important; }
+      input::placeholder { color: transparent !important; opacity: 0 !important; }
+    }
+  </style>
+</head>
+<body class="size-a4">
+  <header class="app-toolbar no-print">
+    <div class="toolbar-brand">
+      <a href="../index.html" class="btn-nav-home">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Home
+      </a>
+    </div>
+    <div class="toolbar-actions">
+      <label class="auto-toggle" title="Basic+DA से EPF (12%) व Gross से ESIC (0.75%) स्वतः गणना">
+        <input type="checkbox" id="chkAutoStat">
+        <span>🧮 Auto EPF/ESIC</span>
+      </label>
+      <button type="button" class="btn btn-secondary" id="btnSampleData">⚡ Sample</button>
+      <button type="button" class="btn btn-outline" id="btnClearForm">🗑️ Clear</button>
+      <button type="button" class="btn btn-primary" id="btnSavePdf">📄 Save PDF</button>
+      <button type="button" class="btn btn-success" id="btnPrint">🖨️ Print Salary Slip</button>
+    </div>
+  </header>
+
+  <main class="printable-document-area" id="printableFormArea">
+    <article class="payslip-sheet" id="payslipSheet">
+      <!-- Company Header -->
+      <div class="comp-hdr">
+        <div class="logo-box empty-logo" id="logoBox" title="Click to upload Company Logo">
+          <span id="logoPh">+ Logo</span>
+          <img id="logoImg" alt="Company Logo">
+          <button type="button" class="logo-rem" id="logoRem" title="Remove Logo">×</button>
+          <input type="file" id="logoInp" accept="image/*" style="display:none;">
+        </div>
+        <div class="comp-info">
+          <input type="text" class="comp-name" id="compName" placeholder="M/S COMPANY / ESTABLISHMENT NAME">
+          <input type="text" class="comp-addr" id="compAddr" placeholder="Complete Office / Factory Address, City, State - PIN | Estt. PF Code: ___________">
+        </div>
+      </div>
+
+      <!-- Payslip Title Bar -->
+      <div class="payslip-title-bar">
+        <span>SALARY SLIP / PAYSLIP FOR THE MONTH OF</span>
+        <input type="text" id="payMonth" value="December 2026" placeholder="Month Year">
+      </div>
+
+      <!-- Standard Employee & Statutory Details -->
+      <table class="emp-grid">
+        <tr>
+          <td class="lbl">Employee Name</td>
+          <td class="val"><input type="text" id="empName" placeholder="Full Name"></td>
+          <td class="lbl">Employee ID / Code</td>
+          <td class="val"><input type="text" id="empCode" placeholder="EMP-001"></td>
+        </tr>
+        <tr>
+          <td class="lbl">Designation</td>
+          <td class="val"><input type="text" id="empDesig" placeholder="e.g. Senior Executive"></td>
+          <td class="lbl">Department</td>
+          <td class="val"><input type="text" id="empDept" placeholder="e.g. Production / Accounts"></td>
+        </tr>
+        <tr>
+          <td class="lbl">Date of Joining</td>
+          <td class="val"><input type="text" id="empDoj" placeholder="DD/MM/YYYY"></td>
+          <td class="lbl">Paid Days / LOP Days</td>
+          <td class="val" style="display:flex;gap:4px;align-items:center;">
+            <input type="text" id="paidDays" placeholder="30" style="width:45%;border-right:1px solid #cbd5e1;">
+            <input type="text" id="lopDays" placeholder="LOP: 0" style="width:55%;">
+          </td>
+        </tr>
+        <tr>
+          <td class="lbl">UAN Number</td>
+          <td class="val"><input type="text" id="empUan" maxlength="12" placeholder="12-Digit UAN"></td>
+          <td class="lbl">PF Account No.</td>
+          <td class="val"><input type="text" id="empPfNo" placeholder="HR/FBD/XXXXX/XXX"></td>
+        </tr>
+        <tr>
+          <td class="lbl">ESIC Number</td>
+          <td class="val"><input type="text" id="empEsic" placeholder="10/17-Digit ESIC IP No."></td>
+          <td class="lbl">PAN Number</td>
+          <td class="val"><input type="text" id="empPan" maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase;"></td>
+        </tr>
+        <tr>
+          <td class="lbl">Aadhaar Number</td>
+          <td class="val"><input type="text" id="empAadhaar" maxlength="14" placeholder="XXXX XXXX XXXX"></td>
+          <td class="lbl">Bank A/C &amp; IFSC</td>
+          <td class="val"><input type="text" id="empBank" placeholder="Bank Name / A/C No."></td>
+        </tr>
+      </table>
+
+      <!-- Dynamic Earnings & Deductions Columns -->
+      <div class="sal-columns">
+        <!-- Earnings -->
+        <div class="sal-box">
+          <div>
+            <table class="comp-tbl">
+              <thead>
+                <tr>
+                  <th>EARNINGS (आय)</th>
+                  <th class="amt-col">Amount (₹)</th>
+                  <th class="col-del no-print" style="width:26px;"></th>
+                </tr>
+              </thead>
+              <tbody id="earnBody"></tbody>
+            </table>
+            <div class="add-comp-bar no-print">
+              <button type="button" class="btn-add-comp" id="btnAddEarn">+ Add Earning Component</button>
+            </div>
+          </div>
+          <div class="tot-row">
+            <span>Total Earnings (Gross Pay)</span>
+            <span id="totEarn">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- Deductions -->
+        <div class="sal-box">
+          <div>
+            <table class="comp-tbl">
+              <thead>
+                <tr>
+                  <th>DEDUCTIONS (कटौती)</th>
+                  <th class="amt-col">Amount (₹)</th>
+                  <th class="col-del no-print" style="width:26px;"></th>
+                </tr>
+              </thead>
+              <tbody id="dedBody"></tbody>
+            </table>
+            <div class="add-comp-bar no-print">
+              <button type="button" class="btn-add-comp" id="btnAddDed">+ Add Deduction Component</button>
+            </div>
+          </div>
+          <div class="tot-row">
+            <span>Total Deductions</span>
+            <span id="totDed">₹0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Net Payable Summary -->
+      <div class="net-pay-box">
+        <div>
+          <div style="font-weight:800;font-size:12.5px;">NET SALARY PAYABLE (कुल देय शुद्ध वेतन)</div>
+          <div class="net-pay-words" id="netWords">In Words: Rupees Zero Only</div>
+        </div>
+        <div class="net-pay-amt" id="netPayAmt">₹0.00</div>
+      </div>
+
+      <!-- Footer Signatures -->
+      <div class="slip-footer">
+        <div>
+          <div style="font-weight:600;color:#475569;">Note: This is a computer-generated payslip.</div>
+          <div style="margin-top:4px;">Date: <input type="text" id="slipDate" placeholder="DD/MM/YYYY" style="border:none;border-bottom:1px dotted #64748b;width:95px;font-family:inherit;font-size:11.5px;font-weight:600;"></div>
+        </div>
+        <div style="text-align:center;min-width:170px;">
+          <div style="border-top:1px solid #000;padding-top:4px;font-weight:700;">Employee Signature</div>
+        </div>
+        <div style="text-align:right;min-width:200px;">
+          <div style="border-top:1px solid #000;padding-top:4px;font-weight:700;">Authorized Signatory (Employer)</div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../portal.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const earnBody = document.getElementById('earnBody');
+      const dedBody = document.getElementById('dedBody');
+      const chkAutoStat = document.getElementById('chkAutoStat');
+
+      const DEFAULT_EARNINGS = [
+        { name: 'Basic Pay', amt: '' },
+        { name: 'Dearness Allowance (DA)', amt: '' },
+        { name: 'House Rent Allowance (HRA)', amt: '' },
+        { name: 'Conveyance Allowance', amt: '' },
+        { name: 'Medical Allowance', amt: '' },
+        { name: 'Special / Other Allowance', amt: '' }
+      ];
+      const DEFAULT_DEDUCTIONS = [
+        { name: 'EPF (Employee Share 12%)', amt: '', key: 'epf' },
+        { name: 'ESIC (Employee Share 0.75%)', amt: '', key: 'esic' },
+        { name: 'Professional Tax (PT)', amt: '' },
+        { name: 'Income Tax / TDS', amt: '' },
+        { name: 'Loan / Advance Recovery', amt: '' }
+      ];
+
+      function num(v) {
+        const n = parseFloat(v);
+        return isNaN(n) || n < 0 ? 0 : n;
+      }
+
+      function numberToIndianWords(n) {
+        n = Math.round(n);
+        if (n <= 0) return 'Zero';
+        const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seven' + 'ty', 'Eighty', 'Ninety'];
+        function two(numVal) {
+          if (numVal < 20) return a[numVal];
+          return b[Math.floor(numVal / 10)] + (numVal % 10 ? ' ' + a[numVal % 10] : '');
+        }
+        let res = '';
+        const cr = Math.floor(n / 10000000); n %= 10000000;
+        const lk = Math.floor(n / 100000); n %= 100000;
+        const th = Math.floor(n / 1000); n %= 1000;
+        const hd = Math.floor(n / 100); n %= 100;
+        if (cr) res += two(cr) + ' Crore ';
+        if (lk) res += two(lk) + ' Lakh ';
+        if (th) res += two(th) + ' Thousand ';
+        if (hd) res += a[hd] + ' Hundred ';
+        if (n) res += (res ? 'and ' : '') + two(n);
+        return res.trim();
+      }
+
+      function createCompRow(tbody, item) {
+        const tr = document.createElement('tr');
+        if (item.key) tr.dataset.key = item.key;
+        tr.innerHTML = `
+          <td><input type="text" class="c-name" value="${item.name || ''}" placeholder="Component Name"></td>
+          <td><input type="number" class="c-amt" min="0" step="any" value="${item.amt ?? ''}" placeholder="0"></td>
+          <td class="col-del no-print"><button type="button" class="btn-rem-comp" title="Remove Component">×</button></td>
+        `;
+        tr.querySelector('.btn-rem-comp').onclick = () => {
+          if (tbody.children.length <= 1) return;
+          tr.remove();
+          recalcTotals();
+        };
+        tr.querySelector('.c-amt').addEventListener('input', () => {
+          if (tbody === earnBody && chkAutoStat.checked) applyAutoStat();
+          recalcTotals();
+        });
+        tbody.appendChild(tr);
+      }
+
+      function applyAutoStat() {
+        let basicDa = 0, gross = 0;
+        Array.from(earnBody.children).forEach(tr => {
+          const nm = (tr.querySelector('.c-name').value || '').toLowerCase();
+          const v = num(tr.querySelector('.c-amt').value);
+          gross += v;
+          if (nm.includes('basic') || nm.includes('dearness') || nm === 'da') basicDa += v;
+        });
+        const epfRow = dedBody.querySelector('tr[data-key="epf"] .c-amt');
+        const esicRow = dedBody.querySelector('tr[data-key="esic"] .c-amt');
+        if (epfRow) epfRow.value = Math.round(Math.min(basicDa, 15000) * 0.12);
+        if (esicRow) esicRow.value = gross <= 21000 ? Math.ceil(gross * 0.0075) : 0;
+      }
+
+      function recalcTotals() {
+        let te = 0, td = 0;
+        Array.from(earnBody.children).forEach(tr => te += num(tr.querySelector('.c-amt').value));
+        Array.from(dedBody.children).forEach(tr => td += num(tr.querySelector('.c-amt').value));
+        const net = Math.max(0, te - td);
+        document.getElementById('totEarn').textContent = '₹' + te.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('totDed').textContent = '₹' + td.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('netPayAmt').textContent = '₹' + net.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('netWords').textContent = 'In Words: Rupees ' + numberToIndianWords(net) + ' Only';
+      }
+
+      function initDefaultTables() {
+        earnBody.innerHTML = '';
+        dedBody.innerHTML = '';
+        DEFAULT_EARNINGS.forEach(i => createCompRow(earnBody, i));
+        DEFAULT_DEDUCTIONS.forEach(i => createCompRow(dedBody, i));
+        recalcTotals();
+      }
+      initDefaultTables();
+
+      document.getElementById('btnAddEarn').onclick = () => createCompRow(earnBody, { name: 'Custom Allowance', amt: '' });
+      document.getElementById('btnAddDed').onclick = () => createCompRow(dedBody, { name: 'Custom Deduction', amt: '' });
+      chkAutoStat.onchange = () => { if (chkAutoStat.checked) { applyAutoStat(); recalcTotals(); } };
+
+      // Logo Upload
+      const logoBox = document.getElementById('logoBox'), logoInp = document.getElementById('logoInp'), logoImg = document.getElementById('logoImg'), logoPh = document.getElementById('logoPh'), logoRem = document.getElementById('logoRem');
+      logoBox.onclick = (e) => { if (e.target !== logoRem) logoInp.click(); };
+      logoInp.onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          logoImg.src = ev.target.result;
+          logoImg.style.display = 'block';
+          logoPh.style.display = 'none';
+          logoRem.style.display = 'block';
+          logoBox.classList.remove('empty-logo');
+        };
+        r.readAsDataURL(f);
+      };
+      logoRem.onclick = (e) => {
+        e.stopPropagation();
+        logoImg.src = ''; logoImg.style.display = 'none';
+        logoPh.style.display = 'block'; logoRem.style.display = 'none';
+        logoBox.classList.add('empty-logo'); logoInp.value = '';
+      };
+
+      // Format Aadhaar
+      document.getElementById('empAadhaar').addEventListener('input', (e) => {
+        const digits = e.target.value.replace(/\D/g, '').slice(0, 12);
+        e.target.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+      });
+
+      // Sample Data
+      document.getElementById('btnSampleData').onclick = () => {
+        document.getElementById('compName').value = 'M/S APEX PRECISION ENGINEERING PVT. LTD.';
+        document.getElementById('compAddr').value = 'Plot No. 24, Sector-15A, Faridabad, Haryana - 121007 | Estt. PF Code: HR/FBD/58426';
+        document.getElementById('payMonth').value = 'December 2026';
+        document.getElementById('empName').value = 'Rajesh Kumar Sharma';
+        document.getElementById('empCode').value = 'APE-1042';
+        document.getElementById('empDesig').value = 'Senior Production Supervisor';
+        document.getElementById('empDept').value = 'Manufacturing';
+        document.getElementById('empDoj').value = '01/04/2018';
+        document.getElementById('paidDays').value = '31';
+        document.getElementById('lopDays').value = 'LOP: 0';
+        document.getElementById('empUan').value = '100987654321';
+        document.getElementById('empPfNo').value = 'HR/FBD/58426/1042';
+        document.getElementById('empEsic').value = '1324567890';
+        document.getElementById('empPan').value = 'ABCPS1234K';
+        document.getElementById('empAadhaar').value = '4321 8765 9012';
+        document.getElementById('empBank').value = 'SBI / 3098XXXX1122';
+        document.getElementById('slipDate').value = new Date().toISOString().slice(0, 10).split('-').reverse().join('/');
+
+        earnBody.innerHTML = '';
+        [
+          { name: 'Basic Pay', amt: 18000 },
+          { name: 'Dearness Allowance (DA)', amt: 4000 },
+          { name: 'House Rent Allowance (HRA)', amt: 6000 },
+          { name: 'Conveyance Allowance', amt: 1600 },
+          { name: 'Medical Allowance', amt: 1250 },
+          { name: 'Special Allowance', amt: 2150 }
+        ].forEach(i => createCompRow(earnBody, i));
+
+        dedBody.innerHTML = '';
+        [
+          { name: 'EPF (Employee Share 12%)', amt: 1800, key: 'epf' },
+          { name: 'ESIC (Employee Share 0.75%)', amt: 0, key: 'esic' },
+          { name: 'Professional Tax (PT)', amt: 200 },
+          { name: 'Income Tax / TDS', amt: 500 }
+        ].forEach(i => createCompRow(dedBody, i));
+        recalcTotals();
+      };
+
+      document.getElementById('btnClearForm').onclick = () => {
+        if (!confirm('क्या आप सैलरी स्लिप को खाली करना चाहते हैं?')) return;
+        document.querySelectorAll('.emp-grid input, #compName, #compAddr, #slipDate').forEach(i => i.value = '');
+        initDefaultTables();
+      };
+
+      document.getElementById('btnSavePdf').onclick = function () {
+        const nm = document.getElementById('empName').value.trim() || 'Employee';
+        const opt = { margin: [8, 10, 8, 10], filename: `Salary_Slip_${nm.replace(/\s+/g, '_')}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
+        html2pdf().set(opt).from(document.getElementById('printableFormArea')).save();
+      };
+      document.getElementById('btnPrint').onclick = () => window.print();
+    })();
+  </script>
+  <script src="../user-details.js"></script>
+  <script src="../letter-print-adjuster.js" defer></script>
+</body>
+</html>

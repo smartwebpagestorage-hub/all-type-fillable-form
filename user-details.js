@@ -745,6 +745,7 @@ const UserDetailsHub = (function() {
     'epfo-family-description-certificate': ['employer'],
     'epfo-ecr-generator': ['employer'],
     'epfo-withdrawn-pf-rejoin-same-ac': ['employer'],
+    'epfo-salary-slip': ['employer'],
 
     // 👨‍💼 Member Forms (EPFO सदस्य / कर्मचारी)
     'epfo-form-31-advance': ['member'],
