@@ -746,6 +746,7 @@ const UserDetailsHub = (function() {
     'epfo-ecr-generator': ['employer'],
     'epfo-withdrawn-pf-rejoin-same-ac': ['employer'],
     'epfo-salary-slip': ['employer'],
+    'hr-payroll-manager': ['employer'],
 
     // 👨‍💼 Member Forms (EPFO सदस्य / कर्मचारी)
     'epfo-form-31-advance': ['member'],
@@ -2198,6 +2199,11 @@ const UserDetailsHub = (function() {
           localStorage.setItem('sfs_form_drafts_v1', JSON.stringify(merged));
         } catch (e) {}
       }
+      if (data.hrCompanyPayroll && Array.isArray(data.hrCompanyPayroll.companies)) {
+        try {
+          localStorage.setItem('sfs_hr_payroll_v1', JSON.stringify(data.hrCompanyPayroll));
+        } catch (e) {}
+      }
 
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('sfs-cloud-synced', { detail: data }));
@@ -2385,7 +2391,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       UserDetailsHub.syncUserCloudFromFirestore();
     }
     const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
-    if (!page || page === 'index.html' || page === 'admin-users.html' || page === 'letter-template-builder.html' || page === 'epfo-ecr-generator.html') return;
+    if (!page || page === 'index.html' || page === 'admin-users.html' || page === 'letter-template-builder.html' || page === 'epfo-ecr-generator.html' || page === 'hr-payroll-manager.html') return;
     if (!document.querySelector('input[type="text"], input[type="tel"], input[type="email"], textarea')) return;
 
     const style = document.createElement('style');

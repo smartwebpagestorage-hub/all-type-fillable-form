@@ -526,6 +526,49 @@
         html2pdf().set(opt).from(document.getElementById('printableFormArea')).save();
       };
       document.getElementById('btnPrint').onclick = () => window.print();
+
+      // Pre-fill from HR Multi-Company Payroll Manager (?hr_emp=1)
+      try {
+        if (new URLSearchParams(window.location.search).get('hr_emp') === '1') {
+          const rawHr = sessionStorage.getItem('sfs_hr_payslip_data');
+          if (rawHr) {
+            const p = JSON.parse(rawHr);
+            const emp = p.emp || {};
+            document.getElementById('compName').value = p.compName || '';
+            document.getElementById('compAddr').value = p.compAddr || '';
+            document.getElementById('payMonth').value = p.payMonth || '';
+            document.getElementById('empName').value = emp.name || '';
+            document.getElementById('empCode').value = emp.empCode || '';
+            document.getElementById('empDesig').value = emp.desig || '';
+            document.getElementById('empUan').value = emp.uan || '';
+            document.getElementById('empPfNo').value = emp.pfNo || '';
+            document.getElementById('empEsic').value = emp.esicNo || '';
+            document.getElementById('empPan').value = emp.pan || '';
+            document.getElementById('empAadhaar').value = emp.aadhaar || '';
+            document.getElementById('empBank').value = emp.bank || '';
+            document.getElementById('paidDays').value = emp.paidDays ?? 30;
+            document.getElementById('lopDays').value = 'NCP: ' + (emp.ncpDays ?? 0);
+            if (chkEpfCap) chkEpfCap.checked = (Number(p.pfCap) > 0);
+
+            earnBody.innerHTML = '';
+            [
+              { name: 'Basic Pay', amt: emp.basic || 0 },
+              { name: 'Dearness Allowance (DA)', amt: emp.da || 0 },
+              { name: 'House Rent Allowance (HRA)', amt: emp.hra || 0 },
+              { name: 'Other Allowances', amt: emp.other || 0 }
+            ].forEach(i => createCompRow(earnBody, i));
+
+            dedBody.innerHTML = '';
+            [
+              { name: 'EPF (Employee Share)', amt: (p.calc && p.calc.eeEpf) || 0, key: 'epf', pct: String(p.epfPct || 12), base: 'basic_da' },
+              { name: 'ESIC (Employee Share)', amt: (p.calc && p.calc.eeEsic) || 0, key: 'esic', pct: String(p.esicPct || 0.75), base: 'gross' },
+              { name: 'Professional Tax (PT)', amt: emp.pt || 0, pct: '', base: 'fixed' },
+              { name: 'TDS / Other Deductions', amt: emp.tds || 0, pct: '', base: 'fixed' }
+            ].forEach(i => createCompRow(dedBody, i));
+            recalcTotals();
+          }
+        }
+      } catch (e) {}
     })();
   </script>
   <script src="../user-details.js"></script>

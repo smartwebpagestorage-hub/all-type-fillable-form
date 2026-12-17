@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Multi-Company Payroll, Salary Register, EPFO ECR &amp; ESIC Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../portal.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { --pri: #0284c7; --suc: #059669; --bg: #f1f5f9; --card: #ffffff; --bdr: #cbd5e1; --txt: #0f172a; --mut: #64748b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; background: var(--bg); color: var(--txt); line-height: 1.45; }
+
+    .hr-layout { display: grid; grid-template-columns: 270px 1fr; gap: 16px; max-width: 1460px; margin: 16px auto 60px auto; padding: 0 14px; }
+    @media (max-width: 960px) { .hr-layout { grid-template-columns: 1fr; } }
+
+    .hr-sidebar { background: var(--card); border: 1px solid var(--bdr); border-radius: 12px; padding: 14px; height: fit-content; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+    .hr-sb-hdr { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px; }
+    .hr-sb-hdr h2 { font-size: 14px; font-weight: 800; }
+    .comp-item {
+      padding: 9px 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; background: #f8fafc; transition: all 0.15s;
+    }
+    .comp-item:hover { border-color: #93c5fd; background: #eff6ff; }
+    .comp-item.active { border-color: var(--pri); background: #e0f2fe; box-shadow: 0 2px 6px rgba(2,132,199,0.15); }
+    .comp-item-title { font-weight: 800; font-size: 12.5px; color: #0f172a; }
+    .comp-item-meta { font-size: 10.5px; color: var(--mut); margin-top: 2px; }
+    .comp-item-acts { display: flex; gap: 6px; margin-top: 6px; }
+
+    .hr-main { min-width: 0; }
+    .hr-card { background: var(--card); border: 1px solid var(--bdr); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+    .hr-top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 12px; }
+    .month-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .m-pill {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .m-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    .ebtn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 7px; border: 1px solid transparent;
+      font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap;
+    }
+    .ebtn-pri { background: var(--pri); color: #fff; }
+    .ebtn-suc { background: linear-gradient(135deg,#059669,#047857); color: #fff; }
+    .ebtn-war { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .ebtn-out { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+    .ebtn-del { background: #fee2e2; color: #dc2626; border-color: #fecaca; padding: 3px 7px; font-size: 11px; }
+    .ebtn-slip { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; padding: 3px 7px; font-size: 11px; }
+
+    .actions-strip { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 12px; }
+    .sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .sum-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; }
+    .sum-card span { display: block; font-size: 10.5px; color: var(--mut); font-weight: 600; }
+    .sum-card strong { font-size: 15px; font-weight: 800; color: #0f172a; }
+
+    .tbl-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 8px; }
+    table.hr-tbl { width: 100%; border-collapse: collapse; min-width: 1450px; font-size: 11.5px; }
+    table.hr-tbl th { background: #0f172a; color: #fff; padding: 7px 5px; font-weight: 700; text-align: center; border-right: 1px solid #334155; white-space: nowrap; }
+    table.hr-tbl td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 3px; text-align: center; }
+    table.hr-tbl td input { width: 100%; border: 1px solid transparent; padding: 4px 5px; font-size: 11.5px; font-family: inherit; border-radius: 4px; text-align: right; background: transparent; }
+    table.hr-tbl td input.tl { text-align: left; }
+    table.hr-tbl td input.tc { text-align: center; }
+    table.hr-tbl td input:focus { outline: none; border-color: var(--pri); background: #f0f9ff; }
+    table.hr-tbl td.ro { background: #f8fafc; font-weight: 700; color: #0f172a; padding: 4px 6px; text-align: right; }
+
+    /* Modal */
+    .hrm-bd { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 10050; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .hrm-bd.open { display: flex; }
+    .hrm-box { background: #fff; border-radius: 12px; width: 100%; max-width: 500px; padding: 18px; box-shadow: 0 20px 45px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; }
+    .hrm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .hrm-grid label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+    .hrm-grid input, .hrm-grid select { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-family: inherit; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      .no-print, .app-toolbar, .hr-sidebar, .actions-strip, .month-pills, .col-act { display: none !important; }
+      .hr-layout { display: block; margin: 0; padding: 0; max-width: 100%; }
+      .hr-card { border: none; box-shadow: none; padding: 0; }
+      table.hr-tbl { min-width: 0; font-size: 9.5px; }
+      table.hr-tbl th { background: #e2e8f0 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-toolbar no-print">
+    <div class="toolbar-brand">
+      <a href="../index.html" class="btn-nav-home">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Home
+      </a>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary" id="btnBackupAll">📥 Backup All JSON</button>
+      <button type="button" class="btn btn-outline" id="btnRestoreAll">📤 Restore JSON</button>
+      <input type="file" id="inpRestoreAll" accept=".json" style="display:none;">
+      <button type="button" class="btn btn-success" id="btnPrintReg">🖨️ Print Register</button>
+    </div>
+  </header>
+
+  <div class="hr-layout">
+    <!-- Left Sidebar: Company Folders -->
+    <aside class="hr-sidebar no-print">
+      <div class="hr-sb-hdr">
+        <h2>📁 Company Folders</h2>
+        <button type="button" class="ebtn ebtn-pri" id="btnNewCompany" style="padding:5px 9px;font-size:11px;">+ Add</button>
+      </div>
+      <div id="companyList"></div>
+    </aside>
+
+    <!-- Main Payroll Workspace -->
+    <main class="hr-main">
+      <div class="hr-card">
+        <div class="hr-top-bar">
+          <div>
+            <h1 id="activeCompTitle" style="font-size:18px;font-weight:800;">Select or Add a Company</h1>
+            <div id="activeCompMeta" style="font-size:12px;color:#64748b;">PF Code | ESIC Code | PF % | ESIC %</div>
+          </div>
+          <div class="month-pills no-print" id="monthBar">
+            <span style="font-size:11.5px;font-weight:700;color:#475569;">Month:</span>
+            <div id="monthPills" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+            <input type="month" id="inpMonthPick" style="padding:4px 7px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;">
+            <button type="button" class="ebtn ebtn-out" id="btnOpenMonth" style="padding:4px 9px;font-size:11px;">+ Open</button>
+            <button type="button" class="ebtn ebtn-war" id="btnClonePrev" style="padding:4px 9px;font-size:11px;" title="पिछले महीने का डेटा इस महीने में कॉपी करें">⏭️ Clone Prev Month</button>
+          </div>
+        </div>
+
+        <!-- Actions Strip -->
+        <div class="actions-strip no-print">
+          <button type="button" class="ebtn ebtn-out" id="btnDlTpl">📥 Excel Template</button>
+          <button type="button" class="ebtn ebtn-pri" id="btnImportXlsx">📤 Import Excel / CSV</button>
+          <input type="file" id="inpImportXlsx" accept=".xlsx,.xls,.csv" style="display:none;">
+          <button type="button" class="ebtn ebtn-out" id="btnExportXlsx">📊 Export Excel Register</button>
+          <button type="button" class="ebtn ebtn-war" id="btnAddEmp">+ Add Employee</button>
+          <input type="text" id="inpSearchEmp" placeholder="🔍 Search Name / UAN..." style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;min-width:165px;">
+          <div style="flex:1;"></div>
+          <button type="button" class="ebtn ebtn-suc" id="btnGenEcr">🚀 Make EPFO ECR (#~# .txt)</button>
+          <button type="button" class="ebtn ebtn-pri" id="btnGenEsic" style="background:#0f766e;">🏥 Export ESIC (.csv)</button>
+        </div>
+
+        <!-- Summary Strip -->
+        <div class="sum-grid">
+          <div class="sum-card"><span>Employees</span><strong id="sumEmp">0</strong></div>
+          <div class="sum-card"><span>Total Gross Pay</span><strong id="sumGross">₹0</strong></div>
+          <div class="sum-card"><span>EPF (EE + ER)</span><strong id="sumEpf">₹0</strong></div>
+          <div class="sum-card"><span>ESIC (EE + ER)</span><strong id="sumEsic">₹0</strong></div>
+          <div class="sum-card"><span>PT + TDS / Other</span><strong id="sumOtherDed">₹0</strong></div>
+          <div class="sum-card" style="background:#ecfdf5;border-color:#86efac;"><span>Net Payable</span><strong id="sumNet" style="color:#047857;">₹0</strong></div>
+        </div>
+
+        <!-- Payroll Register Table -->
+        <div class="tbl-wrap">
+          <table class="hr-tbl">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Emp Code</th>
+                <th>Employee Name</th>
+                <th>Designation</th>
+                <th>UAN (12 Digit)</th>
+                <th>PF No.</th>
+                <th>ESIC No.</th>
+                <th>PAN</th>
+                <th>Aadhaar</th>
+                <th>Bank / A/C</th>
+                <th>Paid Days</th>
+                <th>NCP Days</th>
+                <th>Basic (₹)</th>
+                <th>DA (₹)</th>
+                <th>HRA (₹)</th>
+                <th>Other Allow.</th>
+                <th>Gross (₹)</th>
+                <th>EE EPF</th>
+                <th>EE ESIC</th>
+                <th>PT (₹)</th>
+                <th>TDS/Other</th>
+                <th>Net Pay (₹)</th>
+                <th class="col-act no-print">Slip / Del</th>
+              </tr>
+            </thead>
+            <tbody id="hrBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ECR Preview Card -->
+      <div class="hr-card no-print" id="ecrOutCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>📄 Generated EPFO ECR 2.0 (<code>#~#</code>) Preview</strong>
+          <button type="button" class="ebtn ebtn-out" id="btnCopyEcr">📋 Copy Text</button>
+        </div>
+        <pre id="ecrOutPre" style="background:#0f172a;color:#38bdf8;padding:10px;border-radius:8px;max-height:180px;overflow:auto;font-size:11.5px;"></pre>
+      </div>
+    </main>
+  </div>
+
+  <!-- Company Modal -->
+  <div class="hrm-bd" id="compModal">
+    <div class="hrm-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;">
+        <strong id="compModalTitle" style="font-size:15px;">🏢 Add Company Folder</strong>
+        <button type="button" id="btnCloseCompModal" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div class="hrm-grid">
+        <div style="grid-column:1/-1;"><label>Company / Establishment Name *</label><input id="cmName" type="text" placeholder="e.g. M/s V. S. International"></div>
+        <div style="grid-column:1/-1;"><label>Company Address</label><input id="cmAddr" type="text" placeholder="Plot No., Industrial Area, City - PIN"></div>
+        <div><label>PF Establishment Code</label><input id="cmPfCode" type="text" placeholder="HRFBD0050112000"></div>
+        <div><label>ESIC Employer Code</label><input id="cmEsicCode" type="text" placeholder="1300012345000"></div>
+        <div><label>Employee EPF %</label><input id="cmEpfPct" type="number" step="0.01" value="12"></div>
+        <div><label>Employee ESIC %</label><input id="cmEsicPct" type="number" step="0.01" value="0.75"></div>
+        <div style="grid-column:1/-1;">
+          <label>EPF Wage Ceiling</label>
+          <select id="cmPfCap">
+            <option value="15000" selected>Capped at ₹15,000 (Standard)</option>
+            <option value="0">Actual Basic + DA (Uncapped)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" class="ebtn ebtn-out" id="btnCancelComp">Cancel</button>
+        <button type="button" class="ebtn ebtn-pri" id="btnSaveComp">💾 Save Company</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../portal.js"></script>
+  <script src="../user-details.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const STORE_KEY = 'sfs_hr_payroll_v1';
+      let state = { companies: [], activeCompId: null, activeMonth: '' };
+      let editingCompId = null;
+
+      const curMonthDefault = () => {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      };
+
+      function num(v) { const n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : n; }
+      function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function cleanName(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9 .]/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+      function loadState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+          if (raw && Array.isArray(raw.companies) && raw.companies.length > 0) {
+            state = raw;
+          } else {
+            const defId = 'comp_' + Date.now();
+            const m = curMonthDefault();
+            state = {
+              companies: [{
+                id: defId,
+                name: 'M/S APEX PRECISION PVT. LTD.',
+                addr: 'Sector-15A, Faridabad, Haryana - 121007',
+                pfCode: 'HRFBD0058426000',
+                esicCode: '1300058426000',
+                epfPct: 12,
+                esicPct: 0.75,
+                pfCap: 15000,
+                months: {
+                  [m]: [
+                    { empCode: 'APE-01', name: 'RAMESH CHOKIKAR', desig: 'Supervisor', uan: '100026389870', pfNo: '58426/102', esicNo: '1324567890', pan: 'ABCPR1234K', aadhaar: '4321 8765 9012', bank: 'SBI/30981122', paidDays: 31, ncpDays: 0, basic: 15000, da: 3000, hra: 4000, other: 1500, pt: 200, tds: 0 },
+                    { empCode: 'APE-02', name: 'SUNITA DEVI', desig: 'Operator', uan: '100987654321', pfNo: '58426/105', esicNo: '1324567899', pan: 'ABCPS5678L', aadhaar: '9845 2310 7712', bank: 'PNB/11223344', paidDays: 30, ncpDays: 1, basic: 12000, da: 2000, hra: 2500, other: 1000, pt: 0, tds: 0 }
+                  ]
+                }
+              }],
+              activeCompId: defId,
+              activeMonth: m
+            };
+            saveState();
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (typeof UserDetailsHub !== 'undefined' && UserDetailsHub.saveUserCloudField) {
+          UserDetailsHub.saveUserCloudField('hrCompanyPayroll', state);
+        }
+      }
+
+      function getActiveComp() {
+        return state.companies.find(c => c.id === state.activeCompId) || state.companies[0] || null;
+      }
+
+      function calcRow(emp, comp) {
+        const basic = num(emp.basic), da = num(emp.da), hra = num(emp.hra), other = num(emp.other);
+        const gross = basic + da + hra + other;
+        const basicDa = basic + da;
+        const cap = num(comp.pfCap);
+        const epfWages = cap > 0 ? Math.min(basicDa, cap) : basicDa;
+        const epsWages = Math.min(epfWages, 15000);
+        const edliWages = Math.min(epfWages, 15000);
+        const epfPct = num(comp.epfPct || 12) / 100;
+        const esicPct = num(comp.esicPct || 0.75) / 100;
+
+        const eeEpf = Math.round(epfWages * epfPct);
+        const eps833 = Math.round(epsWages * 0.0833);
+        const erDiff = Math.max(0, eeEpf - eps833);
+        const eeEsic = (gross <= 21000 && gross > 0) ? Math.ceil(gross * esicPct) : 0;
+        const erEsic = (gross <= 21000 && gross > 0) ? Math.ceil(gross * 0.0325) : 0;
+        const pt = num(emp.pt), tds = num(emp.tds);
+        const net = Math.max(0, gross - (eeEpf + eeEsic + pt + tds));
+        return { gross, epfWages, epsWages, edliWages, eeEpf, eps833, erDiff, eeEsic, erEsic, pt, tds, net };
+      }
+
+      function renderCompanies() {
+        const listEl = document.getElementById('companyList');
+        listEl.innerHTML = state.companies.map(c => {
+          const mCount = Object.keys(c.months || {}).length;
+          return `
+            <div class="comp-item ${c.id === state.activeCompId ? 'active' : ''}" data-id="${esc(c.id)}">
+              <div class="comp-item-title">🏢 ${esc(c.name)}</div>
+              <div class="comp-item-meta">PF: ${esc(c.pfCode || '—')} | Months: ${mCount}</div>
+              <div class="comp-item-acts">
+                <button type="button" class="ebtn ebtn-out btn-edit-comp" data-id="${esc(c.id)}" style="padding:2px 7px;font-size:10.5px;">✏️ Edit</button>
+                <button type="button" class="ebtn ebtn-del btn-del-comp" data-id="${esc(c.id)}">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.comp-item').forEach(el => {
+          el.onclick = (e) => {
+            if (e.target.closest('button')) return;
+            state.activeCompId = el.dataset.id;
+            const c = getActiveComp();
+            const months = Object.keys(c.months || {}).sort().reverse();
+            state.activeMonth = months[0] || curMonthDefault();
+            saveState();
+            renderAll();
+          };
+        });
+        listEl.querySelectorAll('.btn-edit-comp').forEach(b => b.onclick = () => openCompModal(b.dataset.id));
+        listEl.querySelectorAll('.btn-del-comp').forEach(b => b.onclick = () => {
+          if (state.companies.length <= 1) { alert('कम से कम 1 कंपनी रहना आवश्यक है।'); return; }
+          if (!confirm('क्या आप इस कंपनी का पूरा फोल्डर हटाना चाहते हैं?')) return;
+          state.companies = state.companies.filter(c => c.id !== b.dataset.id);
+          if (state.activeCompId === b.dataset.id) {
+            state.activeCompId = state.companies[0].id;
+            state.activeMonth = Object.keys(state.companies[0].months || {}).sort().reverse()[0] || curMonthDefault();
+          }
+          saveState();
+          renderAll();
+        });
+      }
+
+      function renderMonths(comp) {
+        const pills = document.getElementById('monthPills');
+        const months = Object.keys(comp.months || {}).sort().reverse();
+        if (!state.activeMonth) state.activeMonth = months[0] || curMonthDefault();
+        if (!comp.months[state.activeMonth]) comp.months[state.activeMonth] = [];
+        document.getElementById('inpMonthPick').value = state.activeMonth;
+
+        pills.innerHTML = months.map(m => `
+          <button type="button" class="m-pill ${m === state.activeMonth ? 'active' : ''}" data-m="${esc(m)}">${esc(m)}</button>
+        `).join('');
+        pills.querySelectorAll('.m-pill').forEach(p => {
+          p.onclick = () => { state.activeMonth = p.dataset.m; saveState(); renderAll(); };
+        });
+      }
+
+      function renderTable() {
+        const comp = getActiveComp();
+        if (!comp) return;
+        document.getElementById('activeCompTitle').textContent = comp.name;
+        document.getElementById('activeCompMeta').textContent =
+          `PF Code: ${comp.pfCode || '—'} | ESIC: ${comp.esicCode || '—'} | EPF: ${comp.epfPct}% (${comp.pfCap > 0 ? 'Cap ₹15k' : 'Actual'}) | ESIC: ${comp.esicPct}% | Month: ${state.activeMonth}`;
+
+        const rows = comp.months[state.activeMonth] || [];
+        const q = (document.getElementById('inpSearchEmp').value || '').trim().toLowerCase();
+        const body = document.getElementById('hrBody');
+        body.innerHTML = '';
+
+        let tEmp = 0, tGross = 0, tEpf = 0, tEsic = 0, tOtherDed = 0, tNet = 0;
+
+        rows.forEach((emp, idx) => {
+          if (q && !((emp.name || '').toLowerCase().includes(q) || (emp.uan || '').includes(q) || (emp.empCode || '').toLowerCase().includes(q))) {
+            return;
+          }
+          const c = calcRow(emp, comp);
+          tEmp++; tGross += c.gross; tEpf += (c.eeEpf + c.eps833 + c.erDiff); tEsic += (c.eeEsic + c.erEsic); tOtherDed += (c.pt + c.tds); tNet += c.net;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-weight:700;">${idx + 1}</td>
+            <td><input class="tc" data-k="empCode" value="${esc(emp.empCode)}" style="width:68px;"></td>
+            <td><input class="tl" data-k="name" value="${esc(emp.name)}" style="width:140px;font-weight:600;"></td>
+            <td><input class="tl" data-k="desig" value="${esc(emp.desig)}" style="width:95px;"></td>
+            <td><input class="tc" data-k="uan" maxlength="12" value="${esc(emp.uan)}" style="width:102px;"></td>
+            <td><input class="tc" data-k="pfNo" value="${esc(emp.pfNo)}" style="width:90px;"></td>
+            <td><input class="tc" data-k="esicNo" value="${esc(emp.esicNo)}" style="width:95px;"></td>
+            <td><input class="tc" data-k="pan" maxlength="10" value="${esc(emp.pan)}" style="width:86px;text-transform:uppercase;"></td>
+            <td><input class="tc" data-k="aadhaar" maxlength="14" value="${esc(emp.aadhaar)}" style="width:105px;"></td>
+            <td><input class="tl" data-k="bank" value="${esc(emp.bank)}" style="width:110px;"></td>
+            <td><input type="number" class="tc" data-k="paidDays" value="${emp.paidDays ?? 30}" style="width:52px;"></td>
+            <td><input type="number" class="tc" data-k="ncpDays" min="0" max="31" value="${emp.ncpDays ?? 0}" style="width:50px;"></td>
+            <td><input type="number" data-k="basic" value="${emp.basic ?? 0}" style="width:74px;"></td>
+            <td><input type="number" data-k="da" value="${emp.da ?? 0}" style="width:66px;"></td>
+            <td><input type="number" data-k="hra" value="${emp.hra ?? 0}" style="width:66px;"></td>
+            <td><input type="number" data-k="other" value="${emp.other ?? 0}" style="width:68px;"></td>
+            <td class="ro cell-gross">${c.gross.toLocaleString('en-IN')}</td>
+            <td class="ro cell-epf">${c.eeEpf.toLocaleString('en-IN')}</td>
+            <td class="ro cell-esic">${c.eeEsic.toLocaleString('en-IN')}</td>
+            <td><input type="number" data-k="pt" value="${emp.pt ?? 0}" style="width:58px;"></td>
+            <td><input type="number" data-k="tds" value="${emp.tds ?? 0}" style="width:64px;"></td>
+            <td class="ro cell-net" style="color:#047857;">${c.net.toLocaleString('en-IN')}</td>
+            <td class="col-act no-print" style="white-space:nowrap;">
+              <button type="button" class="ebtn ebtn-slip" title="Open Printable Salary Slip">💵 Slip</button>
+              <button type="button" class="ebtn ebtn-del" title="Remove">×</button>
+            </td>
+          `;
+
+          tr.querySelectorAll('input').forEach(inp => {
+            inp.addEventListener('input', () => {
+              emp[inp.dataset.k] = inp.type === 'number' ? num(inp.value) : inp.value;
+              const nc = calcRow(emp, comp);
+              tr.querySelector('.cell-gross').textContent = nc.gross.toLocaleString('en-IN');
+              tr.querySelector('.cell-epf').textContent = nc.eeEpf.toLocaleString('en-IN');
+              tr.querySelector('.cell-esic').textContent = nc.eeEsic.toLocaleString('en-IN');
+              tr.querySelector('.cell-net').textContent = nc.net.toLocaleString('en-IN');
+              updateSummaryCards(comp);
+              saveState();
+            });
+          });
+
+          tr.querySelector('.ebtn-slip').onclick = () => {
+            const nc = calcRow(emp, comp);
+            const payload = {
+              compName: comp.name, compAddr: comp.addr, payMonth: state.activeMonth,
+              epfPct: comp.epfPct, esicPct: comp.esicPct, pfCap: comp.pfCap,
+              emp, calc: nc
+            };
+            sessionStorage.setItem('sfs_hr_payslip_data', JSON.stringify(payload));
+            window.open('epfo-salary-slip.html?hr_emp=1', '_blank');
+          };
+
+          tr.querySelector('.ebtn-del').onclick = () => {
+            if (!confirm(`कर्मचारी "${emp.name || 'Row'}" हटाएं?`)) return;
+            rows.splice(idx, 1);
+            saveState();
+            renderTable();
+          };
+          body.appendChild(tr);
+        });
+
+        updateSummaryCards(comp);
+      }
+
+      function updateSummaryCards(comp) {
+        const rows = comp.months[state.activeMonth] || [];
+        let tEmp = 0, tGross = 0, tEpf = 0, tEsic = 0, tOther = 0, tNet = 0;
+        rows.forEach(emp => {
+          const c = calcRow(emp, comp);
+          tEmp++; tGross += c.gross; tEpf += (c.eeEpf + c.eps833 + c.erDiff); tEsic += (c.eeEsic + c.erEsic); tOther += (c.pt + c.tds); tNet += c.net;
+        });
+        document.getElementById('sumEmp').textContent = tEmp;
+        document.getElementById('sumGross').textContent = '₹' + tGross.toLocaleString('en-IN');
+        document.getElementById('sumEpf').textContent = '₹' + tEpf.toLocaleString('en-IN');
+        document.getElementById('sumEsic').textContent = '₹' + tEsic.toLocaleString('en-IN');
+        document.getElementById('sumOtherDed').textContent = '₹' + tOther.toLocaleString('en-IN');
+        document.getElementById('sumNet').textContent = '₹' + tNet.toLocaleString('en-IN');
+      }
+
+      function renderAll() {
+        renderCompanies();
+        const comp = getActiveComp();
+        if (comp) {
+          renderMonths(comp);
+          renderTable();
+        }
+      }
+
+      // Company Modal
+      const compModal = document.getElementById('compModal');
+      function openCompModal(compId = null) {
+        editingCompId = compId;
+        const c = compId ? state.companies.find(x => x.id === compId) : null;
+        document.getElementById('compModalTitle').textContent = c ? '✏️ Edit Company Folder' : '🏢 Add Company Folder';
+        document.getElementById('cmName').value = c ? c.name : '';
+        document.getElementById('cmAddr').value = c ? c.addr : '';
+        document.getElementById('cmPfCode').value = c ? c.pfCode : '';
+        document.getElementById('cmEsicCode').value = c ? c.esicCode : '';
+        document.getElementById('cmEpfPct').value = c ? c.epfPct : 12;
+        document.getElementById('cmEsicPct').value = c ? c.esicPct : 0.75;
+        document.getElementById('cmPfCap').value = c ? String(c.pfCap) : '15000';
+        compModal.classList.add('open');
+      }
+      document.getElementById('btnNewCompany').onclick = () => openCompModal(null);
+      document.getElementById('btnCloseCompModal').onclick = () => compModal.classList.remove('open');
+      document.getElementById('btnCancelComp').onclick = () => compModal.classList.remove('open');
+      document.getElementById('btnSaveComp').onclick = () => {
+        const name = document.getElementById('cmName').value.trim();
+        if (!name) { alert('कृपया कंपनी का नाम दर्ज करें।'); return; }
+        const obj = {
+          name,
+          addr: document.getElementById('cmAddr').value.trim(),
+          pfCode: document.getElementById('cmPfCode').value.trim(),
+          esicCode: document.getElementById('cmEsicCode').value.trim(),
+          epfPct: num(document.getElementById('cmEpfPct').value) || 12,
+          esicPct: num(document.getElementById('cmEsicPct').value) || 0.75,
+          pfCap: num(document.getElementById('cmPfCap').value)
+        };
+        if (editingCompId) {
+          const ex = state.companies.find(c => c.id === editingCompId);
+          if (ex) Object.assign(ex, obj);
+        } else {
+          const newId = 'comp_' + Date.now();
+          const m = curMonthDefault();
+          state.companies.push(Object.assign({ id: newId, months: { [m]: [] } }, obj));
+          state.activeCompId = newId;
+          state.activeMonth = m;
+        }
+        saveState();
+        compModal.classList.remove('open');
+        renderAll();
+      };
+
+      // Month Management
+      document.getElementById('btnOpenMonth').onclick = () => {
+        const m = document.getElementById('inpMonthPick').value;
+        if (!m) return;
+        const comp = getActiveComp();
+        if (!comp.months[m]) comp.months[m] = [];
+        state.activeMonth = m;
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById('btnClonePrev').onclick = () => {
+        const comp = getActiveComp();
+        const months = Object.keys(comp.months || {}).filter(x => x !== state.activeMonth).sort().reverse();
+        if (months.length === 0) { alert('कॉपी करने के लिए कोई पिछला महीना उपलब्ध नहीं है।'); return; }
+        const prevM = months[0];
+        if ((comp.months[state.activeMonth] || []).length > 0 && !confirm(`"${prevM}" का डेटा "${state.activeMonth}" में कॉपी करें? (मौजूदा पंक्तियाँ बदल जाएंगी)`)) return;
+        comp.months[state.activeMonth] = JSON.parse(JSON.stringify(comp.months[prevM] || []));
+        saveState();
+        renderTable();
+        alert(`✅ "${prevM}" के सभी कर्मचारी "${state.activeMonth}" में कॉपी हो गए!`);
+      };
+
+      document.getElementById('btnAddEmp').onclick = () => {
+        const comp = getActiveComp();
+        comp.months[state.activeMonth].push({
+          empCode: '', name: '', desig: '', uan: '', pfNo: '', esicNo: '', pan: '', aadhaar: '', bank: '',
+          paidDays: 30, ncpDays: 0, basic: 0, da: 0, hra: 0, other: 0, pt: 0, tds: 0
+        });
+        saveState();
+        renderTable();
+      };
+
+      document.getElementById('inpSearchEmp').addEventListener('input', renderTable);
+
+      // Excel Template & Bulk Import / Export
+      document.getElementById('btnDlTpl').onclick = () => {
+        const headers = ['EmpCode','Name','Designation','UAN','PF_No','ESIC_No','PAN','Aadhaar','Bank_AC','Paid_Days','NCP_Days','Basic','DA','HRA','Other_Allowances','PT','TDS_Other_Ded'];
+        const sample = ['EMP-01','RAMESH CHOKIKAR','Supervisor','100026389870','58426/102','1324567890','ABCPR1234K','4321 8765 9012','SBI/30981122',31,0,15000,3000,4000,1500,200,0];
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          const ws = XLSX.utils.aoa_to_sheet([headers, sample]);
+          XLSX.utils.book_append_sheet(wb, ws, 'HR_Payroll_Import');
+          XLSX.writeFile(wb, 'HR_Payroll_Bulk_Template.xlsx');
+        } else {
+          dlFile([headers, sample].map(r => r.join(',')).join('\n'), 'HR_Payroll_Bulk_Template.csv', 'text/csv');
+        }
+      };
+
+      const inpXlsx = document.getElementById('inpImportXlsx');
+      document.getElementById('btnImportXlsx').onclick = () => inpXlsx.click();
+      inpXlsx.onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const ext = f.name.split('.').pop().toLowerCase();
+        const processMatrix = (matrix) => {
+          const comp = getActiveComp();
+          const imported = [];
+          matrix.forEach((r, i) => {
+            if (!r || r.length < 2) return;
+            if (i === 0 && String(r[1] || '').toLowerCase().includes('name')) return;
+            if (!String(r[1] || '').trim() && !String(r[3] || '').trim()) return;
+            imported.push({
+              empCode: String(r[0] || '').trim(), name: String(r[1] || '').trim(), desig: String(r[2] || '').trim(),
+              uan: String(r[3] || '').replace(/\D/g, '').slice(0, 12), pfNo: String(r[4] || '').trim(), esicNo: String(r[5] || '').trim(),
+              pan: String(r[6] || '').trim().toUpperCase(), aadhaar: String(r[7] || '').trim(), bank: String(r[8] || '').trim(),
+              paidDays: num(r[9] || 30), ncpDays: num(r[10] || 0), basic: num(r[11]), da: num(r[12]), hra: num(r[13]),
+              other: num(r[14]), pt: num(r[15]), tds: num(r[16])
+            });
+          });
+          comp.months[state.activeMonth] = imported;
+          saveState();
+          renderTable();
+          alert(`✅ ${imported.length} कर्मचारी "${state.activeMonth}" में इम्पोर्ट हो गए!`);
+        };
+
+        if (ext === 'csv') {
+          const r = new FileReader();
+          r.onload = ev => processMatrix(ev.target.result.split(/\r?\n/).filter(Boolean).map(l => l.split(',').map(c => c.replace(/^"|"$/g, '').trim())));
+          r.readAsText(f);
+        } else if (typeof XLSX !== 'undefined') {
+          const r = new FileReader();
+          r.onload = ev => {
+            const wb = XLSX.read(ev.target.result, { type: 'array' });
+            processMatrix(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' }));
+          };
+          r.readAsArrayBuffer(f);
+        }
+        e.target.value = '';
+      };
+
+      document.getElementById('btnExportXlsx').onclick = () => {
+        const comp = getActiveComp();
+        const rows = comp.months[state.activeMonth] || [];
+        const headers = ['EmpCode','Name','Designation','UAN','PF_No','ESIC_No','PAN','Aadhaar','Bank_AC','Paid_Days','NCP_Days','Basic','DA','HRA','Other_Allow','Gross_Pay','EPF_Wages','EE_EPF','EPS_8.33','ER_Diff','EE_ESIC','ER_ESIC','PT','TDS_Other','Net_Pay'];
+        const aoa = [headers];
+        rows.forEach(emp => {
+          const c = calcRow(emp, comp);
+          aoa.push([emp.empCode, emp.name, emp.desig, emp.uan, emp.pfNo, emp.esicNo, emp.pan, emp.aadhaar, emp.bank, emp.paidDays, emp.ncpDays, emp.basic, emp.da, emp.hra, emp.other, c.gross, c.epfWages, c.eeEpf, c.eps833, c.erDiff, c.eeEsic, c.erEsic, c.pt, c.tds, c.net]);
+        });
+        const fname = `Salary_Register_${comp.name.replace(/[^A-Za-z0-9]/g, '_')}_${state.activeMonth}`;
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Salary_Register');
+          XLSX.writeFile(wb, fname + '.xlsx');
+        } else {
+          dlFile(aoa.map(r => r.join(',')).join('\n'), fname + '.csv', 'text/csv');
+        }
+      };
+
+      // Generate EPFO ECR (#~# .txt) directly from Month's Salary Sheet
+      document.getElementById('btnGenEcr').onclick = () => {
+        const comp = getActiveComp();
+        const rows = comp.months[state.activeMonth] || [];
+        const seen = new Set(), errs = [], lines = [];
+        rows.forEach((emp, i) => {
+          const uan = String(emp.uan || '').replace(/\D/g, '');
+          const nm = cleanName(emp.name);
+          if (!uan && !nm) return;
+          if (!/^\d{12}$/.test(uan)) errs.push(`Row ${i + 1} (${nm}): UAN 12 अंकों का होना चाहिए`);
+          if (seen.has(uan)) errs.push(`Row ${i + 1}: डुप्लिकेट UAN (${uan})`);
+          seen.add(uan);
+          const c = calcRow(emp, comp);
+          lines.push([uan, nm, c.gross, c.epfWages, c.epsWages, c.edliWages, c.eeEpf, c.eps833, c.erDiff, num(emp.ncpDays), 0].join('#~#'));
+        });
+        if (errs.length) { alert('⚠️ ECR त्रुटियाँ:\n' + errs.join('\n')); return; }
+        if (!lines.length) { alert('कोई कर्मचारी डेटा नहीं मिला।'); return; }
+        const txt = lines.join('\r\n');
+        document.getElementById('ecrOutPre').textContent = txt;
+        document.getElementById('ecrOutCard').style.display = 'block';
+        dlFile(txt, `ECR_${(comp.pfCode || 'EPFO').replace(/[^A-Za-z0-9]/g, '')}_${state.activeMonth.replace('-', '')}.txt`, 'text/plain;charset=utf-8');
+      };
+
+      // Generate ESIC Monthly Contribution CSV
+      document.getElementById('btnGenEsic').onclick = () => {
+        const comp = getActiveComp();
+        const rows = comp.months[state.activeMonth] || [];
+        const out = [['IP Number', 'IP Name', 'No of Days', 'Total Monthly Wages', 'Reason Code', 'EE Share (0.75%)', 'ER Share (3.25%)']];
+        rows.forEach(emp => {
+          const ip = String(emp.esicNo || '').replace(/\D/g, '');
+          if (!ip) return;
+          const c = calcRow(emp, comp);
+          out.push([ip, cleanName(emp.name), num(emp.paidDays), c.gross, num(emp.paidDays) === 0 ? '1' : '0', c.eeEsic, c.erEsic]);
+        });
+        if (out.length <= 1) { alert('ESIC नंबर वाले कोई कर्मचारी नहीं मिले।'); return; }
+        dlFile(out.map(r => r.join(',')).join('\n'), `ESIC_${(comp.esicCode || 'ESIC').replace(/[^A-Za-z0-9]/g, '')}_${state.activeMonth.replace('-', '')}.csv`, 'text/csv');
+      };
+
+      function dlFile(content, name, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btnCopyEcr').onclick = () => {
+        navigator.clipboard.writeText(document.getElementById('ecrOutPre').textContent).then(() => alert('✅ ECR Text कॉपी हो गया!'));
+      };
+      document.getElementById('btnPrintReg').onclick = () => window.print();
+
+      document.getElementById('btnBackupAll').onclick = () => {
+        dlFile(JSON.stringify(state, null, 2), 'HR_MultiCompany_Payroll_Backup.json', 'application/json');
+      };
+      const inpRes = document.getElementById('inpRestoreAll');
+      document.getElementById('btnRestoreAll').onclick = () => inpRes.click();
+      inpRes.onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && Array.isArray(parsed.companies)) {
+              state = parsed;
+              saveState();
+              renderAll();
+              alert('✅ सभी कंपनी फोल्डर व सैलरी शीट रिस्टोर हो गए!');
+            }
+          } catch (err) { alert('अमान्य JSON बैकअप फाइल'); }
+          e.target.value = '';
+        };
+        r.readAsText(f);
+      };
+
+      window.addEventListener('sfs-cloud-synced', (ev) => {
+        const d = ev.detail || {};
+        if (d.hrCompanyPayroll && Array.isArray(d.hrCompanyPayroll.companies) && d.hrCompanyPayroll.companies.length > 0) {
+          state = d.hrCompanyPayroll;
+          localStorage.setItem(STORE_KEY, JSON.stringify(state));
+          renderAll();
+        }
+      });
+
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
