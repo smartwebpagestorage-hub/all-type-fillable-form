@@ -5,6 +5,25 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Inject universal Back button next to Home button inside .toolbar-brand on form pages
+  const tbBrand = document.querySelector('.app-toolbar .toolbar-brand');
+  if (tbBrand && !tbBrand.querySelector('.btn-nav-back')) {
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'btn-nav-back';
+    backBtn.title = 'पिछले पेज पर वापस जाएं (Go Back)';
+    backBtn.innerHTML = '⬅️ Back';
+    backBtn.addEventListener('click', () => {
+      if (window.history.length > 1 && document.referrer) {
+        window.history.back();
+      } else {
+        const homeLink = tbBrand.querySelector('.btn-nav-home');
+        window.location.href = homeLink ? homeLink.getAttribute('href') : '../index.html';
+      }
+    });
+    tbBrand.prepend(backBtn);
+  }
+
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')

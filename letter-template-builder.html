@@ -249,8 +249,9 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
     <button id="btnBuilderLogin" class="tbb sec" style="font-size:11px;" title="एडमिन लॉगिन करें">👑 एडमिन लॉगिन</button>
     <button id="btnBuilderLogout" class="tbb sec" style="display:none;font-size:11px;color:#f87171;" title="लॉगआउट">🚪 लॉगआउट</button>
   </div>
-  <a href="admin-users.html" class="tbb sec" style="text-decoration:none;">🏠 Admin</a>
-  <a href="index.html" class="tbb sec" style="text-decoration:none;">🌐 मुख्य पोर्टल</a>
+  <button type="button" class="tbb sec" id="btnBuilderBack" onclick="history.length>1?history.back():location.href='index.html'" style="background:#334155;color:#fff;border-color:#475569;">⬅️ Back</button>
+  <a href="admin-users.html" class="tbb sec" style="text-decoration:none;">👑 Admin</a>
+  <a href="index.html" class="tbb" style="text-decoration:none;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-weight:700;">🏠 Home</a>
 </header>
 
 <!-- MAIN BODY -->
@@ -271,6 +272,34 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
     <button class="inb tbl" id="iTable"><span class="ibibc">⊞</span><span class="iblbl">Table<br><span style="color:#fff8;font-weight:400;font-size:8px">(तालिका)</span></span></button>
     <button class="inb br" id="iHR"><span class="ibibc">──</span><span class="iblbl">Full Line<br><span style="color:#fff8;font-weight:400;font-size:8px">(सीधी लाइन)</span></span></button>
     <button class="inb fld" id="iToggleLH"><span class="ibibc">🏛️</span><span class="iblbl">Logo/Header<br><span style="color:#fff8;font-weight:400;font-size:8px">(लोगो हेडर)</span></span></button>
+    <button class="inb tbl" id="iChk"><span class="ibibc">☑️</span><span class="iblbl">Checkbox<br><span style="color:#fff8;font-weight:400;font-size:8px">(चेकबॉक्स)</span></span></button>
+    <button class="inb tbl" id="iFormGrid"><span class="ibibc">📋</span><span class="iblbl">Form Grid<br><span style="color:#fff8;font-weight:400;font-size:8px">(फॉर्म ग्रिड)</span></span></button>
+    <button class="inb sig" id="iSecBar"><span class="ibibc">🔖</span><span class="iblbl">Section Bar<br><span style="color:#fff8;font-weight:400;font-size:8px">(अनुभाग पट्टी)</span></span></button>
+    <button class="inb sig" id="iOfficeBox"><span class="ibibc">🏢</span><span class="iblbl">Office Use<br><span style="color:#fff8;font-weight:400;font-size:8px">(कार्यालय हेतु)</span></span></button>
+    <button class="inb dt" id="iStamp"><span class="ibibc">🖼️</span><span class="iblbl">Sign/Stamp<br><span style="color:#fff8;font-weight:400;font-size:8px">(मुहर/हस्ताक्षर)</span></span></button>
+    <input type="file" id="inpStampImg" accept="image/*" style="display:none;">
+  </div>
+  <div class="sbsec">💬 Govt Phrases &amp; Watermark</div>
+  <div style="padding:2px 9px 6px 9px;display:flex;flex-direction:column;gap:5px;">
+    <select id="selGovtPhrase" class="rtsel" style="width:100%;font-size:10.5px;height:26px;" title="सरकारी वाक्यांश डालें">
+      <option value="">+ सरकारी वाक्यांश चुनें (Insert Phrase)...</option>
+      <option value="उपर्युक्त विषय के संदर्भ में अवलोकनार्थ एवं आवश्यक कार्यवाही हेतु सादर प्रस्तुत है।">अवलोकनार्थ एवं कार्यवाही हेतु प्रस्तुत</option>
+      <option value="सक्षम प्राधिकारी के प्रशासनिक अनुमोदनार्थ सादर प्रस्तुत।">सक्षम प्राधिकारी के अनुमोदनार्थ</option>
+      <option value="यथाप्रस्तावित अनुमोदित। (Approved as proposed.)">यथाप्रस्तावित अनुमोदित</option>
+      <option value="कृपया नियमानुसार जांच कर अपनी टिप्पणी सहित पुनः प्रस्तुत करें।">जांच कर पुनः प्रस्तुत करें</option>
+      <option value="अतः आपसे अनुरोध है कि इस संबंध में आवश्यक कार्यवाही करने का कष्ट करें।">आवश्यक कार्यवाही हेतु अनुरोध</option>
+      <option value="मैं एतद्द्वारा घोषणा करता/करती हूँ कि उपरोक्त सभी विवरण मेरी जानकारी के अनुसार सत्य एवं सही हैं।">स्व-घोषणा (Self Declaration)</option>
+      <option value="प्रतिलिपि सूचनार्थ एवं आवश्यक कार्यवाही हेतु प्रेषित:">प्रतिलिपि प्रेषित (Copy to)</option>
+      <option value="It is certified that the particulars furnished above have been verified from office records and found correct.">Verified from Office Records (EN)</option>
+      <option value="You are requested to kindly consider the above request and accord necessary sanction/approval.">Request for Sanction/Approval (EN)</option>
+    </select>
+    <select id="selWatermark" class="rtsel" style="width:100%;font-size:10.5px;height:26px;" title="पेज वॉटरमार्क">
+      <option value="">💧 Watermark: None</option>
+      <option value="DRAFT">💧 Watermark: DRAFT</option>
+      <option value="CONFIDENTIAL">💧 Watermark: CONFIDENTIAL</option>
+      <option value="OFFICE COPY">💧 Watermark: OFFICE COPY</option>
+      <option value="URGENT">💧 Watermark: URGENT</option>
+    </select>
   </div>
   <div class="sbsec">📏 Blank Width</div>
   <div class="bsr">
@@ -1781,6 +1810,78 @@ function init() {
     $('btnHideLH').onclick = () => {
       window._blankShowLH = false;
       updateDocLayout();
+    };
+  }
+  if ($('iChk')) {
+    $('iChk').onclick = () => {
+      insHTML('<label style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;"><input type="checkbox"> <span>Option</span></label>');
+      toast('☑️ Checkbox inserted', 'ok');
+    };
+  }
+  if ($('iFormGrid')) {
+    $('iFormGrid').onclick = () => {
+      insHTML(`<table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px;">
+        <tr><td style="border:1px solid #475569;padding:5px 8px;width:30%;font-weight:700;background:#f8fafc;">1. Name / नाम</td><td style="border:1px solid #475569;padding:5px 8px;width:70%;"><span class="blank-span" style="width:220px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td></tr>
+        <tr><td style="border:1px solid #475569;padding:5px 8px;font-weight:700;background:#f8fafc;">2. Designation / पदनाम</td><td style="border:1px solid #475569;padding:5px 8px;"><span class="blank-span" style="width:220px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td></tr>
+        <tr><td style="border:1px solid #475569;padding:5px 8px;font-weight:700;background:#f8fafc;">3. ID / Code No.</td><td style="border:1px solid #475569;padding:5px 8px;"><span class="blank-span" style="width:220px;color:transparent;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td></tr>
+      </table>`);
+      toast('📋 2-Column Form Grid inserted', 'ok');
+    };
+  }
+  if ($('iSecBar')) {
+    $('iSecBar').onclick = () => {
+      insHTML('<div style="background:#f1f5f9;border-left:4px solid #0f172a;padding:4px 9px;font-weight:800;font-size:12.5px;margin:10px 0 6px 0;">PART-A: SECTION HEADING / अनुभाग शीर्षक</div>');
+      toast('🔖 Section Bar inserted', 'ok');
+    };
+  }
+  if ($('iOfficeBox')) {
+    $('iOfficeBox').onclick = () => {
+      insHTML(`<div style="border:1.5px solid #0f172a;padding:8px 10px;margin:12px 0;font-size:12px;">
+        <div style="font-weight:800;text-decoration:underline;margin-bottom:5px;">FOR OFFICE USE ONLY (केवल कार्यालयीन उपयोग हेतु)</div>
+        <div>Verified with office records and found correct / recommended for approval.</div>
+        <div style="display:flex;justify-content:space-between;margin-top:26px;font-weight:700;"><span>Dealing Assistant</span><span>Section Supervisor</span><span>Competent Authority</span></div>
+      </div>`);
+      toast('🏢 Office Use Box inserted', 'ok');
+    };
+  }
+  if ($('iStamp') && $('inpStampImg')) {
+    $('iStamp').onclick = () => { saveSel(); $('inpStampImg').click(); };
+    $('inpStampImg').onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        insHTML(`<img src="${ev.target.result}" alt="Stamp/Sign" style="max-height:70px;max-width:160px;object-fit:contain;vertical-align:middle;margin:4px;">`);
+        toast('🖼️ Signature / Stamp inserted', 'ok');
+      };
+      r.readAsDataURL(f);
+      e.target.value = '';
+    };
+  }
+  if ($('selGovtPhrase')) {
+    $('selGovtPhrase').onchange = function () {
+      if (!this.value) return;
+      insHTML('<p>' + this.value + '</p>');
+      this.value = '';
+      toast('💬 Phrase inserted', 'ok');
+    };
+  }
+  if ($('selWatermark')) {
+    $('selWatermark').onchange = function () {
+      let wm = document.getElementById('sheetWatermarkOverlay');
+      if (!this.value) {
+        if (wm) wm.remove();
+        return;
+      }
+      if (!wm) {
+        wm = document.createElement('div');
+        wm.id = 'sheetWatermarkOverlay';
+        wm.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:64px;font-weight:900;color:rgba(15,23,42,0.06);transform:rotate(-32deg);letter-spacing:8px;z-index:0;user-select:none;';
+        pSheet.style.position = 'relative';
+        pSheet.appendChild(wm);
+      }
+      wm.textContent = this.value;
+      toast('💧 Watermark: ' + this.value, 'ok');
     };
   }
 

@@ -2292,3 +2292,54 @@ body.dark-mode .user-navbar-profile {
   }
 }
 
+
+
+/* High-Visibility Blue Home & Back Buttons across all Form Pages */
+.app-toolbar .toolbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.app-toolbar .btn-nav-home {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 7px 14px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45) !important;
+  white-space: nowrap;
+  transition: transform 0.15s, filter 0.15s;
+}
+.app-toolbar .btn-nav-home:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  color: #ffffff !important;
+}
+.app-toolbar .btn-nav-back {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(135deg, #334155, #475569) !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 7px 13px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s, filter 0.15s;
+}
+.app-toolbar .btn-nav-back:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
