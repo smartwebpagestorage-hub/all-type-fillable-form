@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intimation of Emergency Hospitalization &amp; Permission for Medical Treatment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portal.css">
+  <style id="dynamicPageSizeStyle">
+    @page { size: A4 portrait; margin: 9mm 11mm 9mm 11mm; }
+  </style>
+  <style>
+    :root { --pri: #0284c7; --txt: #0f172a; --bg: #f1f5f9; --dot: #334155; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; background: var(--bg); color: var(--txt); line-height: 1.45; }
+    .printable-document-area { display: flex; flex-direction: column; align-items: center; padding: 20px 16px 60px 16px; }
+    .form-sheet {
+      width: 210mm; min-height: 297mm; padding: 12mm 15mm 12mm 15mm;
+      background: #fff; box-shadow: 0 4px 16px rgba(15,23,42,0.08); border-radius: 4px;
+      color: #000; font-size: 12px; line-height: 1.5;
+    }
+
+    .doc-title { text-align: center; font-weight: 800; font-size: 13.8px; text-decoration: underline; margin-bottom: 12px; letter-spacing: 0.2px; }
+    .to-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; font-weight: 600; }
+    .sub-line { font-weight: 700; margin: 8px 0 10px 0; text-align: justify; }
+    .sec-title { background: #f1f5f9; border-left: 3px solid #0f172a; padding: 3px 8px; font-weight: 800; font-size: 11.4px; margin: 9px 0 6px 0; text-transform: uppercase; }
+
+    table.info-tbl { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11.5px; }
+    table.info-tbl td { border: 1px solid #475569; padding: 4px 7px; vertical-align: middle; }
+    table.info-tbl td.lbl { width: 38%; font-weight: 700; background: #f8fafc; }
+    table.info-tbl td input, table.info-tbl td select {
+      width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 11.5px; font-weight: 600; color: #000;
+    }
+
+    .fill-field {
+      border: none; border-bottom: 1.4px dotted var(--dot); outline: none; font-family: inherit; font-size: 12px; font-weight: 600;
+      background: rgba(2,132,199,0.03); padding: 0 4px; min-width: 95px; display: inline-block; box-sizing: content-box;
+    }
+    .para { text-align: justify; margin-bottom: 8px; }
+    .sign-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18px; }
+
+    @media print {
+      body { background: #fff !important; padding-top: 0 !important; }
+      .no-print, .app-toolbar { display: none !important; }
+      .printable-document-area { padding: 0 !important; }
+      .form-sheet { width: 100% !important; min-height: 0 !important; box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+      .fill-field { background: transparent !important; border-bottom-color: #000 !important; }
+      *:not(input):not(textarea):not(select) { color: #000 !important; }
+      input, select, textarea { color: #000 !important; }
+      input::placeholder { color: transparent !important; opacity: 0 !important; }
+    }
+  </style>
+</head>
+<body class="size-a4">
+  <header class="app-toolbar no-print">
+    <div class="toolbar-brand">
+      <a href="../index.html" class="btn-nav-home">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Home
+      </a>
+    </div>
+    <div class="toolbar-actions">
+      <div class="paper-size-switcher">
+        <span class="switcher-label">Page Size:</span>
+        <div class="size-btn-group">
+          <button type="button" class="btn-size-toggle active" id="btnSizeA4">A4</button>
+          <button type="button" class="btn-size-toggle" id="btnSizeLegal">Legal</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary" id="btnSampleData">⚡ Sample</button>
+      <button type="button" class="btn btn-outline" id="btnClearForm">🗑️ Clear</button>
+      <button type="button" class="btn btn-primary" id="btnSavePdf">📄 PDF</button>
+      <button type="button" class="btn btn-success" id="btnPrint">🖨️ Print</button>
+    </div>
+  </header>
+
+  <main class="printable-document-area" id="printableFormArea">
+    <article class="form-sheet" id="sheet1">
+      <div class="doc-title">
+        INTIMATION OF EMERGENCY HOSPITALIZATION &amp; REQUEST FOR TREATMENT PERMISSION
+      </div>
+
+      <div class="to-row">
+        <div style="flex:1;max-width:74%;">
+          <div>To,</div>
+          <div style="margin-left:18px;">
+            <input type="text" class="fill-field" id="authDesignation" value="The Competent Authority / Head of Office (HRM / Medical / Admin)," placeholder="Competent Authority Designation (Changeable)" style="width:100%;max-width:460px;">
+          </div>
+          <div style="margin-left:18px;margin-top:3px;">
+            <input type="text" class="fill-field" id="authDept" value="Department / Ministry / Organisation Name," placeholder="Department / Office Name" style="width:100%;max-width:460px;">
+          </div>
+          <div style="margin-left:18px;margin-top:3px;">
+            <input type="text" class="fill-field" id="officeLoc" value="Regional Office / Head Office, City" placeholder="Office Address / City" style="width:100%;max-width:380px;">
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div>Date: <input type="text" class="fill-field" id="appDate" placeholder="DD/MM/YYYY" style="min-width:100px;"></div>
+        </div>
+      </div>
+
+      <div class="sub-line">
+        Subject: Intimation regarding emergency hospitalization of <input type="text" class="fill-field" id="patientSub" placeholder="Self / Dependent Name (Relation)" style="min-width:210px;"> and request for permission for indoor medical treatment (Emergency Certificate enclosed) – reg.
+      </div>
+
+      <div style="font-weight:700;margin-bottom:5px;">Respected Sir/Madam,</div>
+      <div class="para">
+        With due respect, it is brought to your kind notice that <input type="text" class="fill-field" id="patientIntro" placeholder="Shri/Smt. Patient Name (Self / Spouse / Parent / Child)" style="min-width:230px;"> has been admitted in an <strong>emergency medical condition</strong> on <input type="text" class="fill-field" id="admitDateIntro" placeholder="DD/MM/YYYY & Time" style="min-width:130px;"> as advised by the attending doctor. A copy of the <strong>Emergency Certificate</strong> issued by the hospital is enclosed herewith for your kind perusal.
+      </div>
+
+      <div class="sec-title">1. Employee &amp; Patient Particulars</div>
+      <table class="info-tbl">
+        <tr>
+          <td class="lbl">1. Employee Name &amp; Designation</td>
+          <td><input type="text" id="empName" placeholder="Shri/Smt. Full Name, Designation"></td>
+        </tr>
+        <tr>
+          <td class="lbl">2. Employee ID &amp; Section / Office</td>
+          <td><input type="text" id="empIdSec" placeholder="Employee ID / Code, Section / Branch"></td>
+        </tr>
+        <tr>
+          <td class="lbl">3. Pay Level &amp; Medical / CGHS Card No.</td>
+          <td><input type="text" id="medCard" placeholder="Pay Level & CGHS / CS(MA) / Medical Card No. (if any)"></td>
+        </tr>
+        <tr>
+          <td class="lbl">4. Patient Name &amp; Relation with Employee</td>
+          <td><input type="text" id="patientNameRel" placeholder="Patient Name (Self / Wife / Husband / Son / Daughter / Parent)"></td>
+        </tr>
+      </table>
+
+      <div class="sec-title">2. Hospitalization &amp; Emergency Certificate Details</div>
+      <table class="info-tbl">
+        <tr>
+          <td class="lbl">5. Hospital Name &amp; Address</td>
+          <td><input type="text" id="hospName" placeholder="Name of Hospital, City & Empanelled / Non-Empanelled Status"></td>
+        </tr>
+        <tr>
+          <td class="lbl">6. Date &amp; Time of Emergency Admission</td>
+          <td><input type="text" id="admitDateTime" placeholder="DD/MM/YYYY at HH:MM AM/PM"></td>
+        </tr>
+        <tr>
+          <td class="lbl">7. Nature of Emergency / Provisional Diagnosis</td>
+          <td><input type="text" id="diagnosis" placeholder="As mentioned in Doctor's Emergency Certificate"></td>
+        </tr>
+        <tr>
+          <td class="lbl">8. Emergency Certificate No. &amp; Date / Doctor Name</td>
+          <td><input type="text" id="emergCert" placeholder="Certificate No. / Date & Attending Doctor Name"></td>
+        </tr>
+      </table>
+
+      <div class="sec-title">3. Submitted By (Employee / Family Member / Friend) &amp; Mode</div>
+      <table class="info-tbl">
+        <tr>
+          <td class="lbl">9. Submitted By</td>
+          <td>
+            <select id="submittedBy">
+              <option value="Self (Employee)">Self (Employee)</option>
+              <option value="On behalf of Employee (Family Member)">On behalf of Employee (Family Member)</option>
+              <option value="On behalf of Employee (Friend / Colleague)">On behalf of Employee (Friend / Colleague)</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td class="lbl">10. Submitter Name &amp; Relation (If on behalf)</td>
+          <td><input type="text" id="subNameRel" placeholder="Self / Name & Relation (e.g. Wife / Brother / Colleague)"></td>
+        </tr>
+        <tr>
+          <td class="lbl">11. Contact Mobile No. &amp; Communication Mode</td>
+          <td><input type="text" id="subContact" placeholder="Mobile No. | Mode: In-Person / Email / WhatsApp / Dak"></td>
+        </tr>
+      </table>
+
+      <div class="para" style="margin-top:8px;">
+        In view of the critical/emergency medical situation certified by the attending doctor, it is kindly requested to grant <strong>ex-post facto / immediate permission</strong> for indoor medical treatment under applicable CGHS / CS(MA) / Departmental Medical Rules (and issue Credit/Referral Letter, if admissible), and allow submission of the medical reimbursement claim in due course.
+      </div>
+
+      <div class="para">
+        <strong>Enclosure:</strong> Copy of Hospital Emergency Admission Certificate / Medical Advice.
+      </div>
+
+      <div class="sign-row">
+        <div>
+          <div><strong>Date:</strong> <input type="text" class="fill-field" id="signDate" placeholder="DD/MM/YYYY" style="min-width:100px;"></div>
+          <div><strong>Place:</strong> <input type="text" class="fill-field" id="station" value="Faridabad" style="min-width:100px;"></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="margin-top:26px;border-top:1px solid #000;padding-top:3px;min-width:250px;font-weight:700;">Signature (Employee / On Behalf of Employee)</div>
+          <div style="font-size:11px;">Name &amp; Mobile: <input type="text" class="fill-field" id="signNameMob" placeholder="Name & Mobile No." style="min-width:140px;"></div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../portal.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const btnA4 = document.getElementById('btnSizeA4'), btnLegal = document.getElementById('btnSizeLegal'), dyn = document.getElementById('dynamicPageSizeStyle');
+      btnA4.onclick = () => { btnA4.classList.add('active'); btnLegal.classList.remove('active'); dyn.innerHTML = '@page { size: A4 portrait; margin: 9mm 11mm 9mm 11mm; }'; document.getElementById('sheet1').style.minHeight = '297mm'; };
+      btnLegal.onclick = () => { btnLegal.classList.add('active'); btnA4.classList.remove('active'); dyn.innerHTML = '@page { size: legal portrait; margin: 10mm 12mm 10mm 12mm; }'; document.getElementById('sheet1').style.minHeight = '355.6mm'; };
+
+      document.getElementById('patientNameRel').addEventListener('input', (e) => {
+        document.getElementById('patientSub').value = e.target.value;
+        document.getElementById('patientIntro').value = e.target.value;
+      });
+      document.getElementById('admitDateTime').addEventListener('input', (e) => {
+        document.getElementById('admitDateIntro').value = e.target.value;
+      });
+
+      document.getElementById('btnSampleData').onclick = () => {
+        const dt = new Date().toISOString().slice(0, 10).split('-').reverse().join('/');
+        document.getElementById('appDate').value = dt;
+        document.getElementById('signDate').value = dt;
+        document.getElementById('empName').value = 'Niraj Kumar, Section Supervisor';
+        document.getElementById('empIdSec').value = 'EPFO-2012-458 | Accounts Group-IV';
+        document.getElementById('medCard').value = 'Pay Level-7 | CGHS Card No. 4589210';
+        document.getElementById('patientNameRel').value = 'Shri Niraj Kumar (Self)';
+        document.getElementById('patientSub').value = 'Shri Niraj Kumar (Self)';
+        document.getElementById('patientIntro').value = 'Shri Niraj Kumar (Self)';
+        document.getElementById('hospName').value = 'QRG Central Hospital & Research Centre, Sector-20A, Faridabad (CGHS Empanelled)';
+        document.getElementById('admitDateTime').value = dt + ' at 02:15 AM';
+        document.getElementById('admitDateIntro').value = dt + ' at 02:15 AM';
+        document.getElementById('diagnosis').value = 'Acute Chest Pain & High Fever (Emergency Indoor Admission)';
+        document.getElementById('emergCert').value = 'Cert. No. EMG/2026/412 dated ' + dt + ' (Dr. A. K. Verma)';
+        document.getElementById('submittedBy').value = 'On behalf of Employee (Family Member)';
+        document.getElementById('subNameRel').value = 'Smt. Anjali Kumari (Wife)';
+        document.getElementById('subContact').value = '9810XXXXXX | Mode: Email & In-Person';
+        document.getElementById('signNameMob').value = 'Anjali Kumari (9810XXXXXX)';
+      };
+
+      document.getElementById('btnClearForm').onclick = () => {
+        if (!confirm('क्या आप पूरे पत्र को खाली करना चाहते हैं?')) return;
+        document.querySelectorAll('input').forEach(i => { if (!['authDesignation','authDept','officeLoc','station'].includes(i.id)) i.value = ''; });
+      };
+
+      document.getElementById('btnSavePdf').onclick = function () {
+        const opt = { margin: [8, 10, 8, 10], filename: 'Emergency_Hospitalization_Permission_Letter.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: btnLegal.classList.contains('active') ? 'legal' : 'a4', orientation: 'portrait' } };
+        html2pdf().set(opt).from(document.getElementById('printableFormArea')).save();
+      };
+      document.getElementById('btnPrint').onclick = () => window.print();
+    })();
+  </script>
+  <script src="../user-details.js"></script>
+  <script src="../letter-print-adjuster.js" defer></script>
+</body>
+</html>
