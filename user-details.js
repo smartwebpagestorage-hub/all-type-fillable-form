@@ -738,6 +738,7 @@ const UserDetailsHub = (function() {
     'epfo-high-value-staff-letter': ['epfo_staff'],
     'epfo-ltc-advance-request': ['epfo_staff', 'govt_staff'],
     'epfo-ltc-leave-encashment': ['epfo_staff', 'govt_staff'],
+    'epfo-briefcase-reimbursement': ['epfo_staff', 'govt_staff'],
     
     // 👥 Multi-Role (Member & Employer Joint Forms)
     'epfo-joint-declaration': ['member', 'employer'],
