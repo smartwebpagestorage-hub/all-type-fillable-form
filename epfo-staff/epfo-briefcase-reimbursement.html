@@ -87,20 +87,22 @@
 
   <main class="printable-document-area" id="printableFormArea">
     <article class="form-sheet" id="sheet1">
-      <div class="epfo-hdr">
-        <img src="../image/ashok_stambh.svg" alt="Emblem">
-        <div class="epfo-hdr-txt">
-          <div class="epfo-hdr-hi">कर्मचारी भविष्य निधि संगठन (श्रम एवं रोजगार मंत्रालय, भारत सरकार)</div>
-          <div class="epfo-hdr-en">EMPLOYEES' PROVIDENT FUND ORGANISATION</div>
-          <div class="epfo-hdr-sub">APPLICATION FOR REIMBURSEMENT OF BRIEFCASE / OFFICIAL BAG / LADIES PURSE</div>
-        </div>
+      <div style="text-align:center;font-weight:800;font-size:14px;text-decoration:underline;margin-bottom:14px;letter-spacing:0.3px;">
+        APPLICATION FOR REIMBURSEMENT OF BRIEFCASE / OFFICIAL BAG / LADIES PURSE
       </div>
 
       <div class="to-row">
-        <div>
+        <div style="flex:1;max-width:74%;">
           <div>To,</div>
-          <div style="margin-left:18px;">The Regional Provident Fund Commissioner / Officer-in-Charge (HRM / Admin),</div>
-          <div style="margin-left:18px;">EPFO Regional Office, <input type="text" class="fill-field" id="roOffice" value="Faridabad (Haryana)" style="min-width:165px;"></div>
+          <div style="margin-left:18px;">
+            <input type="text" class="fill-field" id="authDesignation" value="The Regional Provident Fund Commissioner / Head of Office (HRM / Admin)," placeholder="Competent Authority Designation (Changeable)" style="width:100%;max-width:460px;">
+          </div>
+          <div style="margin-left:18px;margin-top:3px;">
+            <input type="text" class="fill-field" id="authDept" value="Employees' Provident Fund Organisation / Department Name," placeholder="Department / Ministry / Organisation Name" style="width:100%;max-width:460px;">
+          </div>
+          <div style="margin-left:18px;margin-top:3px;">
+            <input type="text" class="fill-field" id="roOffice" value="Regional Office, Faridabad (Haryana)" placeholder="Office Location / City" style="width:100%;max-width:380px;">
+          </div>
         </div>
         <div style="text-align:right;">
           <div>Date: <input type="text" class="fill-field" id="appDate" placeholder="DD/MM/YYYY" style="min-width:100px;"></div>
@@ -112,12 +114,12 @@
           <option value="Briefcase">Briefcase</option>
           <option value="Official Bag">Official Bag</option>
           <option value="Ladies Purse">Ladies Purse</option>
-        </select> in terms of EPFO HO Circular No. (E-27818) HRD/1(71)2020/Misc./1104 dated 01.10.2024 – reg.
+        </select> in terms of <input type="text" class="fill-field" id="circRefSub" value="DoP&T O.M. No. G-27052/01/2024-Cash dated 13.08.2024 / EPFO Circular dated 01.10.2024" style="min-width:360px;"> – reg.
       </div>
 
       <div style="font-weight:700;margin-bottom:6px;">Sir/Madam,</div>
       <div style="text-align:justify;margin-bottom:8px;">
-        In terms of EPFO Head Office Circular No. <strong>(E-27818) HRD/1(71)2020/Misc./1104 dated 01.10.2024</strong> (read with DoP&amp;T O.M. No. G-27052/01/2024-Cash dated 13.08.2024), I have purchased a <span id="itemLblInline" style="font-weight:700;">Briefcase</span> for official use and submit the following particulars along with the original GST invoice for reimbursement:
+        In terms of <input type="text" class="fill-field" id="circRefBody" value="DoP&T O.M. No. G-27052/01/2024-Cash dated 13.08.2024 / EPFO Circular No. (E-27818) HRD/1(71)2020/Misc./1104 dated 01.10.2024" style="min-width:380px;">, I have purchased a <span id="itemLblInline" style="font-weight:700;">Briefcase</span> for official use and submit the following particulars along with the original GST invoice for reimbursement:
       </div>
 
       <div class="sec-title">1. Applicant &amp; Entitlement Details</div>
@@ -194,17 +196,6 @@
           <div style="font-size:11px;">Name &amp; Designation: <input type="text" class="fill-field" id="signName" placeholder="Name / Post" style="min-width:120px;"></div>
         </div>
       </div>
-
-      <div class="office-box">
-        <div style="font-weight:800;text-decoration:underline;margin-bottom:4px;">FOR OFFICE USE ONLY (HRM / Administration &amp; Cash Section)</div>
-        <div>1. Verified from Service Book / Register: Official has not claimed briefcase allowance in the last 3 years.</div>
-        <div>2. Original Invoice verified and found in order. Admissible reimbursement amount: <strong>₹<input type="text" class="fill-field" id="offClaimAmt" style="min-width:85px;">/-</strong> (within prescribed limit).</div>
-        <div style="display:flex;justify-content:space-between;margin-top:26px;font-weight:700;">
-          <span>Dealing Assistant (HRM)</span>
-          <span>Section Supervisor / AO</span>
-          <span>Competent Authority (RPFC)</span>
-        </div>
-      </div>
     </article>
   </main>
 
@@ -217,7 +208,6 @@
       const billAmtEl = document.getElementById('billAmt');
       const ceilingEl = document.getElementById('ceilingAmt');
       const claimAmtEl = document.getElementById('claimAmt');
-      const offClaimEl = document.getElementById('offClaimAmt');
 
       function updateClaim() {
         const bill = parseFloat(billAmtEl.value) || 0;
@@ -225,10 +215,8 @@
         if (bill > 0 && ceil > 0) {
           const adm = Math.min(bill, ceil);
           claimAmtEl.value = '₹' + adm.toLocaleString('en-IN') + '/-' + (bill > ceil ? ' (Restricted to ceiling ₹' + ceil.toLocaleString('en-IN') + ')' : ' (Full Bill Amount)');
-          offClaimEl.value = adm.toLocaleString('en-IN');
         } else {
           claimAmtEl.value = '';
-          offClaimEl.value = '';
         }
       }
 
@@ -268,7 +256,7 @@
 
       document.getElementById('btnClearForm').onclick = () => {
         if (!confirm('क्या आप पूरे फॉर्म को खाली करना चाहते हैं?')) return;
-        document.querySelectorAll('input').forEach(i => { if (!['roOffice','station','ceilingAmt'].includes(i.id)) i.value = ''; });
+        document.querySelectorAll('input').forEach(i => { if (!['authDesignation','authDept','roOffice','circRefSub','circRefBody','station','ceilingAmt'].includes(i.id)) i.value = ''; });
       };
 
       document.getElementById('btnSavePdf').onclick = function () {
