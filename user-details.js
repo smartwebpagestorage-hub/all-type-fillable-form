@@ -2233,6 +2233,7 @@ const UserDetailsHub = (function() {
   }
 
   function saveCurrentFormDraft(draftName) {
+    if (!getActiveUser()) return null;
     const k = getCurrentFormPageKey();
     const fields = {};
     document.querySelectorAll('input, select, textarea').forEach((el, idx) => {
@@ -2251,6 +2252,8 @@ const UserDetailsHub = (function() {
       id: 'fd_' + Date.now(),
       name: (draftName || ('Draft ' + new Date().toLocaleString('en-IN'))).trim(),
       savedAt: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+      formUrl: window.location.pathname,
+      formTitle: (document.title || k).split('(')[0].trim(),
       fields
     };
     list.unshift(rec);
@@ -2258,6 +2261,27 @@ const UserDetailsHub = (function() {
     localStorage.setItem('sfs_form_drafts_v1', JSON.stringify(map));
     saveUserCloudField('formDrafts', map);
     return rec;
+  }
+
+  function getAllSavedFormDraftsFlat() {
+    const map = getAllFormDraftsMap();
+    const out = [];
+    Object.keys(map).forEach(pageKey => {
+      const arr = Array.isArray(map[pageKey]) ? map[pageKey] : [];
+      arr.forEach(d => {
+        if (d && d.id) out.push(Object.assign({ pageKey }, d));
+      });
+    });
+    return out;
+  }
+
+  function deleteFormDraftByPageAndId(pageKey, draftId) {
+    const map = getAllFormDraftsMap();
+    if (!Array.isArray(map[pageKey])) return;
+    map[pageKey] = map[pageKey].filter(d => d.id !== draftId);
+    if (map[pageKey].length === 0) delete map[pageKey];
+    localStorage.setItem('sfs_form_drafts_v1', JSON.stringify(map));
+    saveUserCloudField('formDrafts', map);
   }
 
   function loadSavedFormDraft(draftId) {
@@ -2384,7 +2408,9 @@ const UserDetailsHub = (function() {
     getSavedFormDrafts,
     saveCurrentFormDraft,
     loadSavedFormDraft,
-    deleteSavedFormDraft
+    deleteSavedFormDraft,
+    getAllSavedFormDraftsFlat,
+    deleteFormDraftByPageAndId
   };
 })();
 
@@ -2486,12 +2512,18 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     draftModal.innerHTML = `
       <div class="sfs-af-box">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;">
-          <strong style="font-size:14px;">💾 Saved Form Drafts (Cloud Sync)</strong>
+          <strong style="font-size:14px;">💾 Saved Form Drafts (Firebase Cloud)</strong>
           <button type="button" id="sfsFdClose" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
         </div>
-        <div style="display:flex;gap:8px;margin:10px 0;">
+        <div id="sfsFdAuthNotice" style="display:none;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;padding:10px;border-radius:8px;margin:10px 0;font-size:12px;">
+          <strong>🔒 साइन अप / लॉगिन आवश्यक:</strong> किसी भी कंप्यूटर पर डेटा सेव और खोलने के लिए कृपया पहले साइन अप या लॉगिन करें।
+          <div style="margin-top:8px;">
+            <a href="../index.html?open_auth=1" style="display:inline-block;padding:6px 12px;background:#0284c7;color:#fff;border-radius:6px;text-decoration:none;font-weight:700;font-size:11.5px;">🔑 साइन इन / रजिस्टर करें</a>
+          </div>
+        </div>
+        <div id="sfsFdSaveRow" style="display:flex;gap:8px;margin:10px 0;">
           <input id="sfsFdName" type="text" placeholder="ड्राफ्ट का नाम लिखें (उदा. Sunil Kumar)..." style="flex:1;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
-          <button type="button" id="sfsFdSave" style="padding:7px 12px;border:none;background:#2563eb;color:#fff;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">💾 Save</button>
+          <button type="button" id="sfsFdSave" style="padding:7px 12px;border:none;background:#2563eb;color:#fff;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">💾 Save to Cloud</button>
         </div>
         <div id="sfsFdList" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
       </div>
@@ -2499,10 +2531,20 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     document.body.appendChild(draftModal);
 
     function renderFormDraftsList() {
+      const isLoggedIn = !!UserDetailsHub.getActiveUser();
+      const authNotice = document.getElementById('sfsFdAuthNotice');
+      const saveRow = document.getElementById('sfsFdSaveRow');
+      if (authNotice) authNotice.style.display = isLoggedIn ? 'none' : 'block';
+      if (saveRow) saveRow.style.display = isLoggedIn ? 'flex' : 'none';
+
       const listEl = document.getElementById('sfsFdList');
+      if (!isLoggedIn) {
+        listEl.innerHTML = '';
+        return;
+      }
       const items = UserDetailsHub.getSavedFormDrafts();
       if (!items.length) {
-        listEl.innerHTML = '<div style="text-align:center;padding:12px;color:#64748b;font-size:12px;">कोई सेव्ड फॉर्म ड्राफ्ट नहीं है।</div>';
+        listEl.innerHTML = '<div style="text-align:center;padding:12px;color:#64748b;font-size:12px;">इस फॉर्म का कोई सेव्ड ड्राफ्ट नहीं है।</div>';
         return;
       }
       listEl.innerHTML = items.map(d => `
@@ -2512,7 +2554,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
             <div style="font-size:10.5px;color:#64748b;">${String(d.savedAt || '').replace(/</g,'&lt;')}</div>
           </div>
           <div style="display:flex;gap:5px;">
-            <button type="button" class="sfs-fd-load" data-id="${d.id}" style="padding:4px 9px;border:none;background:#059669;color:#fff;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;">📂 Load</button>
+            <button type="button" class="sfs-fd-load" data-id="${d.id}" style="padding:4px 9px;border:none;background:#059669;color:#fff;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;">✏️ Load / Edit</button>
             <button type="button" class="sfs-fd-del" data-id="${d.id}" style="padding:4px 7px;border:1px solid #fecaca;background:#fee2e2;color:#dc2626;border-radius:5px;font-size:11px;cursor:pointer;">🗑️</button>
           </div>
         </div>
@@ -2532,11 +2574,26 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     document.getElementById('sfsFdClose').onclick = () => draftModal.classList.remove('open');
     draftModal.onclick = (e) => { if (e.target === draftModal) draftModal.classList.remove('open'); };
     document.getElementById('sfsFdSave').onclick = () => {
+      if (!UserDetailsHub.getActiveUser()) { renderFormDraftsList(); return; }
       const nm = document.getElementById('sfsFdName').value.trim();
-      UserDetailsHub.saveCurrentFormDraft(nm);
-      document.getElementById('sfsFdName').value = '';
-      renderFormDraftsList();
+      const rec = UserDetailsHub.saveCurrentFormDraft(nm);
+      if (rec) {
+        document.getElementById('sfsFdName').value = '';
+        renderFormDraftsList();
+        alert('✅ आपका फॉर्म Firebase Cloud में सेव हो गया है! अब आप इसे किसी भी कंप्यूटर पर लॉगिन करके खोल सकते हैं।');
+      }
     };
+
+    // Auto-load ?load_draft= when opened from My Saved Forms dashboard
+    const loadDraftParam = new URLSearchParams(window.location.search).get('load_draft');
+    if (loadDraftParam) {
+      if (!UserDetailsHub.loadSavedFormDraft(loadDraftParam)) {
+        window.addEventListener('sfs-cloud-synced', () => {
+          UserDetailsHub.loadSavedFormDraft(loadDraftParam);
+        }, { once: true });
+      }
+    }
+
     window.addEventListener('sfs-cloud-synced', () => {
       if (draftModal.classList.contains('open')) renderFormDraftsList();
     });

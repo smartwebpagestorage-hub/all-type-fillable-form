@@ -507,15 +507,27 @@ document.addEventListener('DOMContentLoaded', () => {
         </a>
       ` : '';
 
+      const savedList = (typeof UserDetailsHub !== 'undefined' && UserDetailsHub.getAllSavedFormDraftsFlat) ? UserDetailsHub.getAllSavedFormDraftsFlat() : [];
+      const mySavedBtn = `
+        <button type="button" id="btnMySavedForms" style="background: linear-gradient(135deg, #059669, #047857); color: #ffffff; border: none; font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; margin-right: 6px; box-shadow: 0 2px 6px rgba(5,150,105,0.3);">
+          📂 सेव्ड फॉर्म (${savedList.length})
+        </button>
+      `;
+
       navbarUserContainer.innerHTML = `
-        <div style="display: inline-flex; align-items: center;">
+        <div style="display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px;">
           ${adminDashLink}
+          ${mySavedBtn}
           <span class="user-navbar-profile" title="लॉगिन: ${escapeHtml(activeUser.name)} | ${escapeHtml(activeUser.email)} (${escapeHtml(activeUser.mobile)})">
             👤 ${escapeHtml(firstName)} <span style="font-size: 10.5px; background: ${roleBadgeBg}; color: ${roleBadgeColor}; padding: 2px 7px; border-radius: 4px; font-weight: 800; margin-left: 2px;">${escapeHtml(roleLabelShort)}</span>
             <button type="button" class="btn-navbar-logout" id="btnNavbarLogout" title="सत्र समाप्त करें / Logout">लॉगआउट</button>
           </span>
         </div>
       `;
+      const btnMySaved = document.getElementById('btnMySavedForms');
+      if (btnMySaved) {
+        btnMySaved.addEventListener('click', openMySavedFormsModal);
+      }
       const btnLogout = document.getElementById('btnNavbarLogout');
       if (btnLogout) {
         btnLogout.addEventListener('click', () => {
@@ -544,6 +556,71 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
     }
+  }
+
+  function openMySavedFormsModal() {
+    let m = document.getElementById('sfsMySavedFormsModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'sfsMySavedFormsModal';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:10060;display:none;align-items:center;justify-content:center;padding:16px;';
+      m.innerHTML = `
+        <div style="background:#fff;color:#0f172a;border-radius:14px;width:100%;max-width:600px;padding:20px;box-shadow:0 24px 48px rgba(0,0,0,0.3);max-height:88vh;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
+            <strong style="font-size:15px;">📂 मेरे सेव किए गए फॉर्म व क्लाउड कार्य (Firebase Cloud Sync)</strong>
+            <button type="button" id="btnCloseMySaved" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+            <a href="epfo-employer/epfo-ecr-generator.html" style="padding:5px 10px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:6px;font-size:11.5px;font-weight:700;text-decoration:none;">📊 Saved ECRs</a>
+            <a href="epfo-employer/hr-payroll-manager.html" style="padding:5px 10px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;font-size:11.5px;font-weight:700;text-decoration:none;">📁 HR Payroll Folders</a>
+            <a href="letter-template-builder.html" style="padding:5px 10px;background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:6px;font-size:11.5px;font-weight:700;text-decoration:none;">📝 Private Letters</a>
+          </div>
+          <div id="mySavedFormsBody" style="overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-top:4px;"></div>
+        </div>
+      `;
+      document.body.appendChild(m);
+      document.getElementById('btnCloseMySaved').onclick = () => { m.style.display = 'none'; };
+      m.onclick = (e) => { if (e.target === m) m.style.display = 'none'; };
+    }
+
+    const body = document.getElementById('mySavedFormsBody');
+    const items = (typeof UserDetailsHub !== 'undefined' && UserDetailsHub.getAllSavedFormDraftsFlat) ? UserDetailsHub.getAllSavedFormDraftsFlat() : [];
+    if (!items.length) {
+      body.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;font-size:13px;">📭 अभी कोई फॉर्म सेव नहीं है। किसी भी फॉर्म को भरकर नीचे बाईं ओर <strong>💾 Save / Load Form</strong> से सेव करें।</div>';
+    } else {
+      body.innerHTML = items.map(d => {
+        const targetUrl = (d.formUrl && d.formUrl !== '/') ? (d.formUrl + '?load_draft=' + encodeURIComponent(d.id)) : '#';
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;">
+            <div>
+              <div style="font-weight:800;font-size:13px;">${escapeHtml(d.name)}</div>
+              <div style="font-size:11px;color:#475569;margin-top:2px;">📄 ${escapeHtml(d.formTitle || d.pageKey)} | 🕒 ${escapeHtml(d.savedAt || '')}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <a href="${escapeHtml(targetUrl)}" style="padding:5px 10px;background:#0284c7;color:#fff;border-radius:6px;font-size:11.5px;font-weight:700;text-decoration:none;">✏️ Edit / Open</a>
+              <button type="button" class="btn-del-global-draft" data-page="${escapeHtml(d.pageKey)}" data-id="${escapeHtml(d.id)}" style="padding:5px 8px;background:#fee2e2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;font-size:11.5px;cursor:pointer;">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      body.querySelectorAll('.btn-del-global-draft').forEach(b => {
+        b.onclick = () => {
+          if (!confirm('क्या आप इस सेव्ड फॉर्म को क्लाउड से हमेशा के लिए हटाना चाहते हैं?')) return;
+          UserDetailsHub.deleteFormDraftByPageAndId(b.dataset.page, b.dataset.id);
+          openMySavedFormsModal();
+          renderNavbarUser();
+        };
+      });
+    }
+    m.style.display = 'flex';
+  }
+
+  window.addEventListener('sfs-cloud-synced', () => {
+    renderNavbarUser();
+  });
+
+  if (new URLSearchParams(window.location.search).get('open_auth') === '1' && typeof openAuthModal === 'function') {
+    setTimeout(() => openAuthModal(null, 'signup'), 350);
   }
 
   // Handle Sign-Up User Role Selection Switching
