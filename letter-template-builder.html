@@ -134,9 +134,10 @@ body{background:var(--bg);font-family:'Inter','Noto Sans Devanagari',sans-serif;
 #docEditor{outline:none;min-height:260px;font-size:13.5px;line-height:1.9;color:#000;font-family:'Noto Sans Devanagari','Times New Roman',serif;word-break:break-word}
 #docEditor p{margin:0 0 3px 0}
 /* Blank / field spans */
-.blank-span{display:inline-block;border-bottom:2px solid #d97706;background:#fff7ed;border-radius:2px 2px 0 0;padding:0 1px;cursor:pointer;transition:background .15s;min-width:18px;color:transparent}
+.blank-span{display:inline-block;border-bottom:1.8px solid #d97706;background:#fff7ed;border-radius:2px 2px 0 0;padding:0 4px;cursor:text;transition:background .15s;min-width:60px;width:auto;line-height:1.25;vertical-align:baseline;color:#0f172a}
 .blank-span:hover{background:#fde68a}
-body.fill-mode .blank-span{color:#000;cursor:text;background:#fef3c7;border-bottom-color:#f59e0b;min-width:28px}
+.blank-span:focus{outline:1.5px solid #f59e0b;background:#fef3c7}
+body.fill-mode .blank-span{color:#000;cursor:text;background:#fef3c7;border-bottom-color:#f59e0b;min-width:60px}
 body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
 .field-span{display:inline-block;background:#d1fae5;border:1.5px dashed #059669;border-radius:4px;padding:1px 6px;color:#065f46;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;user-select:none}
 .field-span:hover{background:#a7f3d0;border-style:solid}
@@ -196,7 +197,8 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
   .ecanvas{padding:0;background:#fff}
   .psheet{box-shadow:none}
   body{background:#fff;overflow:auto}
-  .blank-span{border-bottom:1px solid #888;background:transparent!important;color:#000!important}
+  .blank-span{display:inline!important;border-bottom:1px solid #000;background:transparent!important;color:#000!important;padding:0 2px}
+  #docEditor,#docEditor p{text-align:justify!important}
   .field-span{border:none;background:transparent;color:#000;font-family:'Noto Sans Devanagari',serif;font-weight:400}
   .field-span:not(.filled){color:transparent!important;-webkit-text-fill-color:transparent!important;border-bottom:1px dotted #555!important;min-width:60px!important}
   input::placeholder,textarea::placeholder,[contenteditable]::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important}
@@ -662,8 +664,11 @@ function restSel(){
 function insNode(node){
   restSel();
   const s=window.getSelection(); if(!s.rangeCount) return;
-  const r=s.getRangeAt(0); r.deleteContents(); r.insertNode(node);
-  r.setStartAfter(node); r.collapse(true); s.removeAllRanges(); s.addRange(r);
+  const r=s.getRangeAt(0); r.deleteContents();
+  const sp=document.createTextNode('\u00A0');
+  r.insertNode(sp);
+  r.insertNode(node);
+  r.setStartAfter(sp); r.collapse(true); s.removeAllRanges(); s.addRange(r);
   node.classList&&node.classList.add('pin');
   savedSel=r.cloneRange(); updateStatus();
 }
@@ -945,7 +950,7 @@ function setMode(m){
     syncFillPanel();
     editor.querySelectorAll('.blank-span').forEach(s=>{s.contentEditable='true';s.style.color='#000';});
   } else {
-    editor.querySelectorAll('.blank-span').forEach(s=>{s.contentEditable='false';s.style.color='transparent';});
+    editor.querySelectorAll('.blank-span').forEach(s=>{s.contentEditable='true';s.style.color='#0f172a';});
     updateFillProg();
   }
 }
@@ -1755,9 +1760,10 @@ function init() {
       const count = parseInt($('bwSlider').value) || 8;
       const w = count * 14;
       const s = document.createElement('span'); s.className = 'blank-span';
-      s.style.width = w + 'px'; s.style.color = 'transparent';
-      s.textContent = ' '.repeat(count * 2);
-      insNode(s); toast('＿＿ Blank (' + w + 'px)', 'ok');
+      s.style.minWidth = w + 'px';
+      s.contentEditable = 'true';
+      s.textContent = '';
+      insNode(s); toast('＿＿ Auto-Expanding Blank (' + w + 'px min)', 'ok');
     };
   }
   if ($('iField')) $('iField').onclick = () => { saveSel(); openM('mField'); };

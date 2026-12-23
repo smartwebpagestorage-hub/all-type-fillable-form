@@ -700,6 +700,67 @@
       const action = btn.getAttribute('data-action');
       handleStepAction(action);
     });
+
+    // Make both Floating Pill and Dock Panel Movable / Draggable
+    function makeDraggable(el, handle, posKey) {
+      let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
+      handle.style.cursor = 'grab';
+      try {
+        const savedPos = JSON.parse(localStorage.getItem(posKey) || 'null');
+        if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
+          el.style.left = Math.max(4, Math.min(window.innerWidth - 60, savedPos.left)) + 'px';
+          el.style.top = Math.max(4, Math.min(window.innerHeight - 40, savedPos.top)) + 'px';
+          el.style.right = 'auto';
+          el.style.bottom = 'auto';
+        }
+      } catch (e) {}
+
+      const onDown = (e) => {
+        if (e.target.closest('button') && el !== handle) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const rect = el.getBoundingClientRect();
+        dragging = true; moved = false;
+        startX = pt.clientX; startY = pt.clientY;
+        origL = rect.left; origT = rect.top;
+        handle.style.cursor = 'grabbing';
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startX, dy = pt.clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        if (!moved) return;
+        const nl = Math.max(4, Math.min(window.innerWidth - el.offsetWidth - 4, origL + dx));
+        const nt = Math.max(4, Math.min(window.innerHeight - el.offsetHeight - 4, origT + dy));
+        el.style.left = nl + 'px';
+        el.style.top = nt + 'px';
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        handle.style.cursor = 'grab';
+        if (moved) {
+          el.dataset.justDragged = '1';
+          setTimeout(() => { delete el.dataset.justDragged; }, 80);
+          try {
+            localStorage.setItem(posKey, JSON.stringify({ left: parseInt(el.style.left, 10), top: parseInt(el.style.top, 10) }));
+          } catch (e) {}
+        }
+      };
+
+      handle.addEventListener('mousedown', onDown);
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+      handle.addEventListener('touchstart', onDown, { passive: true });
+      document.addEventListener('touchmove', onMove, { passive: true });
+      document.addEventListener('touchend', onUp);
+    }
+
+    pill.onclick = () => { if (!pill.dataset.justDragged) toggleDock(true); };
+    makeDraggable(pill, pill, 'sfs_lpa_pill_pos_v1');
+    makeDraggable(dock, dock.querySelector('.lpa-head'), 'sfs_lpa_dock_pos_v1');
   }
 
   /**
