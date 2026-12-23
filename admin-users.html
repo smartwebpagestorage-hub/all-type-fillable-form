@@ -1466,11 +1466,24 @@
         </div>
 
         <div style="padding: 24px;">
-          <!-- Dropdown to select letter/noting -->
+          <!-- Tab Filter + Dropdown to select letter/noting/form -->
           <div class="form-group-row" style="margin-bottom: 20px;">
-            <div class="form-field" style="grid-column: 1 / -1;">
+            <div class="form-field">
+              <label for="selectOfficialDeptTab" style="font-size: 13.5px; font-weight: 800; color: #064e3b; display: flex; align-items: center; gap: 6px;">
+                <span>📁</span> 1. पहले टैब चुनें (Select Tab / Category) *
+              </label>
+              <select id="selectOfficialDeptTab" style="font-size: 14px; font-weight: 700; padding: 12px 14px; border: 2px solid #0284c7; border-radius: 8px; background: #f0f9ff; color: #0c4a6e; cursor: pointer;">
+                <option value="all">🌐 सभी टैब (All Tabs — All Forms, Letters &amp; Notings)</option>
+                <option value="epfo-member">👨‍💼 EPFO सदस्य (EPFO Member)</option>
+                <option value="epfo-employer">🏢 EPFO नियोक्ता (EPFO Employer)</option>
+                <option value="epfo-staff">🏛️ EPFO स्टाफ (EPFO Staff)</option>
+                <option value="govt-staff">🇮🇳 सरकारी कर्मचारी (Govt Staff)</option>
+                <option value="other">📂 Income Tax / UIDAI / RTO / Property / Vehicle</option>
+              </select>
+            </div>
+            <div class="form-field">
               <label for="selectOfficialLetter" style="font-size: 13.5px; font-weight: 800; color: #064e3b; display: flex; align-items: center; gap: 6px;">
-                <span>🎯</span> जिस पत्र अथवा नोटिंग को बदलना है, उसे चुनें (Select Letter or Noting to Edit) *
+                <span>🎯</span> 2. जिस पत्र, नोटिंग अथवा फॉर्म को बदलना है, उसे चुनें *
               </label>
               <select id="selectOfficialLetter" style="font-size: 14px; font-weight: 700; padding: 12px 14px; border: 2px solid #10b981; border-radius: 8px; background: #f0fdf4; color: #064e3b; cursor: pointer;">
                 <!-- Loaded dynamically -->
@@ -3177,6 +3190,7 @@
       // Pre-Existing Official Letters & Notings Live Editor (Firebase Sync)
       // =====================================================================
       function initOfficialLettersEditor() {
+        const selectDeptTab = document.getElementById('selectOfficialDeptTab');
         const selectOfficial = document.getElementById('selectOfficialLetter');
         const labelSelected = document.getElementById('labelSelectedOfficialLetter');
         const badgeDoc = document.getElementById('badgeDocType');
@@ -3195,16 +3209,89 @@
         if (!selectOfficial || typeof UserDetailsHub === 'undefined') return;
 
         const templates = UserDetailsHub.getAllOfficialLetterTemplates ? UserDetailsHub.getAllOfficialLetterTemplates() : {};
-        const templateKeys = Object.keys(templates);
-        if (templateKeys.length === 0) return;
+        const catalogList = (typeof PORTAL_CATALOG_FORMS !== 'undefined' && Array.isArray(PORTAL_CATALOG_FORMS)) ? PORTAL_CATALOG_FORMS : [];
+        const customCreated = UserDetailsHub.getAllCustomLetters ? UserDetailsHub.getAllCustomLetters() : [];
 
-        selectOfficial.innerHTML = templateKeys.map(k => {
+        // Build unified list of all templates + all catalog forms + all custom letters
+        const unifiedMap = new Map();
+        Object.keys(templates).forEach(k => {
           const t = templates[k];
-          const badge = t.docType === 'noting' ? '📝 नोटिंग' : '✉️ पत्र';
-          return `<option value="${k}">${badge} • ${t.name}</option>`;
-        }).join('');
+          let d = 'epfo-staff';
+          if (t.file && t.file.includes('epfo-employer/')) d = 'epfo-employer';
+          else if (t.file && t.file.includes('epfo-member/')) d = 'epfo-member';
+          else if (t.file && t.file.includes('govt-staff/')) d = 'govt-staff';
+          unifiedMap.set(k, Object.assign({ key: k, dept: d, source: 'template' }, t));
+        });
+        catalogList.forEach(c => {
+          if (!c || !c.id) return;
+          if (!unifiedMap.has(c.id)) {
+            unifiedMap.set(c.id, {
+              key: c.id,
+              name: c.name,
+              file: c.file,
+              dept: c.dept || 'other',
+              docType: 'form',
+              source: 'catalog'
+            });
+          }
+        });
+        customCreated.forEach(cl => {
+          if (!cl || !cl.id) return;
+          if (!unifiedMap.has(cl.id)) {
+            unifiedMap.set(cl.id, {
+              key: cl.id,
+              name: cl.title || cl.name || cl.id,
+              file: 'letter-template-builder.html?tpl_id=' + encodeURIComponent(cl.id),
+              dept: cl.department || 'epfo-staff',
+              docType: cl.docMode || 'letter',
+              source: 'builder'
+            });
+          }
+        });
+
+        function populateOfficialSelect() {
+          const tab = selectDeptTab ? selectDeptTab.value : 'all';
+          const items = Array.from(unifiedMap.values()).filter(item => {
+            if (tab === 'all') return true;
+            if (tab === 'other') return !['epfo-member', 'epfo-employer', 'epfo-staff', 'govt-staff'].includes(item.dept);
+            return item.dept === tab;
+          });
+
+          if (items.length === 0) {
+            selectOfficial.innerHTML = '<option value="">इस टैब में कोई फॉर्म नहीं मिला</option>';
+            return;
+          }
+
+          selectOfficial.innerHTML = items.map(item => {
+            const badge = item.docType === 'noting' ? '📝 नोटिंग' : (item.source === 'template' ? '✉️ पत्र' : '📋 फॉर्म/पत्र');
+            return `<option value="${item.key}">${badge} • ${item.name}</option>`;
+          }).join('');
+          loadLetterToForm(selectOfficial.value);
+        }
 
         function loadLetterToForm(letterKey) {
+          const item = unifiedMap.get(letterKey);
+          if (!item) return;
+
+          if (item.source !== 'template') {
+            if (labelSelected) labelSelected.textContent = item.name;
+            if (badgeDoc) {
+              badgeDoc.textContent = item.source === 'builder' ? 'स्मार्ट बिल्डर पत्र' : 'पोर्टल फॉर्म / पत्र (Live Visual Editor)';
+              badgeDoc.style.background = '#dbeafe';
+              badgeDoc.style.color = '#1d4ed8';
+            }
+            const sep = (item.file || '').includes('?') ? '&' : '?';
+            if (linkLive) linkLive.href = (item.file || '#') + (item.source === 'builder' ? '' : (sep + 'admin_edit=true'));
+            if (inputHeader) inputHeader.value = '';
+            if (inputAddr) inputAddr.value = '';
+            if (inputRef) inputRef.value = '';
+            if (inputSig) inputSig.value = '';
+            if (inputRecip) inputRecip.value = '';
+            if (inputSub) inputSub.value = '';
+            if (inputContent) inputContent.value = 'ℹ️ इस फॉर्म/पत्र को सीधे लाइव पेज पर एडिट करने के लिए नीचे "लाइव फॉर्म खोलें (Edit)" पर क्लिक करें।';
+            return;
+          }
+
           const tpl = templates[letterKey];
           if (!tpl) return;
 
@@ -3254,7 +3341,10 @@
         });
 
         // Load initial
-        loadLetterToForm(templateKeys[0]);
+        if (selectDeptTab) {
+          selectDeptTab.addEventListener('change', populateOfficialSelect);
+        }
+        populateOfficialSelect();
 
         // Save to Firebase
         if (btnSave) {
