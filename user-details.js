@@ -2428,6 +2428,15 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     }
     const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
     if (!page || page === 'index.html' || page === 'admin-users.html' || page === 'letter-template-builder.html' || page === 'epfo-ecr-generator.html' || page === 'hr-payroll-manager.html') return;
+
+    // Auto-load Universal Form Admin Live Visual Editor on all form pages
+    if (!document.querySelector('script[src*="form-admin-editor.js"]')) {
+      const fae = document.createElement('script');
+      fae.src = '../form-admin-editor.js';
+      fae.defer = true;
+      document.body.appendChild(fae);
+    }
+
     if (!document.querySelector('input, textarea, select, [contenteditable="true"]')) return;
 
     const style = document.createElement('style');

@@ -317,6 +317,14 @@
                     document.querySelector('main');
       if (sheet) {
         localStorage.setItem('form_override_html_' + formKey, sheet.innerHTML);
+        try {
+          if (typeof firebase !== 'undefined' && firebase.firestore) {
+            firebase.firestore().collection('formCustomizations').doc(formKey).set({
+              generalHtml: sheet.innerHTML,
+              updatedAt: new Date().toISOString()
+            }, { merge: true }).catch(() => {});
+          }
+        } catch (e) {}
       }
     }
 
@@ -382,6 +390,19 @@
   // Initialize
   function init() {
     applySavedCustomizations();
+    try {
+      if (typeof firebase !== 'undefined' && firebase.firestore) {
+        firebase.firestore().collection('formCustomizations').doc(formKey).get().then(doc => {
+          if (doc && doc.exists) {
+            const d = doc.data() || {};
+            if (d.generalHtml && !localStorage.getItem('form_override_html_' + formKey)) {
+              localStorage.setItem('form_override_html_' + formKey, d.generalHtml);
+              applySavedCustomizations();
+            }
+          }
+        }).catch(() => {});
+      }
+    } catch (e) {}
     if (isLiveEditActive && checkIsAdmin()) {
       injectAdminToolbar();
     } else {
