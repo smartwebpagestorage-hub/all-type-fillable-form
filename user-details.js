@@ -754,6 +754,7 @@ const UserDetailsHub = (function() {
     'epfo-form-31-advance': ['member'],
     'epfo-form-10d': ['member'],
     'epfo-death-claim': ['member'],
+    'epfo-non-employment-declaration': ['member'],
     'epfo-composite-claim-aadhar': ['member'],
     'epfo-guest-house-booking': ['member', 'epfo_staff'],
 

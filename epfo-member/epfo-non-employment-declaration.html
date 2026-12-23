@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPFO Non-Employment Certificate &amp; Previous Service Self-Declaration (Form 10D / Death Claim)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portal.css">
+  <style id="dynamicPageSizeStyle">
+    @page { size: A4 portrait; margin: 10mm 12mm 10mm 12mm; }
+  </style>
+  <style>
+    :root { --pri: #0284c7; --txt: #0f172a; --bg: #f1f5f9; --dot: #334155; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; background: var(--bg); color: var(--txt); line-height: 1.5; }
+    .printable-document-area { display: flex; flex-direction: column; align-items: center; padding: 20px 16px 60px 16px; }
+    .form-sheet {
+      width: 210mm; min-height: 297mm; padding: 14mm 16mm 14mm 16mm;
+      background: #fff; box-shadow: 0 4px 16px rgba(15,23,42,0.08); border-radius: 4px;
+      color: #000; font-size: 12.6px; line-height: 1.65;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    .doc-title { text-align: center; font-weight: 800; font-size: 14.5px; letter-spacing: 0.3px; margin-bottom: 14px; line-height: 1.4; }
+    .doc-title .sub { font-size: 13px; text-decoration: underline; }
+
+    .fill-field {
+      border: none; border-bottom: 1.5px dotted var(--dot); outline: none; font-family: inherit; font-size: 12.6px; font-weight: 600;
+      background: rgba(2,132,199,0.03); padding: 0 4px; min-width: 110px; display: inline-block; box-sizing: content-box;
+    }
+    .fill-field:focus { border-bottom: 2px solid var(--pri); background: #f0f9ff; }
+    .inline-sel {
+      border: none; border-bottom: 1.4px dotted var(--dot); font-family: inherit; font-size: 12.6px; font-weight: 700;
+      background: transparent; color: #000; outline: none; cursor: pointer;
+    }
+    .para { text-align: justify; margin-bottom: 11px; }
+
+    .opt-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px 11px; margin-bottom: 10px; background: #f8fafc; }
+    .opt-hdr { display: flex; align-items: flex-start; gap: 8px; font-weight: 700; cursor: pointer; }
+    .opt-hdr input[type="checkbox"] { width: 15px; height: 15px; margin-top: 3px; accent-color: #0f172a; }
+
+    table.prev-tbl { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11.2px; background: #fff; }
+    table.prev-tbl th, table.prev-tbl td { border: 1px solid #334155; padding: 4px 5px; text-align: center; vertical-align: middle; }
+    table.prev-tbl th { background: #e2e8f0; font-weight: 700; color: #0f172a; line-height: 1.25; }
+    table.prev-tbl td input, table.prev-tbl td select {
+      width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 11.2px; font-weight: 600; color: #000;
+    }
+    .btn-mini { padding: 3px 9px; font-size: 11px; border-radius: 4px; border: 1px dashed #16a34a; background: #f0fdf4; color: #15803d; cursor: pointer; font-weight: 700; margin-top: 6px; }
+    .btn-del { background: #fee2e2; border: 1px solid #fecaca; color: #dc2626; border-radius: 3px; padding: 1px 6px; cursor: pointer; font-weight: 700; }
+
+    .sign-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px; }
+
+    @media print {
+      body { background: #fff !important; padding-top: 0 !important; }
+      .no-print, .app-toolbar, .col-act, .btn-mini { display: none !important; }
+      .printable-document-area { padding: 0 !important; }
+      .form-sheet { width: 100% !important; min-height: 0 !important; box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+      .opt-box { background: transparent !important; border-color: #94a3b8 !important; }
+      .fill-field, .inline-sel { background: transparent !important; border-bottom-color: #000 !important; }
+      *:not(input):not(textarea):not(select) { color: #000 !important; }
+      input, select, textarea { color: #000 !important; }
+      input::placeholder { color: transparent !important; opacity: 0 !important; }
+    }
+  </style>
+</head>
+<body class="size-a4">
+  <header class="app-toolbar no-print">
+    <div class="toolbar-brand">
+      <a href="../index.html" class="btn-nav-home">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Home
+      </a>
+    </div>
+    <div class="toolbar-actions">
+      <div class="paper-size-switcher">
+        <span class="switcher-label">Page Size:</span>
+        <div class="size-btn-group">
+          <button type="button" class="btn-size-toggle active" id="btnSizeA4">A4</button>
+          <button type="button" class="btn-size-toggle" id="btnSizeLegal">Legal</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary" id="btnSampleData">⚡ Sample</button>
+      <button type="button" class="btn btn-outline" id="btnClearForm">🗑️ Clear</button>
+      <button type="button" class="btn btn-primary" id="btnSavePdf">📄 PDF</button>
+      <button type="button" class="btn btn-success" id="btnPrint">🖨️ Print</button>
+    </div>
+  </header>
+
+  <main class="printable-document-area" id="printableFormArea">
+    <article class="form-sheet" id="sheet1">
+      <div>
+        <div class="doc-title">
+          <div>NON-EMPLOYMENT &amp; PREVIOUS PF / PENSION STATUS CERTIFICATE</div>
+          <div class="sub">SELF DECLARATION BY THE MEMBER / CLAIMANT (FOR FORM 10D / DEATH CLAIM)</div>
+        </div>
+
+        <div class="para">
+          I, <input type="text" class="fill-field" id="declName" placeholder="Member / Claimant Full Name" style="min-width:190px;">
+          <select class="inline-sel" id="relType">
+            <option value="S/o">S/o</option>
+            <option value="D/o">D/o</option>
+            <option value="W/o">W/o</option>
+            <option value="H/o">H/o</option>
+          </select>
+          <input type="text" class="fill-field" id="relName" placeholder="Father / Husband Name" style="min-width:180px;">
+          residing at
+          <input type="text" class="fill-field" id="address" placeholder="Complete Residential Address" style="min-width:340px;">
+          do hereby solemnly affirm and state as under:-
+        </div>
+
+        <div class="para">
+          1. That
+          <select class="inline-sel" id="subjectRole">
+            <option value="I">I (Self - Member)</option>
+            <option value="My Husband">My Husband (Late Member)</option>
+            <option value="My Wife">My Wife (Late Member)</option>
+            <option value="My Son">My Son (Late Member)</option>
+            <option value="My Daughter">My Daughter (Late Member)</option>
+            <option value="My Father">My Father (Late Member)</option>
+            <option value="My Mother">My Mother (Late Member)</option>
+          </select>
+          worked with M/s
+          <input type="text" class="fill-field" id="estName" placeholder="Present / Last Establishment Name" style="min-width:230px;">
+          having PF Account Number
+          <input type="text" class="fill-field" id="pfNo" placeholder="HR/FBD/XXXXX/XXX" style="min-width:155px;">
+          (UAN: <input type="text" class="fill-field" id="uanNo" placeholder="12-Digit UAN" maxlength="12" style="min-width:115px;">).
+        </div>
+
+        <div class="para" style="font-weight:700;margin-bottom:6px;">
+          2. Status of Employment in any other establishment covered under EPF &amp; MP Act, 1952 (Tick whichever is applicable):
+        </div>
+
+        <!-- Option A: No Other Employment -->
+        <div class="opt-box">
+          <label class="opt-hdr">
+            <input type="checkbox" id="chkNoOther" checked>
+            <span>Option A: No Other Employment (किसी अन्य कंपनी में कार्य नहीं किया)</span>
+          </label>
+          <div style="margin-top:5px;margin-left:22px;text-align:justify;">
+            It is declared that <span class="role-mirror" style="font-weight:700;">I</span> had <strong>NOT</strong> been employed in any other establishment covered under the EPF Scheme, 1952 prior to
+            <input type="text" class="fill-field" id="priorDate" placeholder="DD/MM/YYYY" style="min-width:105px;">
+            and after
+            <input type="text" class="fill-field" id="afterDate" placeholder="DD/MM/YYYY" style="min-width:105px;">.
+          </div>
+        </div>
+
+        <!-- Option B: Worked in Other Establishment(s) -->
+        <div class="opt-box">
+          <label class="opt-hdr">
+            <input type="checkbox" id="chkYesOther">
+            <span>Option B: Worked in Other Establishment(s) — PF &amp; Pension Status (अन्य कंपनी में कार्य एवं PF/पेंशन स्थिति)</span>
+          </label>
+          <div style="margin-top:5px;margin-left:22px;">
+            It is declared that <span class="role-mirror" style="font-weight:700;">I</span> had also worked in the following establishment(s) covered under EPF &amp; MP Act, 1952, and the status of PF &amp; EPS (Pension) is as below:
+            <table class="prev-tbl">
+              <thead>
+                <tr>
+                  <th style="width:28px;">S.N.</th>
+                  <th style="width:24%;">Establishment Name</th>
+                  <th style="width:18%;">PF / Member ID</th>
+                  <th style="width:16%;">Period (From–To)</th>
+                  <th style="width:18%;">PF Amount Status</th>
+                  <th style="width:18%;">Pension (EPS) Status</th>
+                  <th class="col-act no-print" style="width:30px;">Del</th>
+                </tr>
+              </thead>
+              <tbody id="prevBody"></tbody>
+            </table>
+            <button type="button" class="btn-mini no-print" id="btnAddPrev">+ Add Previous Establishment</button>
+          </div>
+        </div>
+
+        <div class="para">
+          3. Further I declare that I / the member am/is <strong>not in receipt of any Pensionary benefits</strong> under Employees' Family Pension Scheme, 1971 / Employees' Pension Scheme, 1995 (except as declared above).
+        </div>
+
+        <div class="para">
+          4. That what is stated above is true and correct to the best of my knowledge and belief. In case my above declaration is found to be false at any stage, I undertake to return the Pension in full with interest as declared by EPF Organisation and I am liable for any legal/recovery action that may be initiated by EPFO in this regard.
+        </div>
+      </div>
+
+      <div>
+        <div class="sign-row">
+          <div>
+            <div><strong>Date:</strong> <input type="text" class="fill-field" id="signDate" placeholder="DD/MM/YYYY" style="min-width:105px;"></div>
+            <div><strong>Place:</strong> <input type="text" class="fill-field" id="signPlace" value="Faridabad" style="min-width:105px;"></div>
+            <div style="margin-top:10px;font-size:11.2px;font-style:italic;">Note: Strike whichever is not applicable.</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="margin-top:26px;border-top:1px solid #000;padding-top:4px;min-width:230px;font-weight:700;">Signature of Member / Claimant</div>
+            <div style="font-size:11.5px;">Name: <input type="text" class="fill-field" id="signName" placeholder="Full Name" style="min-width:150px;"></div>
+            <div style="font-size:11.5px;">Mobile / Aadhaar: <input type="text" class="fill-field" id="signMob" placeholder="10-Digit Mobile" style="min-width:130px;"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../portal.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const prevBody = document.getElementById('prevBody');
+      function addPrevRow(d = {}) {
+        const idx = prevBody.children.length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="sn" style="font-weight:700;">${idx}</td>
+          <td><input type="text" value="${d.est || ''}" placeholder="M/s Company Name" style="text-align:left;"></td>
+          <td><input type="text" value="${d.pf || ''}" placeholder="PF Member ID"></td>
+          <td><input type="text" value="${d.period || ''}" placeholder="MM/YY - MM/YY"></td>
+          <td>
+            <select>
+              <option value="" ${!d.pfStat ? 'selected' : ''}>-- Select --</option>
+              <option value="Transferred to Current A/C" ${d.pfStat === 'Transferred to Current A/C' ? 'selected' : ''}>Transferred to Current A/C</option>
+              <option value="Withdrawn (Form 19)" ${d.pfStat === 'Withdrawn (Form 19)' ? 'selected' : ''}>Withdrawn (Form 19)</option>
+              <option value="Pending / Unclaimed" ${d.pfStat === 'Pending / Unclaimed' ? 'selected' : ''}>Pending / Unclaimed</option>
+            </select>
+          </td>
+          <td>
+            <select>
+              <option value="" ${!d.epsStat ? 'selected' : ''}>-- Select --</option>
+              <option value="Transferred with PF" ${d.epsStat === 'Transferred with PF' ? 'selected' : ''}>Transferred with PF</option>
+              <option value="Withdrawn (Form 10C)" ${d.epsStat === 'Withdrawn (Form 10C)' ? 'selected' : ''}>Withdrawn (Form 10C)</option>
+              <option value="Scheme Cert. Issued" ${d.epsStat === 'Scheme Cert. Issued' ? 'selected' : ''}>Scheme Cert. Issued</option>
+              <option value="Not Applicable" ${d.epsStat === 'Not Applicable' ? 'selected' : ''}>Not Applicable</option>
+            </select>
+          </td>
+          <td class="col-act no-print"><button type="button" class="btn-del">×</button></td>
+        `;
+        tr.querySelector('.btn-del').onclick = () => {
+          if (prevBody.children.length <= 1) return;
+          tr.remove();
+          Array.from(prevBody.children).forEach((r, i) => r.querySelector('.sn').textContent = i + 1);
+        };
+        prevBody.appendChild(tr);
+      }
+      document.getElementById('btnAddPrev').onclick = () => addPrevRow();
+      addPrevRow(); addPrevRow();
+
+      document.getElementById('subjectRole').addEventListener('change', (e) => {
+        const val = e.target.value;
+        document.querySelectorAll('.role-mirror').forEach(el => el.textContent = val);
+      });
+      document.getElementById('declName').addEventListener('input', (e) => {
+        document.getElementById('signName').value = e.target.value;
+      });
+
+      const btnA4 = document.getElementById('btnSizeA4'), btnLegal = document.getElementById('btnSizeLegal'), dyn = document.getElementById('dynamicPageSizeStyle');
+      btnA4.onclick = () => { btnA4.classList.add('active'); btnLegal.classList.remove('active'); dyn.innerHTML = '@page { size: A4 portrait; margin: 10mm 12mm 10mm 12mm; }'; document.getElementById('sheet1').style.minHeight = '297mm'; };
+      btnLegal.onclick = () => { btnLegal.classList.add('active'); btnA4.classList.remove('active'); dyn.innerHTML = '@page { size: legal portrait; margin: 11mm 13mm 11mm 13mm; }'; document.getElementById('sheet1').style.minHeight = '355.6mm'; };
+
+      document.getElementById('btnSampleData').onclick = () => {
+        const dt = new Date().toISOString().slice(0, 10).split('-').reverse().join('/');
+        document.getElementById('declName').value = 'Smt. Raginee Chokikar';
+        document.getElementById('signName').value = 'Smt. Raginee Chokikar';
+        document.getElementById('relType').value = 'W/o';
+        document.getElementById('relName').value = 'Late Ramesh Chokikar';
+        document.getElementById('address').value = 'H.No. 142, Sector-15A, Faridabad, Haryana - 121007';
+        document.getElementById('subjectRole').value = 'My Husband';
+        document.getElementById('subjectRole').dispatchEvent(new Event('change'));
+        document.getElementById('estName').value = 'Apex Precision Engineering Pvt. Ltd.';
+        document.getElementById('pfNo').value = 'HR/FBD/58426/102';
+        document.getElementById('uanNo').value = '100026389870';
+        document.getElementById('chkNoOther').checked = false;
+        document.getElementById('chkYesOther').checked = true;
+        document.getElementById('signDate').value = dt;
+        document.getElementById('signMob').value = '9820123456';
+        prevBody.innerHTML = '';
+        addPrevRow({ est: 'ABC Auto Components Ltd.', pf: 'HR/FBD/41200/55', period: '04/2010 - 03/2015', pfStat: 'Transferred to Current A/C', epsStat: 'Transferred with PF' });
+        addPrevRow({ est: 'XYZ Logistics Pvt. Ltd.', pf: 'DL/CPM/33100/19', period: '06/2008 - 02/2010', pfStat: 'Withdrawn (Form 19)', epsStat: 'Withdrawn (Form 10C)' });
+      };
+
+      document.getElementById('btnClearForm').onclick = () => {
+        if (!confirm('क्या आप पूरे फॉर्म को खाली करना चाहते हैं?')) return;
+        document.querySelectorAll('input[type="text"]').forEach(i => { if (i.id !== 'signPlace') i.value = ''; });
+        prevBody.innerHTML = '';
+        addPrevRow(); addPrevRow();
+      };
+
+      document.getElementById('btnSavePdf').onclick = function () {
+        const opt = { margin: [8, 10, 8, 10], filename: 'EPFO_Non_Employment_Previous_PF_Declaration.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: btnLegal.classList.contains('active') ? 'legal' : 'a4', orientation: 'portrait' } };
+        html2pdf().set(opt).from(document.getElementById('printableFormArea')).save();
+      };
+      document.getElementById('btnPrint').onclick = () => window.print();
+    })();
+  </script>
+  <script src="../user-details.js"></script>
+  <script src="../letter-print-adjuster.js" defer></script>
+</body>
+</html>
