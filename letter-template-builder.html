@@ -558,7 +558,7 @@ body.fill-mode .blank-span:focus{outline:2px solid #f59e0b;background:#fde68a}
       <div style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:8px;">🌐 सार्वजनिक पोर्टल पब्लिशिंग विकल्प (Admin Only)</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
         <div>
-          <label class="mlbl" for="mSvDept">Department Tab</label>
+          <label class="mlbl" for="mSvDept">किस टैब में कार्ड दिखाएं (Department Tab)</label>
           <select class="msel" id="mSvDept">
             <option value="epfo-staff" selected>🏛️ EPFO स्टाफ (epfo-staff)</option>
             <option value="epfo-member">👨‍💼 EPFO सदस्य (epfo-member)</option>
@@ -1025,6 +1025,11 @@ const DEPT_INFO = {
 };
 
 function isUserAdmin() {
+  try {
+    if (sessionStorage.getItem('epfo_admin_session_auth') === 'true' || localStorage.getItem('epfo_admin_session_auth') === 'true') {
+      return true;
+    }
+  } catch (e) {}
   if (typeof UserDetailsHub === 'undefined') return false;
   const u = UserDetailsHub.getActiveUser();
   if (!u) return false;
@@ -1571,6 +1576,7 @@ function init() {
         }
       }
       openM('mSave');
+      setTimeout(() => { if ($('mSvNm')) $('mSvNm').focus(); }, 60);
     };
   }
 
