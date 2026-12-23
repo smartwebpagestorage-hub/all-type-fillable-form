@@ -756,7 +756,7 @@ const UserDetailsHub = (function() {
     'epfo-death-claim': ['member'],
     'epfo-non-employment-declaration': ['member'],
     'epfo-composite-claim-aadhar': ['member'],
-    'epfo-guest-house-booking': ['member', 'epfo_staff'],
+    'epfo-guest-house-booking': ['epfo_staff'],
 
     // 🏛️ EPFO Staff Forms (कार्यालयीन उपयोग / स्टाफ)
     'epfo-revised-annexure-k': ['epfo_staff'],
