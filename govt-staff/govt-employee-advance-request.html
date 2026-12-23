@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Common Application for Grant of Departmental / Employee Advance (HRM / Admin)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portal.css">
+  <style id="dynamicPageSizeStyle">
+    @page { size: A4 portrait; margin: 9mm 11mm 9mm 11mm; }
+  </style>
+  <style>
+    :root { --pri: #0284c7; --txt: #0f172a; --bg: #f1f5f9; --dot: #334155; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; background: var(--bg); color: var(--txt); line-height: 1.45; }
+    .printable-document-area { display: flex; flex-direction: column; align-items: center; padding: 20px 16px 60px 16px; }
+    .form-sheet {
+      width: 210mm; min-height: 297mm; padding: 12mm 15mm 12mm 15mm;
+      background: #fff; box-shadow: 0 4px 16px rgba(15,23,42,0.08); border-radius: 4px;
+      color: #000; font-size: 12px; line-height: 1.5;
+    }
+
+    .doc-title { text-align: center; font-weight: 800; font-size: 13.8px; text-decoration: underline; margin-bottom: 12px; letter-spacing: 0.25px; }
+    .to-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; font-weight: 600; }
+    .sub-line { font-weight: 700; margin: 8px 0 10px 0; text-align: justify; }
+    .sec-title { background: #f1f5f9; border-left: 3px solid #0f172a; padding: 3px 8px; font-weight: 800; font-size: 11.4px; margin: 9px 0 6px 0; text-transform: uppercase; }
+
+    table.info-tbl { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11.5px; }
+    table.info-tbl td { border: 1px solid #475569; padding: 4.5px 7px; vertical-align: middle; }
+    table.info-tbl td.lbl { width: 38%; font-weight: 700; background: #f8fafc; }
+    table.info-tbl td input, table.info-tbl td select {
+      width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 11.5px; font-weight: 600; color: #000;
+    }
+
+    .fill-field {
+      border: none; border-bottom: 1.4px dotted var(--dot); outline: none; font-family: inherit; font-size: 12px; font-weight: 600;
+      background: rgba(2,132,199,0.03); padding: 0 4px; min-width: 95px; display: inline-block; box-sizing: content-box;
+    }
+    .decl-list { margin: 5px 0 10px 18px; text-align: justify; line-height: 1.5; }
+    .decl-list li { margin-bottom: 3px; }
+    .sign-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18px; }
+
+    @media print {
+      body { background: #fff !important; padding-top: 0 !important; }
+      .no-print, .app-toolbar { display: none !important; }
+      .printable-document-area { padding: 0 !important; }
+      .form-sheet { width: 100% !important; min-height: 0 !important; box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+      .fill-field { background: transparent !important; border-bottom-color: #000 !important; }
+      *:not(input):not(textarea):not(select) { color: #000 !important; }
+      input, select, textarea { color: #000 !important; }
+      input::placeholder { color: transparent !important; opacity: 0 !important; }
+    }
+  </style>
+</head>
+<body class="size-a4">
+  <header class="app-toolbar no-print">
+    <div class="toolbar-brand">
+      <a href="../index.html" class="btn-nav-home">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Home
+      </a>
+    </div>
+    <div class="toolbar-actions">
+      <div class="paper-size-switcher">
+        <span class="switcher-label">Page Size:</span>
+        <div class="size-btn-group">
+          <button type="button" class="btn-size-toggle active" id="btnSizeA4">A4</button>
+          <button type="button" class="btn-size-toggle" id="btnSizeLegal">Legal</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary" id="btnSampleData">⚡ Sample</button>
+      <button type="button" class="btn btn-outline" id="btnClearForm">🗑️ Clear</button>
+      <button type="button" class="btn btn-primary" id="btnSavePdf">📄 PDF</button>
+      <button type="button" class="btn btn-success" id="btnPrint">🖨️ Print</button>
+    </div>
+  </header>
+
+  <main class="printable-document-area" id="printableFormArea">
+    <article class="form-sheet" id="sheet1">
+      <div class="doc-title">
+        APPLICATION FOR GRANT OF DEPARTMENTAL / EMPLOYEE ADVANCE (HRM / ADMIN)
+      </div>
+
+      <div class="to-row">
+        <div style="flex:1;max-width:74%;">
+          <div>To,</div>
+          <div style="margin-left:18px;">
+            <input type="text" class="fill-field" id="authDesignation" value="The Competent Authority / Head of Office (HRM / Admin Section)," placeholder="Competent Authority Designation (Changeable)" style="width:100%;max-width:460px;">
+          </div>
+          <div style="margin-left:18px;margin-top:3px;">
+            <input type="text" class="fill-field" id="authDept" value="Employees' Provident Fund Organisation / Department Name," placeholder="Department / Ministry / Organisation Name" style="width:100%;max-width:460px;">
+          </div>
+          <div style="margin-left:18px;margin-top:3px;">
+            <input type="text" class="fill-field" id="officeLoc" value="Regional Office / Head Office, City" placeholder="Office Address / City" style="width:100%;max-width:380px;">
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div>Date: <input type="text" class="fill-field" id="appDate" placeholder="DD/MM/YYYY" style="min-width:100px;"></div>
+        </div>
+      </div>
+
+      <div class="sub-line">
+        Subject: Request for sanction &amp; grant of <select id="advTypeSub" style="font-weight:700;border:none;border-bottom:1px dotted #000;font-family:inherit;font-size:11.8px;">
+          <option value="Computer / Laptop Advance">Computer / Laptop Advance</option>
+          <option value="House Building Advance (HBA)">House Building Advance (HBA)</option>
+          <option value="Medical Treatment Advance">Medical Treatment Advance</option>
+          <option value="Official Tour / TA Advance">Official Tour / TA Advance</option>
+          <option value="Transfer TA / Joining Time Advance">Transfer TA / Joining Time Advance</option>
+          <option value="LTC Advance (Home Town / All India)">LTC Advance (Home Town / All India)</option>
+          <option value="Briefcase / Official Bag / Equipment Advance">Briefcase / Official Bag / Equipment Advance</option>
+          <option value="Festival / Special Package Advance">Festival / Special Package Advance</option>
+          <option value="Departmental Purchase / Contingent Advance">Departmental Purchase / Contingent Advance</option>
+        </select> — reg.
+      </div>
+
+      <div style="font-weight:700;margin-bottom:5px;">Respected Sir/Madam,</div>
+      <div style="text-align:justify;margin-bottom:8px;">
+        I request kind sanction for grant of <span id="advTypeLbl" style="font-weight:700;">Computer / Laptop Advance</span> as admissible under Central Government / Departmental Rules. My service and advance particulars are furnished below for your kind consideration:
+      </div>
+
+      <div class="sec-title">1. Employee &amp; Service Particulars</div>
+      <table class="info-tbl">
+        <tr>
+          <td class="lbl">1. Name &amp; Designation</td>
+          <td><input type="text" id="empName" placeholder="Shri/Smt. Full Name, Designation"></td>
+        </tr>
+        <tr>
+          <td class="lbl">2. Employee ID &amp; Section / Branch</td>
+          <td><input type="text" id="empIdSec" placeholder="Employee ID / Code, Section / Branch"></td>
+        </tr>
+        <tr>
+          <td class="lbl">3. Present Pay Level &amp; Basic Pay (₹)</td>
+          <td><input type="text" id="payBasic" placeholder="e.g. Level-7, Basic ₹56,900/-"></td>
+        </tr>
+        <tr>
+          <td class="lbl">4. Date of Joining &amp; Date of Retirement</td>
+          <td><input type="text" id="dojDor" placeholder="DOJ: DD/MM/YYYY | DOR: DD/MM/YYYY"></td>
+        </tr>
+        <tr>
+          <td class="lbl">5. Bank A/C No. &amp; IFSC (For Payment)</td>
+          <td><input type="text" id="bankInfo" placeholder="Bank Name, Account No. & IFSC Code"></td>
+        </tr>
+      </table>
+
+      <div class="sec-title">2. Advance Requirement, Purpose &amp; Recovery Details</div>
+      <table class="info-tbl">
+        <tr>
+          <td class="lbl">6. Nature / Category of Advance</td>
+          <td><input type="text" id="advNature" value="Computer / Laptop Advance" placeholder="Type of Advance"></td>
+        </tr>
+        <tr>
+          <td class="lbl">7. Detailed Purpose / Item Description</td>
+          <td><input type="text" id="advPurpose" placeholder="e.g. Purchase of Laptop / Medical Treatment / Official Purchase"></td>
+        </tr>
+        <tr>
+          <td class="lbl">8. Quotation / Estimate / Proforma Ref. (If Any)</td>
+          <td><input type="text" id="quoteRef" placeholder="Vendor Name, Quotation/Estimate No. & Date (Enclosed)"></td>
+        </tr>
+        <tr>
+          <td class="lbl">9. Estimated Total Cost / Expenditure (₹)</td>
+          <td><input type="number" id="estCost" placeholder="0" min="0"></td>
+        </tr>
+        <tr>
+          <td class="lbl">10. Advance Amount Requested (₹)</td>
+          <td><input type="number" id="advAmt" placeholder="Enter Requested Advance Amount (₹)" min="0" style="font-weight:800;"></td>
+        </tr>
+        <tr>
+          <td class="lbl">11. Advance Amount in Words</td>
+          <td><input type="text" id="advWords" placeholder="Auto-filled in Words" style="font-weight:700;"></td>
+        </tr>
+        <tr>
+          <td class="lbl">12. Previous Outstanding Advance (If Any)</td>
+          <td><input type="text" id="prevAdv" value="Nil" placeholder="Nil / Details of previous unadjusted advance"></td>
+        </tr>
+        <tr>
+          <td class="lbl">13. Proposed Mode of Adjustment / Recovery</td>
+          <td>
+            <select id="recMode">
+              <option value="Adjustment against Final Bill / Voucher within 1 month">Adjustment against Final Bill / Voucher within 1 month</option>
+              <option value="Monthly Salary Recovery in Equal Installments">Monthly Salary Recovery in Equal Installments (as per Rules)</option>
+              <option value="Lump-sum Recovery / Refund if unused">Lump-sum Recovery / Refund if unused</option>
+            </select>
+          </td>
+        </tr>
+      </table>
+
+      <div class="sec-title">3. Undertaking &amp; Declaration</div>
+      <ol class="decl-list">
+        <li>I declare that the particulars furnished above are true and correct and that I am eligible for the above advance under applicable rules.</li>
+        <li>I undertake to utilize the advance strictly for the sanctioned purpose and submit the original purchase invoice / adjustment bill / utilization certificate within the stipulated time limit.</li>
+        <li>In case the advance is not utilized or the adjustment bill is not submitted in time, I undertake to refund the entire advance amount in one lump sum with applicable penal interest, or authorize recovery from my salary/dues.</li>
+      </ol>
+
+      <div class="sign-row">
+        <div>
+          <div><strong>Date:</strong> <input type="text" class="fill-field" id="signDate" placeholder="DD/MM/YYYY" style="min-width:100px;"></div>
+          <div><strong>Station:</strong> <input type="text" class="fill-field" id="station" value="Faridabad" style="min-width:100px;"></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="margin-top:24px;border-top:1px solid #000;padding-top:3px;min-width:230px;font-weight:700;">Signature of Applicant</div>
+          <div style="font-size:11px;">Name &amp; Designation: <input type="text" class="fill-field" id="signName" placeholder="Name / Post" style="min-width:130px;"></div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../portal.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function numToWords(n) {
+        n = Math.round(parseFloat(n) || 0);
+        if (n <= 0) return '';
+        const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seven' + 'ty', 'Eighty', 'Ninety'];
+        const two = v => v < 20 ? a[v] : b[Math.floor(v / 10)] + (v % 10 ? ' ' + a[v % 10] : '');
+        let res = '';
+        const cr = Math.floor(n / 10000000); n %= 10000000;
+        const lk = Math.floor(n / 100000); n %= 100000;
+        const th = Math.floor(n / 1000); n %= 1000;
+        const hd = Math.floor(n / 100); n %= 100;
+        if (cr) res += two(cr) + ' Crore ';
+        if (lk) res += two(lk) + ' Lakh ';
+        if (th) res += two(th) + ' Thousand ';
+        if (hd) res += a[hd] + ' Hundred ';
+        if (n) res += (res ? 'and ' : '') + two(n);
+        return 'Rupees ' + res.trim() + ' Only';
+      }
+
+      document.getElementById('advTypeSub').addEventListener('change', (e) => {
+        document.getElementById('advTypeLbl').textContent = e.target.value;
+        document.getElementById('advNature').value = e.target.value;
+      });
+      document.getElementById('advAmt').addEventListener('input', (e) => {
+        document.getElementById('advWords').value = numToWords(e.target.value);
+      });
+
+      const btnA4 = document.getElementById('btnSizeA4'), btnLegal = document.getElementById('btnSizeLegal'), dyn = document.getElementById('dynamicPageSizeStyle');
+      btnA4.onclick = () => { btnA4.classList.add('active'); btnLegal.classList.remove('active'); dyn.innerHTML = '@page { size: A4 portrait; margin: 9mm 11mm 9mm 11mm; }'; document.getElementById('sheet1').style.minHeight = '297mm'; };
+      btnLegal.onclick = () => { btnLegal.classList.add('active'); btnA4.classList.remove('active'); dyn.innerHTML = '@page { size: legal portrait; margin: 10mm 12mm 10mm 12mm; }'; document.getElementById('sheet1').style.minHeight = '355.6mm'; };
+
+      document.getElementById('btnSampleData').onclick = () => {
+        const dt = new Date().toISOString().slice(0, 10).split('-').reverse().join('/');
+        document.getElementById('appDate').value = dt;
+        document.getElementById('signDate').value = dt;
+        document.getElementById('empName').value = 'Niraj Kumar, Section Supervisor';
+        document.getElementById('signName').value = 'Niraj Kumar (SS)';
+        document.getElementById('empIdSec').value = 'EPFO-2012-458 | Accounts Group-IV';
+        document.getElementById('payBasic').value = 'Level-7, Basic ₹56,900/-';
+        document.getElementById('dojDor').value = 'DOJ: 15/06/2012 | DOR: 31/05/2048';
+        document.getElementById('bankInfo').value = 'SBI, Sector-15A Faridabad | A/C: 3098XXXX1122 | IFSC: SBIN0003210';
+        document.getElementById('advTypeSub').value = 'Computer / Laptop Advance';
+        document.getElementById('advTypeSub').dispatchEvent(new Event('change'));
+        document.getElementById('advPurpose').value = 'Purchase of Personal Computer / Laptop for official work';
+        document.getElementById('quoteRef').value = 'Proforma Invoice No. Q-2026/418 dated ' + dt + ' (₹58,500/-)';
+        document.getElementById('estCost').value = '58500';
+        document.getElementById('advAmt').value = '50000';
+        document.getElementById('advAmt').dispatchEvent(new Event('input'));
+        document.getElementById('prevAdv').value = 'Nil';
+        document.getElementById('recMode').value = 'Monthly Salary Recovery in Equal Installments';
+      };
+
+      document.getElementById('btnClearForm').onclick = () => {
+        if (!confirm('क्या आप पूरे फॉर्म को खाली करना चाहते हैं?')) return;
+        document.querySelectorAll('input').forEach(i => { if (!['authDesignation','authDept','officeLoc','station','prevAdv'].includes(i.id)) i.value = ''; });
+      };
+
+      document.getElementById('btnSavePdf').onclick = function () {
+        const opt = { margin: [8, 10, 8, 10], filename: 'Employee_Departmental_Advance_Request.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: btnLegal.classList.contains('active') ? 'legal' : 'a4', orientation: 'portrait' } };
+        html2pdf().set(opt).from(document.getElementById('printableFormArea')).save();
+      };
+      document.getElementById('btnPrint').onclick = () => window.print();
+    })();
+  </script>
+  <script src="../user-details.js"></script>
+  <script src="../letter-print-adjuster.js" defer></script>
+</body>
+</html>
