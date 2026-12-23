@@ -2237,10 +2237,13 @@ const UserDetailsHub = (function() {
     if (!getActiveUser()) return null;
     const k = getCurrentFormPageKey();
     const fields = {};
-    document.querySelectorAll('input, select, textarea').forEach((el, idx) => {
-      if (el.closest('#sfsAutoFillModal') || el.closest('#sfsFormDraftsModal') || el.type === 'file' || el.type === 'button' || el.type === 'submit') return;
-      const key = el.id ? ('id:' + el.id) : (el.name ? ('name:' + el.name + ':' + idx) : ('idx:' + idx));
-      if (el.type === 'checkbox' || el.type === 'radio') {
+    document.querySelectorAll('input, select, textarea, [contenteditable="true"]').forEach((el, idx) => {
+      if (el.closest('#sfsAutoFillModal') || el.closest('#sfsFormDraftsModal') || el.closest('#adminLiveToolbar') || el.type === 'file' || el.type === 'button' || el.type === 'submit') return;
+      const isCe = el.getAttribute('contenteditable') === 'true';
+      const key = el.id ? ('id:' + el.id) : (el.name ? ('name:' + el.name + ':' + idx) : ((isCe ? 'ce:' : 'idx:') + idx));
+      if (isCe) {
+        fields[key] = el.innerHTML;
+      } else if (el.type === 'checkbox' || el.type === 'radio') {
         fields[key] = !!el.checked;
       } else {
         fields[key] = el.value;
@@ -2291,11 +2294,14 @@ const UserDetailsHub = (function() {
     const draft = list.find(d => d.id === draftId);
     if (!draft || !draft.fields) return false;
 
-    document.querySelectorAll('input, select, textarea').forEach((el, idx) => {
-      if (el.closest('#sfsAutoFillModal') || el.closest('#sfsFormDraftsModal') || el.type === 'file' || el.type === 'button' || el.type === 'submit') return;
-      const key = el.id ? ('id:' + el.id) : (el.name ? ('name:' + el.name + ':' + idx) : ('idx:' + idx));
+    document.querySelectorAll('input, select, textarea, [contenteditable="true"]').forEach((el, idx) => {
+      if (el.closest('#sfsAutoFillModal') || el.closest('#sfsFormDraftsModal') || el.closest('#adminLiveToolbar') || el.type === 'file' || el.type === 'button' || el.type === 'submit') return;
+      const isCe = el.getAttribute('contenteditable') === 'true';
+      const key = el.id ? ('id:' + el.id) : (el.name ? ('name:' + el.name + ':' + idx) : ((isCe ? 'ce:' : 'idx:') + idx));
       if (Object.prototype.hasOwnProperty.call(draft.fields, key)) {
-        if (el.type === 'checkbox' || el.type === 'radio') {
+        if (isCe) {
+          el.innerHTML = draft.fields[key];
+        } else if (el.type === 'checkbox' || el.type === 'radio') {
           el.checked = !!draft.fields[key];
         } else {
           el.value = draft.fields[key];
@@ -2422,7 +2428,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     }
     const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
     if (!page || page === 'index.html' || page === 'admin-users.html' || page === 'letter-template-builder.html' || page === 'epfo-ecr-generator.html' || page === 'hr-payroll-manager.html') return;
-    if (!document.querySelector('input[type="text"], input[type="tel"], input[type="email"], textarea')) return;
+    if (!document.querySelector('input, textarea, select, [contenteditable="true"]')) return;
 
     const style = document.createElement('style');
     style.textContent = `
@@ -2572,6 +2578,20 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     }
 
     draftBtn.onclick = () => { renderFormDraftsList(); draftModal.classList.add('open'); };
+
+    // Also add a top-toolbar Save / Load button so it's immediately visible next to Print/PDF
+    const tbActions = document.querySelector('.app-toolbar .toolbar-actions');
+    if (tbActions && !document.getElementById('sfsToolbarSaveBtn')) {
+      const tbSave = document.createElement('button');
+      tbSave.id = 'sfsToolbarSaveBtn';
+      tbSave.type = 'button';
+      tbSave.className = 'btn btn-primary';
+      tbSave.style.cssText = 'background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:700;';
+      tbSave.innerHTML = '💾 Save / Load';
+      tbSave.title = 'फॉर्म डेटा Firebase Cloud में सेव या लोड करें';
+      tbSave.onclick = () => { renderFormDraftsList(); draftModal.classList.add('open'); };
+      tbActions.prepend(tbSave);
+    }
     document.getElementById('sfsFdClose').onclick = () => draftModal.classList.remove('open');
     draftModal.onclick = (e) => { if (e.target === draftModal) draftModal.classList.remove('open'); };
     document.getElementById('sfsFdSave').onclick = () => {
