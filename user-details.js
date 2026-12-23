@@ -2433,6 +2433,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const style = document.createElement('style');
     style.textContent = `
       @media print { #sfsAutoFillTrigger, #sfsAutoFillModal, #sfsFormDraftsTrigger, #sfsFormDraftsModal { display: none !important; } }
+      @media screen and (max-width: 520px) {
+        #sfsAutoFillTrigger { bottom: 10px !important; left: 10px !important; padding: 7px 11px !important; font-size: 11px !important; }
+        #sfsFormDraftsTrigger { bottom: 10px !important; left: auto !important; right: 10px !important; padding: 7px 11px !important; font-size: 11px !important; }
+      }
       #sfsAutoFillTrigger { position: fixed; bottom: 18px; left: 18px; z-index: 9998; background: linear-gradient(135deg,#0f766e,#0d9488); color:#fff; border:none; border-radius:999px; padding:9px 15px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(13,148,136,.38); display:flex; align-items:center; gap:6px; font-family:system-ui,sans-serif; }
       #sfsFormDraftsTrigger { position: fixed; bottom: 18px; left: 162px; z-index: 9998; background: linear-gradient(135deg,#1d4ed8,#2563eb); color:#fff; border:none; border-radius:999px; padding:9px 15px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(37,99,235,.35); display:flex; align-items:center; gap:6px; font-family:system-ui,sans-serif; }
       #sfsAutoFillModal, #sfsFormDraftsModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:10050; display:none; align-items:center; justify-content:center; padding:16px; font-family:system-ui,sans-serif; }

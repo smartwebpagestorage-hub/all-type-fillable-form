@@ -2343,3 +2343,81 @@ body.dark-mode .user-navbar-profile {
   filter: brightness(1.15);
   transform: translateY(-1px);
 }
+
+
+/* Global Mobile-Responsive Form & Payslip Layout (Screen Only - Preserves A4/Legal Print) */
+@media screen and (max-width: 820px) {
+  .printable-document-area {
+    padding: 10px 8px 75px 8px !important;
+  }
+  .form-sheet,
+  .payslip-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    padding: 14px 12px !important;
+    font-size: 13px !important;
+    overflow-x: hidden;
+  }
+  .fill-field {
+    max-width: 100% !important;
+    min-width: 70px !important;
+    box-sizing: border-box !important;
+  }
+  .app-toolbar {
+    padding: 8px 10px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  .app-toolbar .toolbar-actions {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  .app-toolbar .btn {
+    padding: 6px 9px !important;
+    font-size: 11.5px !important;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .sal-columns {
+    grid-template-columns: 1fr !important;
+  }
+  .to-row,
+  .ref-date-row,
+  .sign-row,
+  .signature-section,
+  .signature-container,
+  .slip-footer,
+  .comp-hdr {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+  .sign-row > div:last-child,
+  .signature-section .sign-right,
+  .signature-container .sign-right,
+  .slip-footer > div:last-child {
+    text-align: left !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  table.info-tbl td,
+  table.emp-grid td {
+    display: block !important;
+    width: 100% !important;
+  }
+  table.info-tbl td.lbl,
+  table.emp-grid td.lbl {
+    border-bottom: none !important;
+    padding-bottom: 2px !important;
+  }
+  .table-section,
+  .fam-tbl,
+  .prev-tbl,
+  .beneficiary-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
