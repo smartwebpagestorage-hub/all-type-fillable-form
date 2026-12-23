@@ -1478,7 +1478,10 @@
                 <option value="epfo-employer">🏢 EPFO नियोक्ता (EPFO Employer)</option>
                 <option value="epfo-staff">🏛️ EPFO स्टाफ (EPFO Staff)</option>
                 <option value="govt-staff">🇮🇳 सरकारी कर्मचारी (Govt Staff)</option>
-                <option value="other">📂 Income Tax / UIDAI / RTO / Property / Vehicle</option>
+                <option value="property">🏠 संपत्ति, किराया व Lease/Agreement (Property)</option>
+                <option value="vehicle-rto">🚗 वाहन क्रय-विक्रय एवं RTO (Vehicle &amp; RTO)</option>
+                <option value="incometax">💰 आयकर (Income Tax — 15G, 15H, 12BB)</option>
+                <option value="uidai">🆔 UIDAI आधार (UIDAI)</option>
               </select>
             </div>
             <div class="form-field">
@@ -3209,7 +3212,7 @@
         if (!selectOfficial || typeof UserDetailsHub === 'undefined') return;
 
         const templates = UserDetailsHub.getAllOfficialLetterTemplates ? UserDetailsHub.getAllOfficialLetterTemplates() : {};
-        const catalogList = (typeof PORTAL_CATALOG_FORMS !== 'undefined' && Array.isArray(PORTAL_CATALOG_FORMS)) ? PORTAL_CATALOG_FORMS : [];
+        const catalogList = (typeof ALL_FORMS_TESTER_CATALOG !== 'undefined' && Array.isArray(ALL_FORMS_TESTER_CATALOG)) ? ALL_FORMS_TESTER_CATALOG : [];
         const customCreated = UserDetailsHub.getAllCustomLetters ? UserDetailsHub.getAllCustomLetters() : [];
 
         // Build unified list of all templates + all catalog forms + all custom letters
@@ -3253,7 +3256,8 @@
           const tab = selectDeptTab ? selectDeptTab.value : 'all';
           const items = Array.from(unifiedMap.values()).filter(item => {
             if (tab === 'all') return true;
-            if (tab === 'other') return !['epfo-member', 'epfo-employer', 'epfo-staff', 'govt-staff'].includes(item.dept);
+            if (tab === 'vehicle-rto') return item.dept === 'vehicle' || item.dept === 'rto';
+            if (tab === 'govt-staff') return item.dept === 'govt-staff' || item.dept === 'govt';
             return item.dept === tab;
           });
 
