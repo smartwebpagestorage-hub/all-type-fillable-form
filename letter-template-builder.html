@@ -647,6 +647,11 @@ function toast(msg,tp=''){
   setTimeout(()=>t.remove(),2300);
 }
 
+/* ── MODALS ── */
+function openM(id){ const el=$(id); if(el) el.classList.add('open'); }
+function closeM(id){ const el=$(id); if(el) el.classList.remove('open'); }
+function closeAll(){ document.querySelectorAll('.mbd.open').forEach(el=>el.classList.remove('open')); }
+
 /* ── SELECTION ── */
 function saveSel(){
   const s=window.getSelection();
