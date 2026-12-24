@@ -113,11 +113,11 @@ const UserDetailsHub = (function() {
 
   // Save single user to Firestore 'users' collection
   async function saveUserToFirestore(userData) {
-    initFirebase();
-    if (!firestoreDb) return false;
+    const db = await ensureFirebaseLoaded();
+    if (!db) return false;
     try {
       const docId = (userData.email || '').toLowerCase().replace(/[^a-z0-9]/g, '_') || userData.id;
-      await firestoreDb.collection('users').doc(docId).set(userData, { merge: true });
+      await db.collection('users').doc(docId).set(userData, { merge: true });
       console.log('User synced to Firestore:', docId);
       return true;
     } catch (e) {
@@ -128,10 +128,10 @@ const UserDetailsHub = (function() {
 
   // Fetch all users from Firestore 'users' collection
   async function fetchUsersFromFirestore() {
-    initFirebase();
-    if (!firestoreDb) return getAllUsers();
+    const db = await ensureFirebaseLoaded();
+    if (!db) return getAllUsers();
     try {
-      const snapshot = await firestoreDb.collection('users').get();
+      const snapshot = await db.collection('users').get();
       const firestoreUsers = [];
       snapshot.forEach(doc => {
         firestoreUsers.push(doc.data());
@@ -639,6 +639,9 @@ const UserDetailsHub = (function() {
 
     setActiveUser(user);
     syncUserCloudFromFirestore();
+    try {
+      saveUserToFirestore(user);
+    } catch (e) {}
     try {
       localStorage.setItem(STORAGE_KEY_LAST_EMAIL, user.email);
     } catch (e) {}
@@ -1612,9 +1615,9 @@ const UserDetailsHub = (function() {
       localStorage.setItem(STORAGE_KEY_LOGIN_REQUIRED_FOR_PRINT, boolVal ? 'true' : 'false');
       
       // Real-time Cloud Sync to Firebase Firestore
-      initFirebase();
-      if (firestoreDb) {
-        firestoreDb.collection('portal_settings').doc('gatekeeper').set({
+      ensureFirebaseLoaded().then((db) => {
+        if (!db) return;
+        db.collection('portal_settings').doc('gatekeeper').set({
           loginRequiredForPrint: boolVal,
           updatedAt: new Date().toISOString()
         }, { merge: true }).then(() => {
@@ -1622,7 +1625,7 @@ const UserDetailsHub = (function() {
         }).catch(err => {
           console.warn('Firestore gatekeeper sync notice:', err);
         });
-      }
+      });
       return boolVal;
     } catch (e) {
       console.warn('Could not save login required setting:', e);
@@ -1632,9 +1635,9 @@ const UserDetailsHub = (function() {
 
   async function syncGatekeeperFromFirestore() {
     try {
-      initFirebase();
-      if (!firestoreDb) return isLoginRequiredForPrint();
-      const doc = await firestoreDb.collection('portal_settings').doc('gatekeeper').get();
+      const db = await ensureFirebaseLoaded();
+      if (!db) return isLoginRequiredForPrint();
+      const doc = await db.collection('portal_settings').doc('gatekeeper').get();
       if (doc && doc.exists) {
         const data = doc.data();
         if (data && typeof data.loginRequiredForPrint === 'boolean') {
