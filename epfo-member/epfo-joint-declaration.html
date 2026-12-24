@@ -834,10 +834,10 @@
             </td>
           </tr>
 
-          <!-- 7. Date of Joining -->
+          <!-- 7. Date of Joining (EPF) -->
           <tr id="row_doj">
             <td class="col-sno">7</td>
-            <td class="col-param">Date of Joining</td>
+            <td class="col-param">Date of Joining (EPF)</td>
             <td class="col-incorrect">
               <input type="text" class="table-input" id="incorrect_doj" placeholder="DD/MM/YYYY">
             </td>
@@ -846,10 +846,34 @@
             </td>
           </tr>
 
-          <!-- 8. Date of Leaving -->
-          <tr id="row_dol">
+          <!-- 8. Date of Joining (FPF) -->
+          <tr id="row_doj_fpf">
             <td class="col-sno">8</td>
-            <td class="col-param">Date of Leaving</td>
+            <td class="col-param">Date of Joining (FPF)</td>
+            <td class="col-incorrect">
+              <input type="text" class="table-input" id="incorrect_doj_fpf" placeholder="DD/MM/YYYY">
+            </td>
+            <td class="col-correct">
+              <input type="text" class="table-input" id="correct_doj_fpf" placeholder="DD/MM/YYYY">
+            </td>
+          </tr>
+
+          <!-- 9. Date of Joining (EPS) -->
+          <tr id="row_doj_eps">
+            <td class="col-sno">9</td>
+            <td class="col-param">Date of Joining (EPS)</td>
+            <td class="col-incorrect">
+              <input type="text" class="table-input" id="incorrect_doj_eps" placeholder="DD/MM/YYYY">
+            </td>
+            <td class="col-correct">
+              <input type="text" class="table-input" id="correct_doj_eps" placeholder="DD/MM/YYYY">
+            </td>
+          </tr>
+
+          <!-- 10. Date of Exit (EPF) -->
+          <tr id="row_dol">
+            <td class="col-sno">10</td>
+            <td class="col-param">Date of Exit (EPF)</td>
             <td class="col-incorrect">
               <input type="text" class="table-input" id="incorrect_dol" placeholder="DD/MM/YYYY">
             </td>
@@ -858,9 +882,33 @@
             </td>
           </tr>
 
-          <!-- 9. Reason of leaving -->
+          <!-- 11. Date of Exit (FPF) -->
+          <tr id="row_doe_fpf">
+            <td class="col-sno">11</td>
+            <td class="col-param">Date of Exit (FPF)</td>
+            <td class="col-incorrect">
+              <input type="text" class="table-input" id="incorrect_doe_fpf" placeholder="DD/MM/YYYY">
+            </td>
+            <td class="col-correct">
+              <input type="text" class="table-input" id="correct_doe_fpf" placeholder="DD/MM/YYYY">
+            </td>
+          </tr>
+
+          <!-- 12. Date of Exit (EPS) -->
+          <tr id="row_doe_eps">
+            <td class="col-sno">12</td>
+            <td class="col-param">Date of Exit (EPS)</td>
+            <td class="col-incorrect">
+              <input type="text" class="table-input" id="incorrect_doe_eps" placeholder="DD/MM/YYYY">
+            </td>
+            <td class="col-correct">
+              <input type="text" class="table-input" id="correct_doe_eps" placeholder="DD/MM/YYYY">
+            </td>
+          </tr>
+
+          <!-- 13. Reason of leaving -->
           <tr id="row_reason_leaving">
-            <td class="col-sno">9</td>
+            <td class="col-sno">13</td>
             <td class="col-param">Reason of leaving</td>
             <td class="col-incorrect">
               <input type="text" class="table-input" id="incorrect_reason_leaving" placeholder="">
@@ -870,9 +918,9 @@
             </td>
           </tr>
 
-          <!-- 10. Marital Status -->
+          <!-- 14. Marital Status -->
           <tr id="row_marital_status">
-            <td class="col-sno">10</td>
+            <td class="col-sno">14</td>
             <td class="col-param">Marital Status</td>
             <td class="col-incorrect">
               <input type="text" class="table-input" id="incorrect_marital_status" placeholder="">
@@ -882,15 +930,26 @@
             </td>
           </tr>
 
-          <!-- 11. Nationality -->
+          <!-- 15. Nationality -->
           <tr id="row_nationality">
-            <td class="col-sno">11</td>
+            <td class="col-sno">15</td>
             <td class="col-param">Nationality</td>
             <td class="col-incorrect">
               <input type="text" class="table-input" id="incorrect_nationality" placeholder="">
             </td>
             <td class="col-correct">
               <input type="text" class="table-input" id="correct_nationality" placeholder="">
+            </td>
+          </tr>
+          <!-- 16. Aadhaar Number / Aadhaar Linking -->
+          <tr id="row_aadhaar_link">
+            <td class="col-sno">16</td>
+            <td class="col-param">Aadhaar Number / Aadhaar Linking</td>
+            <td class="col-incorrect">
+              <input type="text" class="table-input" id="incorrect_aadhaar_link" placeholder="Existing / Not Linked">
+            </td>
+            <td class="col-correct">
+              <input type="text" class="table-input" id="correct_aadhaar_link" placeholder="12-Digit Aadhaar No.">
             </td>
           </tr>
         </tbody>
