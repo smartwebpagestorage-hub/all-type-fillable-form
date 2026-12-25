@@ -2635,6 +2635,102 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       if (draftModal.classList.contains('open')) renderFormDraftsList();
     });
   });
+
+  // =========================================================================
+  // 7. Global Google AdSense Loader & Print-Safe Ad Slots (ca-pub-4356289331524516)
+  // =========================================================================
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const path = (window.location.pathname || '').toLowerCase();
+      if (path.includes('admin-users')) return;
+
+      let pubId = localStorage.getItem('portal_adsense_pub_id') || 'ca-pub-4356289331524516';
+      let enabled = localStorage.getItem('portal_adsense_enabled') !== 'false';
+      let testMode = localStorage.getItem('portal_adsense_test_mode') === 'true';
+      let topSlot = localStorage.getItem('portal_adsense_slot_top') || '';
+      let bottomSlot = localStorage.getItem('portal_adsense_slot_bottom') || '';
+
+      // Sync latest AdSense settings from Firestore if available
+      const db = await ensureFirebaseLoaded();
+      if (db) {
+        try {
+          const doc = await db.collection('portal_settings').doc('monetization').get();
+          if (doc && doc.exists) {
+            const d = doc.data() || {};
+            if (d.pubId) { pubId = d.pubId; localStorage.setItem('portal_adsense_pub_id', pubId); }
+            if (typeof d.enabled === 'boolean') { enabled = d.enabled; localStorage.setItem('portal_adsense_enabled', String(enabled)); }
+            if (typeof d.testMode === 'boolean') { testMode = d.testMode; localStorage.setItem('portal_adsense_test_mode', String(testMode)); }
+            if (typeof d.topSlot === 'string') { topSlot = d.topSlot; localStorage.setItem('portal_adsense_slot_top', topSlot); }
+            if (typeof d.bottomSlot === 'string') { bottomSlot = d.bottomSlot; localStorage.setItem('portal_adsense_slot_bottom', bottomSlot); }
+          }
+        } catch (e) {}
+      }
+
+      if (!enabled || !pubId) return;
+
+      // Ensure AdSense meta + script in <head> for all form pages
+      if (!document.querySelector('meta[name="google-adsense-account"]')) {
+        const meta = document.createElement('meta');
+        meta.name = 'google-adsense-account';
+        meta.content = pubId;
+        document.head.appendChild(meta);
+      }
+      if (!document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')) {
+        const s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(pubId)}`;
+        document.head.appendChild(s);
+      }
+
+      // Ensure print-safe styles so ads never appear on printed forms/PDFs
+      if (!document.getElementById('sfsAdSensePrintStyle')) {
+        const st = document.createElement('style');
+        st.id = 'sfsAdSensePrintStyle';
+        st.textContent = '@media print { .sfs-ad-container { display: none !important; } }';
+        document.head.appendChild(st);
+      }
+
+      // Helper to mount a non-intrusive responsive AdSense banner
+      function mountAdSlot(slotId, position) {
+        if (!slotId || !/^\d{6,20}$/.test(slotId)) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'sfs-ad-container no-print';
+        wrap.style.cssText = 'max-width:980px;margin:10px auto;text-align:center;min-height:90px;overflow:hidden;';
+        const ins = document.createElement('ins');
+        ins.className = 'adsbygoogle';
+        ins.style.display = 'block';
+        ins.setAttribute('data-ad-client', pubId);
+        ins.setAttribute('data-ad-slot', slotId);
+        ins.setAttribute('data-ad-format', 'auto');
+        ins.setAttribute('data-full-width-responsive', 'true');
+        if (testMode) ins.setAttribute('data-adtest', 'on');
+        wrap.appendChild(ins);
+
+        if (position === 'top') {
+          const toolbar = document.querySelector('.app-toolbar, .portal-navbar');
+          if (toolbar && toolbar.parentNode) {
+            toolbar.parentNode.insertBefore(wrap, toolbar.nextSibling);
+          } else {
+            document.body.prepend(wrap);
+          }
+        } else {
+          const footer = document.querySelector('footer, .portal-footer');
+          if (footer && footer.parentNode) {
+            footer.parentNode.insertBefore(wrap, footer);
+          } else {
+            document.body.appendChild(wrap);
+          }
+        }
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+      }
+
+      if (topSlot) mountAdSlot(topSlot, 'top');
+      if (bottomSlot) mountAdSlot(bottomSlot, 'bottom');
+    } catch (e) {
+      console.warn('AdSense loader note:', e);
+    }
+  });
 }
 
 // Attach to window

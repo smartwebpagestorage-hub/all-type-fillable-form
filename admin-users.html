@@ -2818,27 +2818,67 @@
         }
       }
 
+      async function syncMonetizationFromFirestore() {
+        try {
+          if (typeof firebase === 'undefined' || !firebase.firestore) return;
+          const db = firebase.firestore();
+          const doc = await db.collection('portal_settings').doc('monetization').get();
+          if (doc && doc.exists) {
+            const d = doc.data() || {};
+            if (d.pubId) localStorage.setItem('portal_adsense_pub_id', d.pubId);
+            if (typeof d.enabled === 'boolean') localStorage.setItem('portal_adsense_enabled', String(d.enabled));
+            if (typeof d.testMode === 'boolean') localStorage.setItem('portal_adsense_test_mode', String(d.testMode));
+            if (typeof d.topSlot === 'string') localStorage.setItem('portal_adsense_slot_top', d.topSlot);
+            if (typeof d.bottomSlot === 'string') localStorage.setItem('portal_adsense_slot_bottom', d.bottomSlot);
+            loadMonetizationSettings();
+          }
+        } catch (e) {
+          console.warn('Firestore monetization load note:', e);
+        }
+      }
+
       function saveMonetizationSettings() {
+        const pubId = inputAdSensePubId ? inputAdSensePubId.value.trim() : 'ca-pub-4356289331524516';
+        const enabled = toggleEnableAds ? Boolean(toggleEnableAds.checked) : true;
+        const testMode = toggleTestMode ? Boolean(toggleTestMode.checked) : false;
+        const topSlot = inputTopAdSlot ? inputTopAdSlot.value.trim() : '';
+        const bottomSlot = inputBottomAdSlot ? inputBottomAdSlot.value.trim() : '';
+
         if (inputAdSensePubId) {
-          localStorage.setItem('portal_adsense_pub_id', inputAdSensePubId.value.trim());
+          localStorage.setItem('portal_adsense_pub_id', pubId);
         }
         if (toggleEnableAds) {
-          localStorage.setItem('portal_adsense_enabled', String(toggleEnableAds.checked));
+          localStorage.setItem('portal_adsense_enabled', String(enabled));
         }
         if (toggleTestMode) {
-          localStorage.setItem('portal_adsense_test_mode', String(toggleTestMode.checked));
+          localStorage.setItem('portal_adsense_test_mode', String(testMode));
         }
         if (inputTopAdSlot) {
-          localStorage.setItem('portal_adsense_slot_top', inputTopAdSlot.value.trim());
+          localStorage.setItem('portal_adsense_slot_top', topSlot);
         }
         if (inputBottomAdSlot) {
-          localStorage.setItem('portal_adsense_slot_bottom', inputBottomAdSlot.value.trim());
+          localStorage.setItem('portal_adsense_slot_bottom', bottomSlot);
+        }
+
+        try {
+          if (typeof firebase !== 'undefined' && firebase.firestore) {
+            firebase.firestore().collection('portal_settings').doc('monetization').set({
+              pubId,
+              enabled,
+              testMode,
+              topSlot,
+              bottomSlot,
+              updatedAt: new Date().toISOString()
+            }, { merge: true }).catch(err => console.warn('Firestore monetization sync note:', err));
+          }
+        } catch (e) {
+          console.warn('Firestore monetization save note:', e);
         }
 
         loadMonetizationSettings();
 
         if (adSettingsFeedback) {
-          adSettingsFeedback.textContent = '🎉 विज्ञापन सेटिंग्स सफलतापूर्वक सहेज ली गई हैं! मुख्य वेबसाइट पर तुरंत लागू।';
+          adSettingsFeedback.textContent = '🎉 विज्ञापन सेटिंग्स सफलतापूर्वक सहेज ली गई हैं और Cloud Firestore में सिंक हो गई हैं!';
           adSettingsFeedback.style.display = 'block';
           setTimeout(() => { adSettingsFeedback.style.display = 'none'; }, 4500);
         }
@@ -2867,6 +2907,7 @@
       }
 
       loadMonetizationSettings();
+      syncMonetizationFromFirestore();
     
 
       // =====================================================================
